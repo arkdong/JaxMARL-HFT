@@ -1,0 +1,11 @@
+RUN_ID=combo_sweep_24302622
+JOB_ID=24302622
+NODE=gcn146.local.snellius.surf.nl
+STARTED=2026-06-30T03:49:28+02:00
+REPO_ROOT=/home/adong/JaxMARL-HFT
+DATA_ROOT=/home/adong/JaxMARL-HFT/data
+LOBSTER_DIR=/home/adong/JaxMARL-HFT/data/rawLOBSTER/AMZN/train
+EXP_FILE=snellius_scripts/experiments/combo_risk_sweep.env
+CUDA_VISIBLE_DEVICES=0,1,2,3
+SLURM_GPUS=4
+SLURM_CPUS_PER_TASK=64

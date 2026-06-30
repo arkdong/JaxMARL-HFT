@@ -1,0 +1,12 @@
+RUN_ID=exec_rho0p25_24302401
+JOB_ID=24302401
+NODE=gcn117.local.snellius.surf.nl
+STARTED=2026-06-30T03:16:15+02:00
+REPO_ROOT=/home/adong/JaxMARL-HFT
+DATA_ROOT=/home/adong/JaxMARL-HFT/data
+LOBSTER_DIR=/home/adong/JaxMARL-HFT/data/rawLOBSTER/AMZN/train
+EXP_FILE=snellius_scripts/experiments/exec_risk_sweep.env
+CUDA_VISIBLE_DEVICES=0,1
+SLURM_GPUS=2
+SLURM_CPUS_PER_TASK=32
+Finished: 2026-06-30T12:39:38+02:00

@@ -11,7 +11,7 @@ FIXED_ACTIONS:
 - - 1
 - - 0
 ENTITY: ark-dong-university-of-amsterdam
-PROJECT: Thesis-rho-star
+PROJECT: Thesis-mm-risk
 WANDB_MODE: online
 CALC_EVAL: false
 EvalTimePeriod: val
@@ -20,10 +20,10 @@ FC_DIM_SIZE: 256
 ANNEAL_LR: true
 LR: 20
 MAX_GRAD_NORM: 25
-ENV_CONFIG: config/env_configs/2_player_mm_risk_neutral.json
-RESTORE_PROJECT: Thesis-mm-risk-neutral
-RESTORE_RUN: colorful-sweep-1
-RESTORE_STEP: 1907
+ENV_CONFIG: config/env_configs/2_player_mm_risk_sweep.json
+RESTORE_PROJECT: Thesis-mm-risk
+RESTORE_RUN: rho1
+RESTORE_STEP: latest
 NUM_UPDATES: 1
 AGENT_CONFIGS:
   MarketMaking: {}

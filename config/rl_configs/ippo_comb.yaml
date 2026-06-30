@@ -1,0 +1,75 @@
+# Those hparams which are in a list
+# apply differently to each ntwrk
+# Should match with NUM_AGENTS_PER_TYPE
+
+"LR": [0.00025,0.00025]
+"NUM_ENVS": 4096 #128
+"NUM_STEPS": 64
+"NUM_STEPS_EVAL" : 64
+"GRU_HIDDEN_DIM": 256
+"FC_DIM_SIZE": 256
+"TOTAL_TIMESTEPS": 500000000
+"UPDATE_EPOCHS": 4
+"NUM_MINIBATCHES": 4
+"GAMMA": [0.999999999,0.999]
+"GAE_LAMBDA": [0.85,0.9]
+"CLIP_EPS": 0.2
+"SCALE_CLIP_EPS": [False,False]
+"ENT_COEF": [0.01,0.01]
+"VF_COEF": [0.5,0.5]
+"MAX_GRAD_NORM": [0.5,0.5]
+"ACTIVATION": ["relu","relu"]
+"ENV_NAME": "JAXMARL-Lob-v0"
+"NUM_AGENTS_PER_TYPE": [1,1]
+"SEED": 2
+"N_DEVICES": 1
+"ENV_CONFIG": "config/env_configs/2_player_mm_risk_sweep.json"
+
+"ANNEAL_LR": [True,True]
+
+# WandB Params
+"ENTITY": "ark-dong-university-of-amsterdam"
+"PROJECT": "Thesis-comb-sweep" #"v4_2Player_reference_price_ablation" #"DEBUG"
+"WANDB_MODE" : "online"
+
+# High-Level Params
+"CALC_EVAL" : True
+"TimePeriod" : "val"
+"EvalTimePeriod" : "val"
+"Calculate Baseline" : False
+"Timing" : False
+
+SWEEP_PARAMETERS:
+  SEED:
+    values: [44]
+
+  AGENT_CONFIGS:
+    parameters:
+      MarketMaking:
+        parameters:
+          inv_penalty:
+            values: ["quadratic_rho"]
+          rho_mm:
+            # rho 0.1: 0.00277638732
+            # rho 0.25: 0.006940968304482827
+            # rho 0.5: 0.0138819366
+            # rho 0.75: 0.02082290491
+            # rho 1: 0.027763873217931306
+            # rho 2: 0.055527746435
+            # rho 4: 0.11105549287172523
+            # 0, 0.25, 0.5, 0.75, 1, 2, 4
+            # values: [0.0, 0.006940968304482827, 0.0138819366, 0.02082290491, 0.027763873217931306, 0.055527746435, 0.11105549287172523]
+            values: [0.0, 0.006940968304482827]
+      Execution:
+        parameters:
+          reward_lambda:
+            values: [0.1]
+          rho_ex:
+            # rho 0: 0.0
+            # rho 0.25: 0.00002874538274645710
+            # rho 0.5: 0.00005749076
+            # rho 0.75: 0.00008623614
+            # rho 1: 0.00011498153098582839
+            # rho 2: 0.00022996306
+            # rho 4: 0.00045992612394331356
+            values: [0.0, 0.00002874538274645710]

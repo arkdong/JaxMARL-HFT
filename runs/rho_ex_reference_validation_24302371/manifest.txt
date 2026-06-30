@@ -1,0 +1,17 @@
+RUN_ID=rho_ex_reference_validation_24302371
+JOB_ID=24302371
+NODE=gcn120.local.snellius.surf.nl
+STARTED=2026-06-30T03:06:16+02:00
+REPO_ROOT=/home/adong/JaxMARL-HFT
+DATA_ROOT=/home/adong/JaxMARL-HFT/data
+CONFIG_DATA_PATH=/gpfs/home4/adong/JaxMARL-HFT/data
+CONFIG_ALPHATRADE_PATH=/gpfs/home4/adong/JaxMARL-HFT
+LOBSTER_DIR=/gpfs/home4/adong/JaxMARL-HFT/data/rawLOBSTER/AMZN/val
+CHECKPOINT_DIR=/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-mm-risk-neutral/colorful-sweep-1
+RESTORE_STEP=latest
+EVAL_EXTRA_OVERRIDES=TimePeriod=val EVAL_EXTRA_OVERRIDES=CHECKPOINT_DIR=/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-mm-risk-neutral/colorful-sweep-1 EVAL_EXTRA_OVERRIDES=CHECKPOINT_STEP=-1 EVAL_EXTRA_OVERRIDES=OUTPUT_DIR=/home/adong/JaxMARL-HFT/runs/rho_ex_reference_validation_24302371/results/rho_ex_reference_validation 
+EXP_FILE=snellius_scripts/eval/rho_ex_reference_validation.env
+CUDA_VISIBLE_DEVICES=0
+SLURM_GPUS=1
+SLURM_CPUS_PER_TASK=16
+Finished: 2026-06-30T03:07:14+02:00

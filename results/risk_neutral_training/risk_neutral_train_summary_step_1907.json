@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-06-29T09:26:46.013257Z",
+  "created_at": "2026-06-30T10:41:49.927355Z",
   "do_not_use_this_file_for_rho_star": true,
   "execution_config": {
     "action_space": "fixed_quants_complex",
@@ -39,16 +39,16 @@
   "rho_mm_star": null,
   "rho_mm_star_reason": "rho_mm_star must be estimated later from frozen-policy validation trajectories, not from training rollouts.",
   "run": {
-    "checkpoint_dir": "/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-mm-risk-neutral/colorful-sweep-1",
+    "checkpoint_dir": "/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-exec-risk/wobbly-sweep-1",
     "checkpoint_step": 1907,
     "seed": 42,
-    "wandb_project": "Thesis-mm-risk-neutral",
-    "wandb_run_name": "colorful-sweep-1"
+    "wandb_project": "Thesis-exec-risk",
+    "wandb_run_name": "wobbly-sweep-1"
   },
   "schema_version": 1,
   "training": {
     "calc_eval": false,
-    "n_devices": 4,
+    "n_devices": 2,
     "num_envs": 4096,
     "num_steps": 64,
     "num_updates": 1907,

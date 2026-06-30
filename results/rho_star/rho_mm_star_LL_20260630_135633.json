@@ -1,0 +1,25 @@
+{
+  "combo": "LL",
+  "denominator_mean_ep_sum_squared_inventory": 124.56365313653137,
+  "env_config": "config/env_configs/2_player_mm_risk_sweep.json",
+  "eval_period": "val",
+  "num_envs": 4096,
+  "num_steps": 64,
+  "numerator_mean_ep_sum_abs_reward_base_mm": 29.252399444580078,
+  "restore_project": "Thesis-mm-risk",
+  "restore_run": "rho1",
+  "restore_step": "latest",
+  "rho_mm_star_mean_episode_ratio": 0.27938761211356106,
+  "rho_mm_star_median_episode_ratio": 0.2203820037841775,
+  "rho_mm_star_primary": 0.23483896552485467,
+  "rho_mm_star_ratio_of_means": 0.23483896552485467,
+  "seed": 42,
+  "sweep_values": {
+    "rho_0": 0.0,
+    "rho_0p25_star": 0.05870974138121367,
+    "rho_1_star": 0.23483896552485467,
+    "rho_4_star": 0.9393558620994187
+  },
+  "total_episode_count": 4096,
+  "valid_episode_count": 1084
+}

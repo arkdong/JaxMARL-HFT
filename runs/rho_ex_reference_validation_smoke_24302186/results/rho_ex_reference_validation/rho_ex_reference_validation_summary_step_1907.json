@@ -1,0 +1,35 @@
+{
+  "checkpoint_dir": "/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-mm-risk-neutral/colorful-sweep-1",
+  "checkpoint_step": 1907,
+  "episode_csv": "/home/adong/JaxMARL-HFT/runs/rho_ex_reference_validation_smoke_24302186/results/rho_ex_reference_validation/rho_ex_reference_validation_episodes_step_1907.csv",
+  "execution_config": {
+    "doom_price_penalty": 3,
+    "reference_price": "far_touch",
+    "reward_lambda": 0.1,
+    "reward_scaling_quo": 10.0,
+    "rho_ex": 0.0,
+    "zeta_ex": -1.0
+  },
+  "formula": {
+    "eps": 1e-08,
+    "recommended_for_sweeps": "rho_ex_star_ratio_of_means",
+    "rho_ex_star_episode": "sum_t(abs(reward_base_ex_t)) / (sum_t(squared_remaining_qty_t) + eps)",
+    "rho_ex_star_ratio_of_means": "mean_env(sum_t(abs(reward_base_ex_t))) / (mean_env(sum_t(squared_remaining_qty_t)) + eps)"
+  },
+  "num_envs": 64,
+  "num_steps_eval": 64,
+  "purpose": "rho_ex_reference_from_frozen_old_checkpoint_validation",
+  "rho_ex_star_mean_episode": 0.0001363785200550332,
+  "rho_ex_star_median_episode": 0.00010397016435931908,
+  "rho_ex_star_ratio_of_means": 0.00011928552326508988,
+  "schema_version": 1,
+  "time_period": "val",
+  "validation_stats": {
+    "mean_final_quant_left_before_terminal": 0.84375,
+    "mean_sum_abs_reward_base_ex": 544.5820162915625,
+    "mean_sum_squared_remaining_qty": 4565365.53125,
+    "mean_terminal_doom_quant": 0.84375,
+    "std_sum_abs_reward_base_ex": 237.57001171331115,
+    "std_sum_squared_remaining_qty": 1459007.0333576184
+  }
+}
