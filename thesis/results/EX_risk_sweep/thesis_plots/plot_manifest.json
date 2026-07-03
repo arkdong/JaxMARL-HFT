@@ -1,0 +1,46 @@
+{
+  "action_distribution_summary_csv": "results/EX_risk_sweep/thesis_plots/action_distribution_summary.csv",
+  "aggregate_manifest": "runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/exec_risk_sweep_all_manifest.json",
+  "combo": "LL",
+  "core_rho_labels": [
+    "rho0",
+    "rho0p25",
+    "rho1",
+    "rho4"
+  ],
+  "episode_csv": "/home/adong/JaxMARL-HFT/runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/exec_risk_sweep_all_test_episode_metrics.csv",
+  "expected_episodes_per_rho": 4096,
+  "expected_trajectory_steps": 64,
+  "generated_files": [
+    "results/EX_risk_sweep/thesis_plots/exec_risk_sweep_summary.csv",
+    "results/EX_risk_sweep/thesis_plots/action_distribution_summary.csv",
+    "results/EX_risk_sweep/thesis_plots/01_exec_risk_return_frontier.png",
+    "results/EX_risk_sweep/thesis_plots/01_exec_risk_return_frontier.pdf",
+    "results/EX_risk_sweep/thesis_plots/02_rhoex_vs_remaining_risk.png",
+    "results/EX_risk_sweep/thesis_plots/02_rhoex_vs_remaining_risk.pdf",
+    "results/EX_risk_sweep/thesis_plots/03_rhoex_vs_slippage.png",
+    "results/EX_risk_sweep/thesis_plots/03_rhoex_vs_slippage.pdf",
+    "results/EX_risk_sweep/thesis_plots/05_action_distribution_by_rho.png",
+    "results/EX_risk_sweep/thesis_plots/05_action_distribution_by_rho.pdf",
+    "results/EX_risk_sweep/thesis_plots/06_completion_terminal_penalty.png",
+    "results/EX_risk_sweep/thesis_plots/06_completion_terminal_penalty.pdf"
+  ],
+  "input_dir": "runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test",
+  "purpose": "exec_risk_sweep_thesis_plots",
+  "rho_order": [
+    "rho0",
+    "rho0p25",
+    "rho0p5",
+    "rho0p75",
+    "rho1",
+    "rho2",
+    "rho4"
+  ],
+  "schema_version": 1,
+  "skipped_figures": [
+    "04_remaining_quantity_trajectory"
+  ],
+  "summary_csv": "results/EX_risk_sweep/thesis_plots/exec_risk_sweep_summary.csv",
+  "trajectory_csv": "runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/exec_risk_sweep_ll_remaining_trajectory.csv",
+  "trajectory_status": "missing"
+}

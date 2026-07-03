@@ -1,0 +1,183 @@
+\chapter{Experiments}
+\label{chap:experiments}
+
+\section{Market-Maker Risk Sweep in JaxMARL-HFT}
+\label{sec:mm_risk_experiment}
+
+This experiment evaluates how the market-maker inventory-risk coefficient \(\rho_{\mathrm{MM}}\) affects learned market-making behaviour. The experiment builds directly on the risk-sensitive reward defined in Section~\ref{sec:mm_risk_methodology}. Only the market-maker risk coefficient is varied. All other components of the market-making task are kept fixed, so that differences in the learned policies can be attributed to the strength of the quadratic inventory penalty.
+
+The experiment uses one market-making agent and one execution agent in the two-agent JaxMARL-HFT environment. The execution agent is included because the market maker is trained and evaluated in an interacting trading environment rather than in isolation. However, the execution agent is not the experimental variable in this section: its execution-risk coefficient is kept fixed at
+\[
+    \rho_{\mathrm{EX}} = 0 .
+\]
+Thus, this experiment isolates the market-maker risk question: whether increasing \(\rho_{\mathrm{MM}}\) reduces inventory exposure through more risk-aware market-making behaviour, or whether it mainly suppresses trading activity.
+
+The market maker is trained under the reward
+\[
+    r^{\mathrm{MM}}_t
+    =
+    r^{\mathrm{MM}}_{t,\mathrm{base}}
+    -
+    \rho_{\mathrm{MM}} Q_t^2 ,
+\]
+where \(Q_t\) is the market maker's post-step inventory. The base reward, action space, data period, order size, and execution-agent settings are held fixed across the sweep. The only quantity changed between training runs is \(\rho_{\mathrm{MM}}\).
+
+The reference coefficient \(\rho_{\mathrm{MM}}^\star\) is obtained from the risk-neutral calibration procedure described in Section~\ref{sec:mm_risk_methodology}. Using this reference value, separate market-making policies are trained at
+\begin{equation}
+    \rho_{\mathrm{MM}}
+    \in
+    \left\{
+        0,\,
+        0.1\rho_{\mathrm{MM}}^\star,\,
+        0.25\rho_{\mathrm{MM}}^\star,\,
+        0.5\rho_{\mathrm{MM}}^\star,\,
+        0.75\rho_{\mathrm{MM}}^\star,\,
+        \rho_{\mathrm{MM}}^\star,\,
+        2\rho_{\mathrm{MM}}^\star,\,
+        4\rho_{\mathrm{MM}}^\star
+    \right\}.
+    \label{eq:mm_experiment_sweep}
+\end{equation}
+The calibrated value used in the final sweep is
+\[
+    \rho_{\mathrm{MM}}^\star = 0.027763873217931306.
+\]
+Therefore, the numerical coefficients are
+\[
+\begin{split}
+    \rho_{\mathrm{MM}} \in \{&
+    0,\,
+    0.00277638732,\,
+    0.006940968304482827,\,
+    0.0138819366, \\
+    &0.02082290491,\,
+    0.027763873217931306,\,
+    0.055527746435,\,
+    0.11105549287172523
+    \}.
+\end{split}
+\]
+Each value is trained as a separate policy. This avoids treating the sweep as a single sequential training run and makes each checkpoint correspond to one well-defined level of market-maker risk aversion.
+
+The data are split chronologically into training, validation, and test periods. Training episodes are used for PPO updates. Validation episodes are used for implementation checks and for selecting the coefficient scale. The held-out test period is used for the final reported results. After training, each policy is frozen and evaluated without further learning. This ensures that the final comparison measures out-of-sample behaviour rather than continued adaptation.
+
+The primary evaluation setting is the learned--learned pairing,
+\begin{equation}
+    \mathrm{LL}
+    =
+    \text{learned market maker}
+    +
+    \text{learned execution agent}.
+    \label{eq:ll_eval}
+\end{equation}
+This pairing is used for the main market-maker risk analysis because it evaluates each trained market maker in the interacting environment produced by learned policies. Baseline pairings are computed only as diagnostic checks and are not the main evidence for the \(\rho_{\mathrm{MM}}\) sweep.
+
+During training, monitoring plots are used to check that the risk coefficient affects the intended quantities. The most relevant diagnostics are the market maker's portfolio-value proxy, average squared inventory, risk-penalty magnitude, no-trade rate, order-submission rate, and action frequencies. These training plots are not used as final evidence, but they are useful for detecting whether a run is unstable or whether a policy has collapsed into inactivity.
+
+The final evaluation records both risk and behaviour. Inventory risk is measured using average squared inventory, mean absolute inventory, maximum absolute inventory, and portfolio-value drawdown. Performance is measured using final market-maker portfolio value. Behaviour is measured using no-trade frequency, order-submission rate, market share, and action distributions. These diagnostics are necessary because lower inventory risk is not automatically evidence of better market making: a policy can also reduce inventory exposure by trading very little. The results section therefore analyses \(\rho_{\mathrm{MM}}\) through a joint risk--return--activity comparison rather than through reward or portfolio value alone.
+
+\section{Execution-Agent Risk Sweep in JaxMARL-HFT}
+\label{sec:exp_exec_risk_sweep}
+
+This experiment evaluates how the execution agent's remaining-position risk coefficient
+\(\rho_{\mathrm{EX}}\) affects learned execution behaviour. The experiment builds directly on the
+risk-sensitive reward in Section~\ref{sec:method_exec_risk}. Only the execution-risk coefficient
+is varied. The market-maker risk coefficient is fixed at
+\[
+    \rho_{\mathrm{MM}} = 0 ,
+\]
+so that the experiment isolates the execution-side question: whether increasing
+\(\rho_{\mathrm{EX}}\) makes the execution agent complete more quickly and stably, or whether it
+mainly increases execution aggressiveness and worsens execution cost.
+
+Each execution policy is trained under the reward
+\[
+    r^{\mathrm{EX}}_t
+    =
+    r^{\mathrm{EX}}_{t,\mathrm{base}}
+    -
+    \rho_{\mathrm{EX}}X_t^2 .
+\]
+The execution task size is \(600\) shares, the base order size is \(10\) shares, the episode length
+is \(64\) decision steps, and the execution action space is the complex fixed-quantity action space.
+The execution agent chooses between no trading and orders at different reference prices with
+quantity multipliers. The base execution reward parameters are held fixed across all runs:
+\[
+    \lambda_{\mathrm{drift}}=0.1,
+    \qquad
+    \texttt{doom\_price\_penalty}=3,
+    \qquad
+    \texttt{reference\_price}=\texttt{far\_touch}.
+\]
+The terminal non-completion mechanism is therefore constant across the sweep.
+
+Using the calibrated value in Equation~\eqref{eq:rho_ex_star_value}, seven execution-risk
+coefficients are trained:
+\begin{equation}
+\begin{split}
+    \rho_{\mathrm{EX}} \in \{&
+    0,\;
+    0.25\rho^\star_{\mathrm{EX}},\;
+    0.5\rho^\star_{\mathrm{EX}},\;
+    0.75\rho^\star_{\mathrm{EX}},\\
+    &\rho^\star_{\mathrm{EX}},\;
+    2\rho^\star_{\mathrm{EX}},\;
+    4\rho^\star_{\mathrm{EX}}
+    \}.
+\end{split}
+\label{eq:rho_ex_sweep_set}
+\end{equation}
+The corresponding numerical values are
+\[
+\begin{split}
+    \rho_{\mathrm{EX}} \in \{&
+    0,\;
+    0.00002874538274645710,\;
+    0.00005749076549291420,\;
+    0.00008623614823937129,\\
+    &0.00011498153098582839,\;
+    0.00022996306197165678,\;
+    0.00045992612394331356
+    \}.
+\end{split}
+\]
+Each value is trained as a separate policy. This avoids treating the sweep as a sequential
+fine-tuning procedure and makes each checkpoint correspond to one well-defined level of
+execution risk aversion.
+
+The data are split chronologically into training, validation, and test periods. Training episodes
+are used for PPO updates. Validation episodes are used only for implementation checks and for
+the coefficient-scale calibration in Equation~\eqref{eq:rho_ex_star}. The held-out test period is
+used for final reported results. After training, each policy is frozen and evaluated without
+further learning.
+
+The final batch evaluation includes all seven trained checkpoints on the held-out test split. Each
+checkpoint is evaluated with \(4096\) test episodes. The main results in this section use the
+learned--learned pairing,
+\begin{equation}
+    LL
+    =
+    \text{learned market maker}
+    +
+    \text{learned execution agent}.
+    \label{eq:ll_pairing_exec}
+\end{equation}
+This is the most direct evaluation setting for the execution-risk sweep because both agents are
+the policies learned under the corresponding training run. Additional baseline and mixed
+pairings are computed as diagnostics, but the primary evidence for the effect of
+\(\rho_{\mathrm{EX}}\) comes from the \(LL\) comparison.
+
+The evaluation records both performance and behavioural quantities. The main execution-risk
+metrics are average squared remaining quantity,
+\[
+    \overline{X^2}
+    =
+    \frac{1}{T}\sum_{t=1}^{T}X_t^2 ,
+\]
+unfinished quantity at the terminal step, terminal doom quantity, completion rate, and completion
+step. Execution-cost behaviour is measured with the direction-normalised slippage proxy used by
+the environment. Policy behaviour is measured through the action distribution, separated into
+no-trade actions, passive price actions, near-touch actions, mid-price actions, far-touch actions,
+and quantity multipliers. These diagnostics are necessary because lower remaining quantity alone
+does not imply better execution: it may be obtained by becoming more aggressive and accepting
+higher execution cost.

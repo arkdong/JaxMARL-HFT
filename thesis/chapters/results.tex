@@ -1,0 +1,330 @@
+\chapter{Results}
+\label{chap:results}
+
+\section{Classical Avellaneda--Stoikov Baseline}
+\label{sec:results-as-baseline}
+
+The Avellaneda--Stoikov (AS) model is used as a classical reference for inventory-aware market making. Unlike the learned market maker, the AS policy is not trained by reinforcement learning. It adjusts quotes mechanically through the reservation price,
+\[
+    r_t = m_t - Q_t \gamma_{\mathrm{AS}}\hat{\sigma}^2 \tau_t ,
+\]
+so that positive inventory lowers the quote centre and negative inventory raises it. This provides a simple benchmark for the main research question: whether risk aversion reduces inventory through active inventory management or merely through reduced market participation.
+
+The AS sweep was evaluated on held-out AMZN replay episodes using the same marked-to-market accounting as the learned policies,
+\[
+    PV_t = C_t + Q_t m_t .
+\]
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/as/03_as_test_risk_return_frontier.pdf}
+        \caption{Risk--return frontier}
+        \label{fig:as-risk-return-frontier}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/as/04_as_test_activity_rates.pdf}
+        \caption{Activity rates}
+        \label{fig:as-activity-rates}
+    \end{subfigure}
+
+    \caption{Compact diagnostics for the AS benchmark on the held-out test period. The no-trade point is shown as a diagnostic reference only. The AS risk sweep changes inventory exposure more clearly than average final portfolio value, while all active AS variants continue submitting quotes at every decision step.}
+    \label{fig:as-main-diagnostics}
+\end{figure}
+
+The results show that increasing \(\gamma_{\mathrm{AS}}\) reduces inventory exposure in the expected direction. Mean average squared inventory falls from \(61.36\) in the risk-neutral AS setting to \(47.75\) at the largest tested risk-aversion level, while maximum absolute inventory decreases from \(187\) to \(161\) shares. The standard deviation of final portfolio value also falls from \(2.41\) to \(2.11\). Thus, the classical inventory-skewing mechanism does provide genuine risk reduction.
+
+However, this risk reduction does not translate into a clear improvement in average final portfolio value. Mean final portfolio value remains close to zero and slightly negative across the AS variants, moving only from \(-0.1845\) in the risk-neutral case to \(-0.1834\) at the largest \(\gamma_{\mathrm{AS}}\). These differences are small relative to episode-level variation. The symmetric baseline, which uses the same spread but does not shift quotes by inventory, performs very similarly to the risk-neutral AS policy. This is expected, because when \(\gamma_{\mathrm{AS}}=0\) the inventory-dependent reservation-price shift disappears.
+
+The activity diagnostics are also important. The AS strategy continues to submit quotes at each decision step, but realised fills are rare, with fill rates around \(0.7\%\). Therefore, the low realised trading activity of the AS benchmark should not be interpreted as the same behaviour as the high-\(\rho_{\mathrm{MM}}\) learned policies, where the agent often chooses not to participate. In the AS case, the policy remains an active quoter but is only infrequently executed under the replay fill model.
+
+Overall, the AS benchmark supports two conclusions. First, classical inventory-aware quoting can reduce inventory risk and portfolio-value dispersion without explicitly learning a new policy. Second, the improvement is modest and does not create a strong return advantage in the replay environment. The benchmark therefore clarifies how the learned policies should be evaluated: lower inventory alone is insufficient evidence of better market making. A successful risk-averse policy should reduce inventory exposure while still preserving meaningful liquidity provision.
+
+\section{Classical Almgren--Chriss Baseline}
+\label{sec:classical-ac-baseline}
+
+The Almgren--Chriss (AC) model is used as a classical reference for the execution side of the thesis. Unlike the learned execution agent, the AC policy is not trained by reinforcement learning and does not adapt to the full limit-order-book state. Instead, it follows a deterministic target trajectory for the remaining parent order. For positive execution risk aversion this trajectory is
+\[
+    x_i =
+    X_0
+    \frac{\sinh\!\left(\kappa(T-t_i)\right)}
+    {\sinh(\kappa T)},
+\]
+with the risk-neutral limiting case corresponding to a linear TWAP schedule. Thus, the AC benchmark provides a direct test of the classical execution trade-off: reducing the remaining quantity earlier lowers timing exposure, but may increase realised slippage because more quantity is executed earlier in the episode.
+
+The AC sweep was evaluated on 8,419 held-out AMZN execution episodes. The risk-neutral policy is the TWAP baseline, while the positive AC risk settings correspond to increasingly front-loaded schedules with \(\kappa T \in \{2,4,8\}\). These AC risk labels should be interpreted only as classical schedule parameters. They are not identified with the reinforcement-learning coefficient \(\rho_{\mathrm{EX}}\), which is later used as a reward weight on the learned agent's squared remaining quantity.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{results/AC/thesis_plots/01_ac_risk_cost_frontier.pdf}
+        \caption{Risk--cost frontier}
+        \label{fig:ac-risk-cost-frontier}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{results/AC/thesis_plots/02_ac_remaining_trajectory.pdf}
+        \caption{Remaining-quantity trajectories}
+        \label{fig:ac-remaining-trajectory}
+    \end{subfigure}
+
+    \caption{Compact diagnostics for the AC benchmark on held-out test episodes. Higher AC risk aversion reduces the average squared remaining quantity by front-loading the schedule, but this comes with higher mean execution slippage.}
+    \label{fig:ac-baseline}
+\end{figure}
+
+Figure~\ref{fig:ac-baseline} shows the main qualitative result. Increasing AC risk aversion controls the intended execution-risk variable. The mean episode-average squared remaining quantity falls from \(109{,}703.13\) under TWAP to \(75{,}640.63\), \(39{,}814.06\), and \(19{,}471.88\) for the three positive AC risk settings. The corresponding mean completion step decreases from 60 under TWAP to 52, 36, and 24. Thus, the classical model behaves exactly as expected: stronger risk aversion produces earlier execution and less exposure to an unfinished order.
+
+\newpage
+
+This reduction in remaining-quantity risk does not improve average execution cost. Mean slippage increases from \(1.37\) ticks per share under TWAP to \(1.39\), \(1.46\), and \(1.59\) ticks per share as the AC schedule becomes more front-loaded. The paired comparison with TWAP shows that the smallest AC risk setting increases slippage by only \(0.019\) ticks per share, with a confidence interval containing zero. The medium setting gives a larger but still statistically unclear difference of \(0.093\) ticks per share. The most aggressive setting gives a clearer increase of \(0.220\) ticks per share, with a 95\% confidence interval of \([0.031, 0.410]\). Therefore, the strongest AC risk setting buys lower timing risk at a measurable slippage cost.
+
+The dispersion of slippage also changes across the sweep. The standard deviation of slippage falls from \(12.15\) ticks per share under TWAP to \(5.21\) ticks per share at the largest AC risk setting. This suggests that front-loading reduces exposure to later price movements and produces more stable execution outcomes. However, this stability is obtained by accepting a higher average cost. All AC schedules complete the full parent order, so unfinished quantity and completion rate do not distinguish the policies in this benchmark.
+
+Overall, the AC baseline supports two conclusions for the main research question. First, a classical quadratic execution-risk formulation does produce the intended behavioural effect: larger risk aversion reduces the time for which a large remaining order is carried. Second, faster completion is not automatically better execution. When the objective is pure average slippage, the TWAP-like risk-neutral schedule remains the strongest classical baseline. A successful learned execution policy should therefore not be judged only by completion rate or remaining quantity. It should reduce exposure to unfinished quantity while avoiding an excessive shift from non-completion risk into slippage.
+
+\section{Market-Maker Risk Aversion and Learned Behaviour}
+\label{sec:mm_risk_results}
+
+This section reports the held-out test results for the market-maker risk sweep. The main evaluation uses the learned--learned setting, in which both the market maker and the execution agent use their trained policies. The execution agent remains risk-neutral with \(\rho_{\mathrm{EX}}=0\), so the differences below isolate the effect of changing \(\rho_{\mathrm{MM}}\).
+
+The results show a clear two-regime pattern. For small and moderate values of \(\rho_{\mathrm{MM}}\), the market maker remains active while reducing inventory exposure. For larger values, inventory risk becomes almost zero, but this is mainly achieved by suppressing market-making activity.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Learned--learned test results for the market-maker risk sweep. The multiplier column reports \(\rho_{\mathrm{MM}} / \rho_{\mathrm{MM}}^\star\).}
+    \label{tab:mm_risk_test_summary}
+    \small
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        Multiplier &
+        Final \(PV\) &
+        Mean \(Q^2\) &
+        Mean \(|Q|\) &
+        Max \(|Q|\) &
+        No-trade rate &
+        Market share \\
+        \midrule
+        \(0.00\) & \(-43.77\) & \(279.90\) & \(13.30\) & \(34.24\) & \(5.82\%\)  & \(8.89\%\) \\
+        \(0.10\) & \(-32.22\) & \(163.21\) & \(9.82\)  & \(27.17\) & \(6.47\%\)  & \(8.04\%\) \\
+        \(0.25\) & \(-26.29\) & \(146.63\) & \(9.19\)  & \(26.27\) & \(6.50\%\)  & \(7.64\%\) \\
+        \(0.50\) & \(-2.89\)  & \(0.60\)   & \(0.06\)  & \(3.18\)  & \(95.86\%\) & \(0.18\%\) \\
+        \(0.75\) & \(-1.69\)  & \(0.40\)   & \(0.04\)  & \(2.27\)  & \(96.94\%\) & \(0.12\%\) \\
+        \(1.00\) & \(-2.59\)  & \(0.57\)   & \(0.06\)  & \(3.01\)  & \(95.78\%\) & \(0.17\%\) \\
+        \(2.00\) & \(-1.27\)  & \(0.32\)   & \(0.03\)  & \(1.91\)  & \(97.23\%\) & \(0.10\%\) \\
+        \(4.00\) & \(-1.01\)  & \(0.24\)   & \(0.02\)  & \(1.42\)  & \(97.97\%\) & \(0.07\%\) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Up to \(0.25\rho_{\mathrm{MM}}^\star\), the penalty improves the risk profile without eliminating market participation. Mean squared inventory decreases from \(279.90\) at \(\rho_{\mathrm{MM}}=0\) to \(146.63\) at \(0.25\rho_{\mathrm{MM}}^\star\), while the no-trade rate stays close to \(6\%\) and market share remains above \(7\%\). This is the active risk-control regime.
+
+The transition occurs between \(0.25\rho_{\mathrm{MM}}^\star\) and \(0.5\rho_{\mathrm{MM}}^\star\). Mean squared inventory falls from \(146.63\) to \(0.60\), but the no-trade rate jumps from \(6.50\%\) to \(95.86\%\), and market share falls from \(7.64\%\) to \(0.18\%\). Thus, the high-\(\rho_{\mathrm{MM}}\) policies are not simply better inventory managers; they mostly avoid inventory by avoiding market-making activity.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig1_rho_vs_mean_squared_inventory.png}
+        \caption{Inventory risk}
+        \label{fig:mm_q2_by_rho}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig2_risk_return_frontier.png}
+        \caption{Risk--return frontier}
+        \label{fig:mm_risk_return_frontier}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig3_activity_by_rho.png}
+        \caption{Trading activity}
+        \label{fig:mm_activity_by_rho}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig4_action_distribution_major_groups.png}
+        \caption{Action distribution}
+        \label{fig:mm_action_distribution}
+    \end{subfigure}
+
+    \caption{Main diagnostics for the market-maker risk sweep. Inventory risk falls as \(\rho_{\mathrm{MM}}\) increases, but the activity and action-distribution plots show that high risk aversion mainly produces an inactive policy.}
+    \label{fig:mm_main_diagnostics}
+\end{figure}
+
+Figure~\ref{fig:mm_main_diagnostics} summarises the main finding. Panel~(a) shows that the quadratic penalty controls the intended risk variable, \(Q_t^2\). Panel~(b) shows the corresponding risk--return frontier: moving from \(0\) to \(0.25\rho_{\mathrm{MM}}^\star\) improves inventory risk while preserving activity, but moving beyond \(0.5\rho_{\mathrm{MM}}^\star\) enters a low-risk, low-activity regime. Panels~(c) and~(d) explain the mechanism: high risk aversion strongly increases no-trade behaviour and shifts the policy toward actions that avoid normal two-sided liquidity provision.
+
+Portfolio-value outcomes also become less dispersed as \(\rho_{\mathrm{MM}}\) increases. This can be seen in Figure~\ref{fig:mm_outcome_dispersion}. However, this should not be interpreted as evidence that the largest coefficient is the best market-making policy. The improvement in final portfolio value and drawdown occurs together with a collapse in market participation.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig5_final_pv_boxplot.png}
+        \caption{Final portfolio value}
+        \label{fig:mm_final_pv_boxplot}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.49555\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig6_rho_vs_drawdown.png}
+        \caption{Drawdown}
+        \label{fig:mm_drawdown_by_rho}
+    \end{subfigure}
+
+    \caption{Outcome dispersion across the market-maker risk sweep. Higher \(\rho_{\mathrm{MM}}\) reduces losses and drawdowns, but mainly because the learned policy becomes less active.}
+    \label{fig:mm_outcome_dispersion}
+\end{figure}
+
+Overall, the market-maker risk sweep answers the market-making research question in two parts. First, quadratic inventory risk aversion is effective: increasing \(\rho_{\mathrm{MM}}\) reduces squared inventory, absolute inventory, maximum inventory, and drawdown. Second, the effect is not uniformly desirable. Moderate risk aversion produces meaningful inventory-risk reduction while preserving market-making activity. Strong risk aversion produces very low inventory risk, but primarily by suppressing liquidity provision. Therefore, final portfolio value alone is not a sufficient metric for evaluating risk-sensitive market making; it must be read together with inventory and activity diagnostics.
+
+\section{Execution Risk Aversion and Learned Execution Behaviour}
+\label{sec:results_exec_risk}
+
+This section reports the held-out test results for the execution-risk sweep. The main evaluation
+uses the learned--learned setting defined in Equation~\eqref{eq:ll_pairing_exec}. Since
+\(\rho_{\mathrm{MM}}=0\) throughout this sweep, the differences below isolate the effect of changing
+\(\rho_{\mathrm{EX}}\) in the execution agent's reward.
+
+The results show a clear behavioural effect. Increasing \(\rho_{\mathrm{EX}}\) reduces the intended risk
+variable, namely the remaining execution quantity. Table~\ref{tab:exec_risk_sweep_ll} gives the
+main learned--learned test metrics. Mean episode-average squared remaining quantity falls from
+\(88505.37\) at \(\rho_{\mathrm{EX}}=0\) to \(62686.15\) at \(\rho^\star_{\mathrm{EX}}\), and to
+\(36593.29\) at \(4\rho^\star_{\mathrm{EX}}\). Terminal unfinished quantity also falls, from
+\(4.51\) shares at \(\rho_{\mathrm{EX}}=0\) to \(1.49\) shares at \(\rho^\star_{\mathrm{EX}}\), and to only
+\(0.33\) shares at \(4\rho^\star_{\mathrm{EX}}\). The completion rate increases from \(95.26\%\) to
+\(99.85\%\) over the same range.
+
+\begin{table}[ht]
+    \centering
+    \small
+    \caption{Learned--learned test results for the execution-risk sweep. The multiplier column reports
+    \(\rho_{\mathrm{EX}}/\rho^\star_{\mathrm{EX}}\). Slippage is the direction-normalised execution-cost proxy
+    recorded by the environment.}
+    \label{tab:exec_risk_sweep_ll}
+    \begin{tabular}{rrrrrr}
+        \toprule
+        Multiplier
+        & Mean \(X^2\)
+        & Final \(X_T\)
+        & Completion
+        & Completion step
+        & Sum slippage \\
+        \midrule
+        \(0.00\) & \(88505.37\) & \(4.51\) & \(95.26\%\) & \(45.15\) & \(-881.28\) \\
+        \(0.25\) & \(69991.15\) & \(2.16\) & \(97.73\%\) & \(42.27\) & \(-878.03\) \\
+        \(0.50\) & \(65960.29\) & \(1.46\) & \(98.36\%\) & \(41.47\) & \(-871.56\) \\
+        \(0.75\) & \(63332.27\) & \(1.63\) & \(98.32\%\) & \(37.43\) & \(-895.66\) \\
+        \(1.00\) & \(62686.15\) & \(1.49\) & \(98.27\%\) & \(39.57\) & \(-880.40\) \\
+        \(2.00\) & \(61600.99\) & \(1.31\) & \(98.63\%\) & \(36.16\) & \(-897.22\) \\
+        \(4.00\) & \(36593.29\) & \(0.33\) & \(99.85\%\) & \(25.01\) & \(-917.74\) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Figure~\ref{fig:exec_risk_return_frontier} summarises the risk--cost trade-off. Moving from
+\(\rho_{\mathrm{EX}}=0\) to \(0.25\rho^\star_{\mathrm{EX}}\) and \(\rho^\star_{\mathrm{EX}}\) already reduces
+remaining-quantity exposure substantially. The largest coefficient, \(4\rho^\star_{\mathrm{EX}}\), produces
+the strongest reduction in \(X_t^2\), but it also has the most negative slippage proxy. Thus, the
+execution penalty is effective at controlling remaining-position risk, but the highest risk-aversion
+level shifts the policy toward a more costly execution style.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.78\linewidth]{results/EX_risk_sweep/thesis_plots/01_exec_risk_return_frontier.pdf}
+    \caption{Execution risk--cost frontier on the held-out test period. Higher
+    \(\rho_{\mathrm{EX}}\) generally reduces average squared remaining quantity, with the
+    strongest reduction at \(4\rho^\star_{\mathrm{EX}}\).}
+    \label{fig:exec_risk_return_frontier}
+\end{figure}
+
+The same pattern is visible when the two dimensions are plotted separately. Figure~\ref{fig:exec_risk_components}
+shows that average squared remaining quantity declines as \(\rho_{\mathrm{EX}}\) increases. The decline
+is especially large at \(4\rho^\star_{\mathrm{EX}}\), where the policy carries much less unfinished
+quantity throughout the episode. Slippage, however, does not improve monotonically. It remains
+broadly similar for the low and moderate coefficients and becomes worse for the largest
+coefficient. This is the main execution-side risk--return trade-off: larger \(\rho_{\mathrm{EX}}\) buys
+lower remaining-position risk by encouraging earlier and less passive execution.
+
+\begin{figure}[ht]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{results/EX_risk_sweep/thesis_plots/02_rhoex_vs_remaining_risk.pdf}
+        \subcaption{Remaining-position risk}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{results/EX_risk_sweep/thesis_plots/03_rhoex_vs_slippage.pdf}
+        \subcaption{Execution-cost proxy}
+    \end{minipage}
+    \caption{Execution-risk and slippage diagnostics across the \(\rho_{\mathrm{EX}}\) sweep.}
+    \label{fig:exec_risk_components}
+\end{figure}
+
+The completion metrics show that the lower remaining-quantity risk is not only an accounting
+effect of the reward. The execution agent actually completes the task earlier. The mean completion
+step falls from \(45.15\) at \(\rho_{\mathrm{EX}}=0\) to \(39.57\) at \(\rho^\star_{\mathrm{EX}}\), and to
+\(25.01\) at \(4\rho^\star_{\mathrm{EX}}\). Terminal doom quantity follows the same pattern as final
+unfinished quantity, falling from \(4.51\) shares to \(0.33\) shares. Figure~\ref{fig:exec_completion_action}
+therefore shows that stronger execution risk aversion directly reduces both time spent carrying
+a large remaining order and the probability of ending the episode unfinished.
+
+\begin{figure}[ht]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{results/EX_risk_sweep/thesis_plots/06_completion_terminal_penalty.pdf}
+        \subcaption{Completion and terminal quantity}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{results/EX_risk_sweep/thesis_plots/05_action_distribution_by_rho.pdf}
+        \subcaption{Execution action distribution}
+    \end{minipage}
+    \caption{Behavioural diagnostics for the execution-risk sweep. Higher
+    \(\rho_{\mathrm{EX}}\) produces earlier completion and shifts the policy away from
+    passive execution.}
+    \label{fig:exec_completion_action}
+\end{figure}
+
+The action distribution explains how the risk reduction is achieved. At \(\rho_{\mathrm{EX}}=0\),
+passive-price actions account for \(51.15\%\) of execution actions, while far-touch and mid-price
+actions together account for only \(12.39\%\). At \(4\rho^\star_{\mathrm{EX}}\), passive-price actions
+fall to \(25.56\%\), while far-touch and mid-price actions together rise to \(49.84\%\). The
+no-trade rate remains low throughout the sweep, increasing only from \(2.19\%\) to \(4.25\%\).
+Thus, unlike the high-\(\rho_{\mathrm{MM}}\) market-maker policies, the high-\(\rho_{\mathrm{EX}}\) execution
+policies do not reduce risk by becoming inactive. They reduce remaining-position risk mainly by
+executing earlier and by choosing less passive prices.
+
+This distinction is important for the research question. The market-maker sweep showed that a
+large quadratic inventory penalty can produce very low inventory risk by suppressing liquidity
+provision. The execution sweep shows a different mechanism. Increasing \(\rho_{\mathrm{EX}}\) does not make
+the execution agent avoid trading; instead, it makes the policy more urgent. The strongest
+coefficient produces very high completion reliability and much lower \(X_t^2\), but at the cost of
+a worse execution-cost proxy. This is consistent with the Almgren--Chriss intuition that stronger
+execution risk aversion front-loads execution: risk exposure falls, but immediacy costs may rise.
+
+Overall, the execution-risk sweep answers the execution research question as follows. Quadratic
+remaining-position risk aversion is effective at controlling the intended risk variable. Increasing
+\(\rho_{\mathrm{EX}}\) reduces average squared remaining quantity, reduces terminal unfinished quantity,
+and increases completion probability. The behavioural mechanism is earlier and less passive
+execution rather than inactivity. However, the highest risk-aversion setting does not dominate
+the lower settings: it achieves the most stable completion but also shifts cost into more aggressive
+execution. Therefore, \(\rho_{\mathrm{EX}}\) controls a genuine execution risk--cost trade-off rather than
+simply improving the policy in all dimensions.

@@ -1,0 +1,92 @@
+\chapter{Introduction}
+
+High-frequency trading (HFT) is commonly organised around limit order books (LOBs), where prices emerge from the continuous submission, cancellation, and matching of orders by many heterogeneous market participants. At this level of market microstructure, two canonical trading tasks are market making and order execution. A market maker provides liquidity by continuously posting bid and ask quotes, aiming to earn the spread while controlling the inventory accumulated through asymmetric fills. An execution trader, by contrast, must buy or sell a target quantity over a fixed horizon, balancing the cost of demanding immediate liquidity against the risk of delaying too much of the order. Both problems have been studied extensively in mathematical finance, where risk aversion is not treated as an optional add-on but as a central part of the objective. The Avellaneda--Stoikov model, for example, derives inventory-sensitive market-making quotes from a risk-averse control problem \cite{avellaneda_high-frequency_2008}, while the Almgren--Chriss model formulates optimal execution as a trade-off between expected transaction cost and timing risk \cite{almgren2000}.
+
+Reinforcement learning (RL) provides a flexible alternative to these classical model-based approaches. Instead of specifying a closed-form stochastic model for prices, order arrivals, or market impact, RL agents can learn trading policies directly through interaction with a simulated or data-driven market environment. This is especially attractive in HFT, where limit-order-book dynamics are high-dimensional, noisy, and difficult to model analytically. However, this flexibility also makes reward design central. In particular, it raises the question of how risk aversion should be represented when RL agents are trained for trading tasks that are traditionally defined by explicit risk-return trade-offs.
+
+This question becomes more important in a multi-agent setting. Market-making and execution agents do not act in isolation: the execution agent consumes or supplies liquidity, while the market maker adjusts quotes in response to order flow, inventory, and adverse selection. Studying either agent against a fixed market background can therefore miss important interaction effects. Multi-agent reinforcement learning (MARL) offers a natural framework for this problem because multiple agents can learn concurrently in the same limit-order-book environment. Until recently, however, applying MARL to HFT at realistic scale was computationally difficult. The JaxMARL-HFT framework \cite{mohl_jaxmarl-hft_2025} addresses this limitation by providing a GPU-accelerated, LOBSTER-fed MARL environment for HFT with heterogeneous agents, flexible observation and action spaces, configurable reward functions, and large-scale parallel training. This makes it feasible to run controlled experiments on risk-sensitive agent behaviour.
+
+\section{Problem}
+
+Existing reinforcement-learning approaches to high-frequency trading often include risk-control terms in the reward, but these terms are rarely studied systematically as the main experimental variable. In market making, inventory penalties are used to discourage large positions. In order execution, terminal penalties on unfinished quantity are often used to encourage task completion. However, it remains unclear whether such penalties produce genuinely risk-aware behaviour or whether they mainly change activity patterns. A market maker may reduce inventory exposure by managing inventory more effectively, but it may also do so by trading less. Similarly, an execution agent may reduce unfinished quantity by following a more stable execution schedule, but it may also become overly aggressive and incur higher execution costs.
+
+This problem is especially relevant in a two-agent setting, because the market-making and order-execution agents share the same replayed limit order book. The execution agent changes order-flow pressure, while the market maker determines part of the liquidity environment faced by the execution agent. In this thesis, interaction is retained by training and evaluating both agents together, but the effect of each risk coefficient is isolated by varying one coefficient at a time while holding the other fixed at zero.
+
+JaxMARL-HFT provides a suitable environment for studying this problem because it supports heterogeneous agents, flexible reward functions, and concurrent training with Independent Proximal Policy Optimization (IPPO) algorithm. Its existing experiments include a two-agent market-making and order-execution setup, as well as a fixed quadratic inventory penalty for the market maker and execution-related completion penalties. However, these risk-related terms are not isolated through a controlled study of separate risk-aversion coefficients for both agents.
+
+The concrete problem this thesis addresses is therefore the absence of controlled empirical evidence on how calibrated quadratic risk-aversion coefficients, applied separately to a market-making agent and an order-execution agent, affect learned behaviour and risk--return outcomes in a two-agent HFT MARL setting.
+
+\section{Motivation}
+
+Quadratic risk aversion provides an interpretable and feasible way to connect classical trading intuition with reinforcement learning. For the market maker, a squared-inventory penalty targets the risk of accumulating large long or short positions. For the execution agent, a squared remaining-quantity penalty targets the risk of delaying too much of the order until the end of the horizon. Both penalties are additive over time, controlled by scalar risk-aversion coefficients, and compatible with PPO-style policy-gradient training.
+
+This makes quadratic risk aversion a suitable focus for a controlled bachelor-thesis project. Rather than comparing several mathematically different risk-sensitive objectives, this thesis studies one objective family in depth. This narrower scope makes it possible to calibrate the risk coefficients on validation rollouts, run separate out-of-sample sweeps for the market maker and the execution agent, compare the learned policies with classical AS and AC reference baselines, and inspect how risk reduction is achieved behaviourally.
+
+The motivation is not only to test whether quadratic penalties improve average performance. The central question is behavioural: whether stronger risk aversion leads to active inventory control and earlier, more stable execution, or whether it mainly produces unintended mechanisms such as market-maker inactivity or overly aggressive execution.
+
+
+\section{Research Questions}
+
+This thesis addresses the following main research question:
+
+\begin{quote}
+\textbf{How do quadratic risk-aversion penalties affect the learned behaviour and risk--return trade-offs of market-making and order-execution agents trained and evaluated in a shared limit-order-book multi-agent reinforcement-learning environment?}
+\end{quote}
+
+Quadratic risk aversion is studied through two configurable coefficients, varied in separate experiments: \(\rho_{MM}\) for the market maker's squared-inventory penalty and \(\rho_{EX}\) for the execution agent's squared remaining-quantity penalty. To answer the main research question, the thesis considers the following sub-questions:
+
+\begin{enumerate}
+    \item \textbf{Market-making behaviour:} How does increasing the market maker's inventory-risk coefficient \(\rho_{MM}\), with \(\rho_{EX}=0\), affect inventory exposure, final portfolio value, drawdown, market participation, and action distributions?
+
+    \item \textbf{Execution behaviour:} How does increasing the execution agent's remaining-position coefficient \(\rho_{EX}\), with \(\rho_{MM}=0\), affect remaining-quantity exposure, completion behaviour, execution cost, and order aggressiveness?
+
+    \item \textbf{Classical references:} How do the Avellaneda--Stoikov and Almgren--Chriss baselines contextualise the empirical risk--return and risk--cost trade-offs observed in the learned policies?
+
+    \item \textbf{Behavioural mechanism:} Do the quadratic penalties reduce risk through active risk control, or mainly through changes in activity patterns such as market-maker inactivity or more urgent execution?
+\end{enumerate}
+
+
+\section{Contributions}
+
+This thesis does not propose a new reinforcement-learning algorithm or a new limit-order-book simulator. Instead, it contributes a controlled empirical study of quadratic risk aversion in a two-agent high-frequency-trading MARL setting. Building on JaxMARL-HFT, the thesis studies how calibrated quadratic risk penalties affect the behaviour and risk--return outcomes of a market-making agent and an order-execution agent trained concurrently and evaluated in learned--learned pairings.
+
+The main contributions are as follows:
+
+\begin{enumerate}
+    \item \textbf{A unified quadratic-risk formulation for two HFT agent types.}
+    The thesis formulates quadratic risk aversion for both agents in a consistent way. For the market-making agent, risk is represented by a squared-inventory penalty controlled by $\rho_{\mathrm{MM}}$. For the execution agent, risk is represented by a squared remaining-quantity penalty controlled by $\rho_{\mathrm{EX}}$.
+
+    \item \textbf{A controlled risk-aversion experiment design.}
+    The thesis designs systematic risk-aversion sweeps over $\rho_{\mathrm{MM}}$ and $\rho_{\mathrm{EX}}$ in order to study how different levels of quadratic risk aversion affect learning outcomes. This allows the effect of risk aversion to be analysed as the main experimental variable rather than as an incidental reward-shaping choice.
+
+    \item \textbf{Risk--return and behavioural evaluation of learned policies.}
+    The thesis evaluates trained agents using both performance metrics and behavioural diagnostics. For the market-making agent, this includes portfolio value, inventory exposure, inventory variance, drawdown, and trading activity. For the execution agent, this includes execution cost, unfinished quantity, completion behaviour, and execution aggressiveness.
+
+    \item \textbf{Separate two-agent evaluation of market-maker and execution risk mechanisms.}
+    The thesis evaluates the market-maker and execution-agent risk coefficients in separate sweeps while holding the other coefficient fixed at zero. This design isolates whether the market-maker penalty reduces inventory through active control or inactivity, and whether the execution penalty reduces remaining-position risk through earlier and less passive execution.
+
+    \item \textbf{An empirical bridge between classical risk-aware trading theory and MARL.}
+    By focusing on quadratic inventory and remaining-position penalties, the thesis connects classical ideas from risk-aware market making and order execution with modern GPU-accelerated multi-agent reinforcement learning. The resulting study provides evidence on whether simple and interpretable quadratic penalties lead to genuinely risk-aware trading behaviour in a learned multi-agent setting.
+\end{enumerate}
+
+\section{Scope and Limitations}
+
+This thesis focuses on quadratic risk aversion as a single interpretable risk-sensitive objective family. It does not compare quadratic penalties against mean--variance objectives, CVaR, entropic utility, or other distributional risk measures. These objectives are relevant in the broader risk-sensitive reinforcement-learning literature, but they introduce additional implementation and evaluation challenges, including different risk-aversion scales, episode-level distributional estimation, and more complex integration with PPO-style training.
+
+The classical Avellaneda--Stoikov and Almgren--Chriss models are used as reference baselines and conceptual motivations rather than exact optimal benchmarks. They motivate the use of inventory and remaining quantity as risk variables, and they provide interpretable classical risk--return or risk--cost frontiers. However, the learned agents in this thesis operate in a replay-based limit-order-book MARL environment with discrete action spaces and data-driven background order flow. Therefore, the experiments evaluate empirical behavioural and risk--return effects rather than convergence to closed-form classical optima.
+
+Finally, the thesis does not propose a new MARL algorithm or a new simulator. It builds on JaxMARL-HFT and uses IPPO as the training method. The main contribution lies in implementing and evaluating a controlled quadratic-risk experiment pipeline, including calibrated risk coefficients, separate market-maker and execution-agent sweeps, behavioural diagnostics, out-of-sample learned--learned evaluation, and classical AS/AC reference baselines. A full cross-play matrix between policies trained under different risk levels is not part of the reported final analysis.
+
+\section{Thesis Structure}
+
+The remainder of this thesis is structured as follows.
+
+Chapter 2 reviews the literature relevant to this thesis. It discusses classical approaches to market making and order execution, reinforcement-learning methods for trading, multi-agent reinforcement learning in financial markets, and recent GPU-accelerated limit-order-book simulation frameworks. It also positions this thesis relative to existing work on risk-sensitive trading objectives.
+
+Chapter 3 introduces the technical concepts required for the thesis. It explains market making, order execution, the Avellaneda--Stoikov market-making model, the Almgren--Chriss optimal-execution model, IPPO, and JaxMARL-HFT as the experimental environment.
+
+Chapter 4 describes the methodology. It presents the classical AS and AC reference models, explains how they connect to the reinforcement-learning experiments, and defines the two quadratic risk modifications used in the learned agents.
+
+Chapter 5 defines the experiments. It describes the market-maker risk sweep, the execution-agent risk sweep, the coefficient calibration procedures, the train/validation/test split, and the learned--learned evaluation protocol.
+
+Chapter 6 reports the results. It first presents the classical AS and AC baselines, then analyses the market-maker risk sweep and the execution-agent risk sweep using risk, performance, and behavioural diagnostics.

@@ -1,0 +1,50 @@
+\documentclass[oneside]{uva-inf-bachelor-thesis}
+%\usepackage[dutch]{babel}
+
+\setlength{\parskip}{8pt}
+\setlength{\parindent}{0pt}
+% Filling your thesis with only lorem ipsum is not advised.
+
+\usepackage{lipsum}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup{
+    font=footnotesize,
+    labelfont=bf
+}
+\usepackage{subcaption}
+\usepackage{cleveref}
+
+% Title Page
+\title{A Controlled Study of Quadratic Risk Aversion in Multi-Agent Reinforcement Learning for Limit-Order-Book Trading}
+\author{Adam Ru Kun Dong}
+\supervisors{Sven Karbach}
+\signedby{Signees}
+
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+This thesis studies quadratic risk aversion in multi-agent reinforcement learning for high-frequency limit-order-book trading. Using JaxMARL-HFT, a market-making agent and an order-execution agent are trained concurrently with independent proximal policy optimization algorithm. Risk sensitivity is introduced through configurable quadratic penalties: a squared-inventory penalty for the market maker; and a running squared remaining-quantity penalty for the execution agent, alongside a terminal non-completion penalty for unfinished execution tasks. By varying the corresponding coefficients, $\rho_{\mathrm{MM}}$ and $\rho_{\mathrm{EX}}$, the thesis investigates how risk aversion affects learned behaviour, risk--return outcomes, and interaction dynamics. The study uses risk-aversion sweeps, behavioural diagnostics, out-of-sample evaluation, and cross-play between agents trained under different risk levels. The goal is to determine whether quadratic penalties lead to more stable and risk-aware trading behaviour, or mainly alter activity levels and execution patterns.
+\end{abstract}
+
+\tableofcontents
+
+\input{chapters/introduction}
+
+
+\input{chapters/related_work}
+\input{chapters/theoretical_background}
+\input{chapters/methodologies}
+\input{chapters/experiments}
+\input{chapters/results}
+
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+
+\end{document}
