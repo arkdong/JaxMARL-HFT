@@ -7,7 +7,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 import pandas as pd
 
-from .ac_policy import ac_schedule
+from .ac_policy import DEFAULT_RISK_TO_KAPPA_MULTIPLIER, ac_schedule, risk_label, risk_policy_grid
 from .calibration import book_walk_vwap
 from .data import build_episode_plan, episode_indices, infer_depth
 from .schema import Direction, EpisodeSpec
@@ -20,6 +20,9 @@ def evaluate_ac_episode(
     direction: Direction,
     task_size: int,
     kappa_T: float,
+    risk_aversion: float | None = None,
+    risk_aversion_label: str | None = None,
+    risk_to_kappa_multiplier: float = DEFAULT_RISK_TO_KAPPA_MULTIPLIER,
     lot_size: int = 10,
     tick_size: float = 0.01,
     depth: Optional[int] = None,
@@ -45,6 +48,10 @@ def evaluate_ac_episode(
         raise IndexError("episode indices out of snapshot range")
 
     n_steps = len(indices)
+    if risk_aversion is None:
+        risk_aversion = float(kappa_T) / float(risk_to_kappa_multiplier)
+    if risk_aversion_label is None:
+        risk_aversion_label = risk_label(float(risk_aversion))
     schedule = ac_schedule(task_size=task_size, n_steps=n_steps, kappa_T=kappa_T, lot_size=lot_size)
     p0 = float(snapshots.iloc[indices[0]]["mid_price"])
     final_mid = float(snapshots.iloc[indices[-1]]["mid_price"])
@@ -89,6 +96,9 @@ def evaluate_ac_episode(
                     "row_idx": int(row_idx),
                     "timestamp": row["timestamp"],
                     "direction": direction,
+                    "risk_aversion": float(risk_aversion),
+                    "risk_aversion_label": str(risk_aversion_label),
+                    "risk_to_kappa_multiplier": float(risk_to_kappa_multiplier),
                     "kappa_T": float(kappa_T),
                     "scheduled_qty": int(scheduled),
                     "executed_qty": int(executed),
@@ -131,9 +141,13 @@ def evaluate_ac_episode(
         "start_timestamp": timestamps[0],
         "end_timestamp": timestamps[-1],
         "direction": direction,
+        "risk_aversion": float(risk_aversion),
+        "risk_aversion_label": str(risk_aversion_label),
+        "risk_to_kappa_multiplier": float(risk_to_kappa_multiplier),
         "kappa_T": float(kappa_T),
         "task_size": int(task_size),
         "n_steps": int(n_steps),
+        "lot_size": int(lot_size),
         "depth": int(depth),
         "initial_mid": float(p0),
         "final_mid": float(final_mid),
@@ -161,13 +175,15 @@ def evaluate_ac_grid(
     snapshots: pd.DataFrame,
     *,
     spec: EpisodeSpec,
-    kappa_T_grid: Sequence[float] = (0.0, 0.5, 1.0, 2.0, 4.0),
+    kappa_T_grid: Sequence[float] | None = None,
+    risk_aversion_grid: Sequence[float] | None = None,
+    risk_to_kappa_multiplier: float = DEFAULT_RISK_TO_KAPPA_MULTIPLIER,
     depth: Optional[int] = None,
     max_episodes: Optional[int] = None,
     return_fills: bool = False,
     carry_unfilled: bool = True,
 ) -> Tuple[pd.DataFrame, Optional[pd.DataFrame], pd.DataFrame]:
-    """Evaluate AC/TWAP schedules on every complete episode and kappa_T value."""
+    """Evaluate AC/TWAP schedules over normalized risk or legacy kappa_T values."""
     if depth is None:
         depth = infer_depth(snapshots)
     if depth <= 0:
@@ -181,18 +197,27 @@ def evaluate_ac_grid(
             "No complete episodes could be generated. Check episode_length, messages_per_step, and input size."
         )
 
+    policies = risk_policy_grid(
+        risk_aversion_grid=risk_aversion_grid,
+        kappa_T_grid=kappa_T_grid,
+        risk_to_kappa_multiplier=risk_to_kappa_multiplier,
+    )
+
     metric_records: List[Dict[str, float]] = []
     fill_frames: List[pd.DataFrame] = []
     for _, ep in plan.iterrows():
         idx = episode_indices(int(ep["start_row"]), spec)
         direction = ep["direction"]
-        for kappa_T in kappa_T_grid:
+        for policy in policies:
             metrics, fills = evaluate_ac_episode(
                 snapshots,
                 idx,
                 direction=direction,
                 task_size=spec.task_size,
-                kappa_T=float(kappa_T),
+                kappa_T=float(policy.kappa_T),
+                risk_aversion=float(policy.risk_aversion),
+                risk_aversion_label=policy.risk_aversion_label,
+                risk_to_kappa_multiplier=float(policy.risk_to_kappa_multiplier),
                 lot_size=spec.lot_size,
                 tick_size=spec.tick_size,
                 depth=depth,
@@ -207,4 +232,3 @@ def evaluate_ac_grid(
     metrics_df = pd.DataFrame.from_records(metric_records)
     fills_df = pd.concat(fill_frames, ignore_index=True) if (return_fills and fill_frames) else None
     return metrics_df, fills_df, plan
-

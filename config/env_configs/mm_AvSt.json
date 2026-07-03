@@ -73,7 +73,7 @@
       "avst_k_parameter": 0.61,
       "avst_var_parameter": 280,
       "time_delay_obs_act": 0,
-      "n_actions": 6,
+      "n_actions": 4,
       "num_messages_by_agent": 4,
       "num_action_messages_by_agent": 2
     }

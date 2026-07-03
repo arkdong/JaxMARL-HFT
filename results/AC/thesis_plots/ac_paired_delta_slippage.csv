@@ -1,0 +1,4 @@
+policy,compare_risk_aversion,compare_risk_aversion_label,compare_kappa_T,baseline_risk_aversion,baseline_kappa_T,n_pairs,mean_delta_slippage_ticks_per_share,ci95_lo,ci95_hi
+AC risk 0.25 ($\kappa T=2$),0.25,risk0p25,2.0,0.0,0.0,8419,0.019062438135960365,-0.0353463643742352,0.07492758443203844
+AC risk 0.5 ($\kappa T=4$),0.5,risk0p5,4.0,0.0,0.0,8419,0.09282060418891505,-0.042152502276631795,0.2313803697984499
+AC risk 1 ($\kappa T=8$),1.0,risk1,8.0,0.0,0.0,8419,0.22029476976675672,0.031022696678110147,0.4097274468463658

@@ -1275,9 +1275,11 @@ def main(config):
 
     def sweep_fun():
         # print(f"WANDB CONFIG PRIOR {wandb.config}")
+        run_name = config.get("RUN_NAME") or None
         run=wandb.init(
             entity=config["ENTITY"], # type: ignore
             project=config["PROJECT"], # type: ignore
+            name=run_name, # type: ignore
             tags=["IPPO", "RNN"], # type: ignore
             config=config, # type: ignore
             mode=config["WANDB_MODE"], # type: ignore

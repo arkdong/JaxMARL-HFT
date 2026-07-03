@@ -42,10 +42,21 @@ CONFIG_DATA_PATH="$(
 CONFIG_ALPHATRADE_PATH="$(
   python -c 'import json, os; cfg=json.load(open(os.environ["ENV_CONFIG"])); print(cfg["world_config"].get("alphatradePath", os.environ["REPO_ROOT"]))'
 )"
+CONFIG_TIME_PERIOD="$(
+  python -c 'import json, os; cfg=json.load(open(os.environ["ENV_CONFIG"])); print(cfg["world_config"].get("timePeriod", ""))'
+)"
+if [[ -n "${CONFIG_TIME_PERIOD}" && "${CONFIG_TIME_PERIOD}" != "${PERIOD}" ]]; then
+  echo "ERROR: ENV_CONFIG split mismatch: ${ENV_CONFIG} has timePeriod=${CONFIG_TIME_PERIOD}, but PERIOD=${PERIOD}" >&2
+  exit 2
+fi
 
 LOBSTER_DIR="${CONFIG_DATA_PATH}/rawLOBSTER/${STOCK}/${PERIOD}"
 CHECKPOINT_ROOT="${CHECKPOINT_ROOT:-${CONFIG_ALPHATRADE_PATH}/checkpoints/MARLCheckpoints}"
-CHECKPOINT_DIR="${CHECKPOINT_ROOT}/${RESTORE_PROJECT}/${RESTORE_RUN}"
+if [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_mm_risk_sweep_all_checkpoints.py" || "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_ex_risk_sweep_all_checkpoints.py" ]]; then
+  CHECKPOINT_DIR="${CHECKPOINT_ROOT}/${RESTORE_PROJECT}"
+else
+  CHECKPOINT_DIR="${CHECKPOINT_ROOT}/${RESTORE_PROJECT}/${RESTORE_RUN}"
+fi
 RUN_ID="${EXP_NAME}_${SLURM_JOB_ID}"
 RUN_DIR="${RUN_ROOT}/${RUN_ID}"
 mkdir -p "${RUN_DIR}"
@@ -65,6 +76,68 @@ if [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_checkpoint_rho_ex_ref
     CHECKPOINT_DIR="${CHECKPOINT_DIR}"
     CHECKPOINT_STEP="${CHECKPOINT_STEP}"
     OUTPUT_DIR="${RHO_EX_OUTPUT_DIR}"
+  )
+elif [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_checkpoint_mm_risk_baseline.py" ]]; then
+  MM_RISK_OUTPUT_DIR="${OUTPUT_DIR:-${RUN_DIR}/results/mm_risk_sweep_baseline}"
+  mkdir -p "${MM_RISK_OUTPUT_DIR}"
+
+  CHECKPOINT_STEP="${RESTORE_STEP:-latest}"
+  if [[ -z "${CHECKPOINT_STEP}" || "${CHECKPOINT_STEP}" == "latest" || "${CHECKPOINT_STEP}" == "none" ]]; then
+    CHECKPOINT_STEP="-1"
+  fi
+
+  EVAL_EXTRA_OVERRIDES=(
+    TimePeriod="${PERIOD}"
+    CHECKPOINT_DIR="${CHECKPOINT_DIR}"
+    CHECKPOINT_STEP="${CHECKPOINT_STEP}"
+    OUTPUT_DIR="${MM_RISK_OUTPUT_DIR}"
+    NUM_STEPS_EVAL="${NUM_STEPS}"
+    EVAL_COMBOS="'${EVAL_COMBOS:-BB,LL,BL,LB}'"
+    DETERMINISTIC_EVAL="${DETERMINISTIC_EVAL:-False}"
+  )
+elif [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_mm_risk_sweep_all_checkpoints.py" ]]; then
+  if [[ -n "${MM_RISK_ALL_RESULT_DIR_NAME:-}" ]]; then
+    MM_RISK_ALL_DEFAULT_RESULT_DIR="${MM_RISK_ALL_RESULT_DIR_NAME}"
+  elif [[ "${PERIOD}" == "test" ]]; then
+    MM_RISK_ALL_DEFAULT_RESULT_DIR="mm_risk_sweep_all_test"
+  else
+    MM_RISK_ALL_DEFAULT_RESULT_DIR="mm_risk_sweep_all_validation"
+  fi
+  MM_RISK_ALL_OUTPUT_DIR="${OUTPUT_DIR:-${RUN_DIR}/results/${MM_RISK_ALL_DEFAULT_RESULT_DIR}}"
+  mkdir -p "${MM_RISK_ALL_OUTPUT_DIR}"
+
+  EVAL_EXTRA_OVERRIDES=(
+    TimePeriod="${PERIOD}"
+    CHECKPOINT_ROOT="${CHECKPOINT_ROOT}"
+    OUTPUT_DIR="${MM_RISK_ALL_OUTPUT_DIR}"
+    NUM_STEPS_EVAL="${NUM_STEPS}"
+    EVAL_COMBOS="'${EVAL_COMBOS:-BB,LL,BL,LB}'"
+    DETERMINISTIC_EVAL="${DETERMINISTIC_EVAL:-False}"
+    BATCH_DRY_RUN="${BATCH_DRY_RUN:-False}"
+    AGGREGATE_EPISODE_CSV="${AGGREGATE_EPISODE_CSV:-mm_risk_sweep_all_episode_metrics.csv}"
+  )
+elif [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_ex_risk_sweep_all_checkpoints.py" ]]; then
+  if [[ -n "${EX_RISK_ALL_RESULT_DIR_NAME:-}" ]]; then
+    EX_RISK_ALL_DEFAULT_RESULT_DIR="${EX_RISK_ALL_RESULT_DIR_NAME}"
+  elif [[ "${PERIOD}" == "test" ]]; then
+    EX_RISK_ALL_DEFAULT_RESULT_DIR="exec_risk_sweep_all_test"
+  else
+    EX_RISK_ALL_DEFAULT_RESULT_DIR="exec_risk_sweep_all_validation"
+  fi
+  EX_RISK_ALL_OUTPUT_DIR="${OUTPUT_DIR:-${RUN_DIR}/results/${EX_RISK_ALL_DEFAULT_RESULT_DIR}}"
+  mkdir -p "${EX_RISK_ALL_OUTPUT_DIR}"
+
+  EVAL_EXTRA_OVERRIDES=(
+    TimePeriod="${PERIOD}"
+    CHECKPOINT_ROOT="${CHECKPOINT_ROOT}"
+    OUTPUT_DIR="${EX_RISK_ALL_OUTPUT_DIR}"
+    NUM_STEPS_EVAL="${NUM_STEPS}"
+    EVAL_COMBOS="'${EVAL_COMBOS:-BB,LL,BL,LB}'"
+    DETERMINISTIC_EVAL="${DETERMINISTIC_EVAL:-False}"
+    BATCH_DRY_RUN="${BATCH_DRY_RUN:-False}"
+    AGGREGATE_EPISODE_CSV="${AGGREGATE_EPISODE_CSV:-exec_risk_sweep_all_episode_metrics.csv}"
+    EXPORT_EXEC_TRAJECTORY="${EXPORT_EXEC_TRAJECTORY:-False}"
+    EXPORT_EXEC_TRAJECTORY_COMBO="'${EXPORT_EXEC_TRAJECTORY_COMBO:-LL}'"
   )
 fi
 
@@ -110,7 +183,7 @@ if [[ ! -d "${CHECKPOINT_DIR}" ]]; then
   echo "ERROR: checkpoint directory does not exist: ${CHECKPOINT_DIR}" >&2
   exit 2
 fi
-if [[ -n "${RESTORE_STEP:-}" && "${RESTORE_STEP}" != "latest" && "${RESTORE_STEP}" != "none" ]]; then
+if [[ "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_mm_risk_sweep_all_checkpoints.py" && "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_ex_risk_sweep_all_checkpoints.py" && -n "${RESTORE_STEP:-}" && "${RESTORE_STEP}" != "latest" && "${RESTORE_STEP}" != "none" ]]; then
   if [[ ! -d "${CHECKPOINT_DIR}/${RESTORE_STEP}" ]]; then
     echo "ERROR: checkpoint step does not exist: ${CHECKPOINT_DIR}/${RESTORE_STEP}" >&2
     exit 2

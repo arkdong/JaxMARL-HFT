@@ -14,6 +14,7 @@ TASK_SIZE=${TASK_SIZE:-600}
 EPISODE_LENGTH=${EPISODE_LENGTH:-64}
 LOT_SIZE=${LOT_SIZE:-10}
 TICK_SIZE=${TICK_SIZE:-0.01}
+RISK_AVERSION_GRID=${RISK_AVERSION_GRID:-0,0.25,0.5,1}
 
 TRAIN=${TRAIN:-data/amzn_train.parquet}
 VALID=${VALID:-data/amzn_valid.parquet}
@@ -37,11 +38,11 @@ uv run ac-benchmark evaluate \
   --lot-size "$LOT_SIZE" \
   --tick-size "$TICK_SIZE" \
   --directions random \
-  --kappa-grid 0,0.5,1,2,4
+  --risk-aversion-grid "$RISK_AVERSION_GRID"
 
 uv run ac-benchmark evaluate \
   --snapshots "$TEST" \
-  --out-dir outputs/ac/test_benchmark \
+  --out-dir outputs/ac/test_final_clean \
   --levels "$LEVELS" \
   --task-size "$TASK_SIZE" \
   --episode-length "$EPISODE_LENGTH" \
@@ -50,4 +51,4 @@ uv run ac-benchmark evaluate \
   --lot-size "$LOT_SIZE" \
   --tick-size "$TICK_SIZE" \
   --directions random \
-  --kappa-grid 0,1,2
+  --risk-aversion-grid "$RISK_AVERSION_GRID"

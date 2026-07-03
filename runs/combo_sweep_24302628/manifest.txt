@@ -9,3 +9,4 @@ EXP_FILE=snellius_scripts/experiments/combo_risk_sweep.env
 CUDA_VISIBLE_DEVICES=0,1,2,3
 SLURM_GPUS=4
 SLURM_CPUS_PER_TASK=64
+Finished: 2026-06-30T18:16:45+02:00

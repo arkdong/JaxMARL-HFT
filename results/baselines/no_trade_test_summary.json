@@ -24,7 +24,16 @@
       "validation_end": "2026-04-07",
       "validation_start": "2026-03-03"
     },
-    "selected_gamma": 0.037446853339608885
+    "risk_aversion_scale": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "selected_gamma": 0.037446853339608885,
+    "selected_gamma_label": "risk1",
+    "selected_risk_aversion": 1.0,
+    "selected_risk_aversion_label": "risk1"
   },
   "strategies": {
     "no_trade": {

@@ -222,7 +222,8 @@ class MarketMakingAgent():
         #=======================================#
         #action = self._reshape_action(input_action, state, params,key)
         action=input_action
-        action_msgs = self.get_action(action, state, params)
+        action_result = self.get_action(action, state, params)
+        action_msgs, action_extras = self._split_action_result(action_result)
         action_prices = action_msgs[:, 3] #price is position 3 of msg
 
 
@@ -254,6 +255,11 @@ class MarketMakingAgent():
 
         # net actions and cancellations at same price if new action is not bigger than cancellation
         action_msgs, cnl_msgs = self._filter_messages(action_msgs, cnl_msgs)
+        action_extras = {
+            **action_extras,
+            "cancel_count": self._message_count(cnl_msgs, 2),
+            "replacement_count": self._message_count(action_msgs),
+        }
 
         #=======================================#
         #===Process all messages through book===#
@@ -358,7 +364,21 @@ class MarketMakingAgent():
             "approx_realized_pnl":extras["approx_realized_pnl"],
             "approx_unrealized_pnl": extras["approx_unrealized_pnl"],
             "average_best_bid":average_best_bid,
-            "average_best_ask":average_best_ask
+            "average_best_ask":average_best_ask,
+            "reward_base_mm": extras["reward_base_mm"],
+            "risk_penalty_mm": extras["risk_penalty_mm"],
+            "squared_inventory": extras["squared_inventory"],
+            "abs_inventory": extras["abs_inventory"],
+            "rho_mm": extras["rho_mm"],
+            "posted_bid_price": action_extras["posted_bid_price"],
+            "posted_ask_price": action_extras["posted_ask_price"],
+            "bid_distance_from_best": action_extras["bid_distance_from_best"],
+            "ask_distance_from_best": action_extras["ask_distance_from_best"],
+            "quote_skew": action_extras["ask_distance_from_best"] - action_extras["bid_distance_from_best"],
+            "bid_quant": action_extras["bid_quant"],
+            "ask_quant": action_extras["ask_quant"],
+            "cancel_count": action_extras["cancel_count"],
+            "replacement_count": action_extras["replacement_count"]
             }
         #Debug mode logging, log all messages, trades and the L2 state every step##
         elif self.cfg.debug_mode==True:
@@ -407,7 +427,21 @@ class MarketMakingAgent():
             "average_best_bid":average_best_bid,
             "average_best_ask":average_best_ask,
             "best_asks":bestasks,
-            "best_bids":bestbids
+            "best_bids":bestbids,
+            "reward_base_mm": extras["reward_base_mm"],
+            "risk_penalty_mm": extras["risk_penalty_mm"],
+            "squared_inventory": extras["squared_inventory"],
+            "abs_inventory": extras["abs_inventory"],
+            "rho_mm": extras["rho_mm"],
+            "posted_bid_price": action_extras["posted_bid_price"],
+            "posted_ask_price": action_extras["posted_ask_price"],
+            "bid_distance_from_best": action_extras["bid_distance_from_best"],
+            "ask_distance_from_best": action_extras["ask_distance_from_best"],
+            "quote_skew": action_extras["ask_distance_from_best"] - action_extras["bid_distance_from_best"],
+            "bid_quant": action_extras["bid_quant"],
+            "ask_quant": action_extras["ask_quant"],
+            "cancel_count": action_extras["cancel_count"],
+            "replacement_count": action_extras["replacement_count"]
             }
         else:
             raise ValueError("invalid mode")
@@ -577,6 +611,32 @@ class MarketMakingAgent():
         # jax.debug.print("cnl_msgs NEW \n{}", cnl_msgs)
 
         return action_msgs, cnl_msgs
+
+    def _empty_action_extras(self, action_msgs: jax.Array) -> Dict:
+        zero = jnp.asarray(0, dtype=action_msgs.dtype)
+        return {
+            "posted_bid_price": zero,
+            "posted_ask_price": zero,
+            "bid_distance_from_best": zero,
+            "ask_distance_from_best": zero,
+            "empty_book": False,
+            "bid_quant": zero,
+            "ask_quant": zero,
+        }
+
+    def _split_action_result(self, action_result) -> Tuple[jax.Array, Dict]:
+        if isinstance(action_result, tuple):
+            action_msgs, extras = action_result
+        else:
+            action_msgs = action_result
+            extras = self._empty_action_extras(action_msgs)
+        return action_msgs, extras
+
+    def _message_count(self, msgs: jax.Array, msg_type: int | None = None) -> jax.Array:
+        valid = msgs[:, 2] > 0
+        if msg_type is not None:
+            valid = valid & (msgs[:, 0] == msg_type)
+        return jnp.sum(valid).astype(jnp.int32)
 
     def _ffill_best_prices(self, prices_quants, last_valid_price):
         def ffill(arr, inval=-1):
@@ -1243,8 +1303,9 @@ class MarketMakingAgent():
 
 
     def _getActionMsgs_AvSt(self, action: jax.Array, world_state: WorldState, agent_state: MMEnvState, agent_params: MMEnvParams):
-        '''AvST action space: Discrete selections to paramterise K in the AvSt forumla.
-        0-7, with lower giving more aggresive bid and asks
+        '''AvST action space: discrete selections on the thesis risk-aversion scale.
+        The four actions correspond to normalized AS gamma multipliers
+        [0, 0.25, 0.5, 1].
         '''
         # Use the most recent best_ask and best_bid values
         # best_ask = jnp.int32((world_state.best_asks[-1][0] // self.world_config.tick_size) * self.world_config.tick_size)
@@ -1274,8 +1335,9 @@ class MarketMakingAgent():
 
         mid_price = (best_ask + best_bid) // 2
 
-        #Select aaggresion parameter
-        gamma_values = jnp.array([0.1, 0.2, 0.5, 1, 2, 5, 10, 20], dtype=jnp.float32)  # Risk aversion
+        # Select normalized risk-aversion on the same scale as the RL sweeps.
+        gamma_values = jnp.array([0.0, 0.25, 0.5, 1.0], dtype=jnp.float32)
+        action = jnp.clip(action, 0, gamma_values.shape[0] - 1)
         gamma = gamma_values[action]
 
         k = self.cfg.avst_k_parameter  # Market depth parameter
@@ -1296,7 +1358,13 @@ class MarketMakingAgent():
         res_price = (mid_price - ((agent_state.inventory)) * gamma * (variance) * normalized_time)
 
         #Spread
-        spread = (gamma*variance*normalized_time + (2/gamma) * jnp.log(1 + gamma/k))#*self.world_config.tick_size
+        def risk_neutral_spread(_):
+            return 2.0 / k
+
+        def risk_averse_spread(gamma_value):
+            return gamma_value * variance * normalized_time + (2.0 / gamma_value) * jnp.log1p(gamma_value / k)
+
+        spread = jax.lax.cond(gamma <= 1e-12, risk_neutral_spread, risk_averse_spread, gamma)
         spread=jnp.clip(spread,self.world_config.tick_size,self.world_config.maxint)#make sure spread is at least a tick
 
         bid_price= res_price-spread/2
@@ -1872,10 +1940,11 @@ class MarketMakingAgent():
                 print("Cancel messages sent: ",cancel_msgs)
                 print("Empty book: ",empty_book)
 
-        action_msgs,extras = self.action_fn(action,
+        action_result = self.action_fn(action,
                                     world_state,
                                     agent_state,
                                     agent_params)
+        action_msgs, extras = self._split_action_result(action_result)
 
         cancel_msgs_bid = job.getCancelMsgs(
             bookside = world_state.bid_raw_orders,
@@ -1901,6 +1970,11 @@ class MarketMakingAgent():
 
         # Do filtering to net cancellations in MM)
         action_msgs, cancel_msgs = self._filter_messages(action_msgs, cancel_msgs)
+        extras = {
+            **extras,
+            "cancel_count": self._message_count(cancel_msgs, 2),
+            "replacement_count": self._message_count(action_msgs),
+        }
 
         #jax.debug.print("action messages order mm: {}", action_msgs)
         #jax.debug.print("cancel messages order mm: {}", cancel_msgs)
@@ -2752,8 +2826,13 @@ class MarketMakingAgent():
             "posted_ask_price":extras["posted_ask_price"],
             "bid_distance_from_best":extras["bid_distance_from_best"],
             "ask_distance_from_best":extras["ask_distance_from_best"],
+            "quote_skew": extras["ask_distance_from_best"] - extras["bid_distance_from_best"],
             "ask_quant":extras["ask_quant"],
             "bid_quant":extras["bid_quant"],
+            "buyQuant":extras["buyQuant"],
+            "sellQuant":extras["sellQuant"],
+            "cancel_count": extras["cancel_count"],
+            "replacement_count": extras["replacement_count"],
             # "scaledInventoryPnL":extras["scaledInventoryPnL"],
             # "netWorth":extras["netWorth"],
             "sellPnL":extras["sellPnL"],

@@ -1,9 +1,104 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 import math
-from typing import Tuple
+from typing import Sequence
 
 import numpy as np
+
+
+DEFAULT_RISK_AVERSION_GRID = (0.0, 0.25, 0.5, 1.0)
+DEFAULT_RISK_TO_KAPPA_MULTIPLIER = 8.0
+
+
+@dataclass(frozen=True)
+class ACRiskPolicy:
+    """Public normalized AC risk setting and derived schedule parameter."""
+
+    risk_aversion: float
+    risk_aversion_label: str
+    risk_to_kappa_multiplier: float
+    kappa_T: float
+
+
+def format_scale_value(value: float) -> str:
+    return f"{float(value):.8g}".replace("-", "m").replace(".", "p")
+
+
+def risk_label(value: float) -> str:
+    return f"risk{format_scale_value(value)}"
+
+
+def _validate_non_negative_finite(value: float, *, name: str) -> float:
+    value = float(value)
+    if not np.isfinite(value) or value < 0.0:
+        raise ValueError(f"{name} must be finite and non-negative")
+    return value
+
+
+def _validate_multiplier(multiplier: float) -> float:
+    multiplier = float(multiplier)
+    if not np.isfinite(multiplier) or multiplier <= 0.0:
+        raise ValueError("risk_to_kappa_multiplier must be finite and positive")
+    return multiplier
+
+
+def risk_aversion_to_kappa_T(
+    risk_aversion: float,
+    multiplier: float = DEFAULT_RISK_TO_KAPPA_MULTIPLIER,
+) -> float:
+    """Map thesis/RL-facing normalized AC risk to the internal AC kappa_T."""
+    risk = _validate_non_negative_finite(risk_aversion, name="risk_aversion")
+    return float(risk * _validate_multiplier(multiplier))
+
+
+def risk_policy_grid(
+    *,
+    risk_aversion_grid: Sequence[float] | None = None,
+    kappa_T_grid: Sequence[float] | None = None,
+    risk_to_kappa_multiplier: float = DEFAULT_RISK_TO_KAPPA_MULTIPLIER,
+) -> list[ACRiskPolicy]:
+    """Build AC policies from either the normalized risk scale or legacy kappa_T values.
+
+    New thesis/RL-facing paths should pass ``risk_aversion_grid``. ``kappa_T_grid``
+    remains available for legacy scripts and direct schedule diagnostics.
+    """
+    multiplier = _validate_multiplier(risk_to_kappa_multiplier)
+    if risk_aversion_grid is not None and kappa_T_grid is not None:
+        raise ValueError("Use either risk_aversion_grid or kappa_T_grid, not both")
+
+    if risk_aversion_grid is None and kappa_T_grid is None:
+        risk_aversion_grid = DEFAULT_RISK_AVERSION_GRID
+
+    policies: list[ACRiskPolicy] = []
+    if risk_aversion_grid is not None:
+        for raw_risk in risk_aversion_grid:
+            risk = _validate_non_negative_finite(raw_risk, name="risk_aversion")
+            policies.append(
+                ACRiskPolicy(
+                    risk_aversion=risk,
+                    risk_aversion_label=risk_label(risk),
+                    risk_to_kappa_multiplier=multiplier,
+                    kappa_T=risk_aversion_to_kappa_T(risk, multiplier),
+                )
+            )
+    else:
+        assert kappa_T_grid is not None
+        for raw_kappa in kappa_T_grid:
+            kappa = _validate_non_negative_finite(raw_kappa, name="kappa_T")
+            risk = float(kappa / multiplier)
+            policies.append(
+                ACRiskPolicy(
+                    risk_aversion=risk,
+                    risk_aversion_label=risk_label(risk),
+                    risk_to_kappa_multiplier=multiplier,
+                    kappa_T=kappa,
+                )
+            )
+
+    if not policies:
+        raise ValueError("AC policy grid must contain at least one value")
+    return policies
 
 
 def _largest_remainder_integer_allocation(raw: np.ndarray, total: int) -> np.ndarray:
@@ -145,4 +240,3 @@ def schedule_summary(task_size: int, n_steps: int, kappa_T: float, lot_size: int
         "avg_sq_remaining": float(np.mean(np.square(rem))),
         "half_completion_step": int(half_idx),
     }
-

@@ -45,11 +45,17 @@ def plot_frontier(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if x_col not in summary_df.columns or y_col not in summary_df.columns:
         raise ValueError(f"summary_df must contain {x_col} and {y_col}")
-    df = summary_df.sort_values("kappa_T")
+    sort_col = "risk_aversion" if "risk_aversion" in summary_df.columns else "kappa_T"
+    df = summary_df.sort_values(sort_col)
     plt.figure(figsize=(7, 5))
     plt.plot(df[x_col], df[y_col], marker="o")
     for _, row in df.iterrows():
-        plt.annotate(f"κT={row['kappa_T']:g}", (row[x_col], row[y_col]), textcoords="offset points", xytext=(4, 4))
+        label = (
+            f"risk={row['risk_aversion']:g}"
+            if "risk_aversion" in row.index
+            else f"kappaT={row['kappa_T']:g}"
+        )
+        plt.annotate(label, (row[x_col], row[y_col]), textcoords="offset points", xytext=(4, 4))
     plt.xlabel("Average squared remaining quantity")
     plt.ylabel("Mean slippage, ticks/share")
     plt.title("AC replay risk-cost frontier")
@@ -78,10 +84,12 @@ def plot_slippage_distribution(metrics_df: pd.DataFrame, *, out_path: str | Path
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     plt.figure(figsize=(8, 5))
-    for kappa_T, g in metrics_df.groupby("kappa_T"):
+    group_col = "risk_aversion" if "risk_aversion" in metrics_df.columns else "kappa_T"
+    for value, g in metrics_df.groupby(group_col):
         vals = pd.to_numeric(g["slippage_ticks_per_share"], errors="coerce").dropna().to_numpy()
         if len(vals):
-            plt.hist(vals, bins=40, alpha=0.35, label=f"κT={float(kappa_T):g}")
+            label = f"risk={float(value):g}" if group_col == "risk_aversion" else f"kappaT={float(value):g}"
+            plt.hist(vals, bins=40, alpha=0.35, label=label)
     plt.xlabel("Slippage, ticks/share")
     plt.ylabel("Episode count")
     plt.title("AC slippage distribution")
@@ -89,4 +97,3 @@ def plot_slippage_distribution(metrics_df: pd.DataFrame, *, out_path: str | Path
     plt.tight_layout()
     plt.savefig(out_path, dpi=160)
     plt.close()
-

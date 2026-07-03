@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -58,7 +59,6 @@ def test_run_lobster_pipeline_tiny_fixture(tmp_path: Path) -> None:
     _write_lobster_day(root, "validation", "2026-03-03")
     _write_lobster_day(root, "test", "2026-04-08")
     out_dir = tmp_path / "outputs"
-    cache_dir = tmp_path / "cache"
 
     main(
         [
@@ -70,13 +70,15 @@ def test_run_lobster_pipeline_tiny_fixture(tmp_path: Path) -> None:
             "--output-dir",
             str(out_dir),
             "--cache-dir",
-            str(cache_dir),
+            "none",
             "--lobster-levels",
             "2",
             "--q-grid",
             "10,20",
-            "--kappa-grid",
-            "0,1",
+            "--risk-aversion-grid",
+            "0,0.25,0.5,1",
+            "--test-risk-aversion-grid",
+            "0,0.25,0.5,1",
             "--task-size",
             "20",
             "--episode-length",
@@ -98,6 +100,7 @@ def test_run_lobster_pipeline_tiny_fixture(tmp_path: Path) -> None:
     expected = [
         "ac_calibration.json",
         "ac_daily_calibration.csv",
+        "ac_risk_selection.csv",
         "ac_kappa_selection.csv",
         "ac_test_metrics.csv",
         "ac_for_rl_comparison.csv",
@@ -112,4 +115,14 @@ def test_run_lobster_pipeline_tiny_fixture(tmp_path: Path) -> None:
     comparison = pd.read_csv(out_dir / "ac_for_rl_comparison.csv")
     assert not comparison.empty
     assert set(comparison["split"]) == {"test"}
+    assert set(comparison["risk_aversion"]) == {0.0, 0.25, 0.5, 1.0}
+    assert set(comparison["risk_aversion_label"]) == {"risk0", "risk0p25", "risk0p5", "risk1"}
+    assert set(comparison["kappa_T"]) == {0.0, 2.0, 4.0, 8.0}
+    assert set(comparison["risk_to_kappa_multiplier"]) == {8.0}
     assert comparison["episode_id"].str.startswith("2026-04-08_").all()
+
+    manifest = json.loads((out_dir / "ac_run_manifest.json").read_text())
+    assert manifest["risk_to_kappa_multiplier"] == 8.0
+    assert manifest["risk_aversion_grid"] == [0.0, 0.25, 0.5, 1.0]
+    assert manifest["test_risk_aversion_grid"] == [0.0, 0.25, 0.5, 1.0]
+    assert manifest["test_kappa_grid"] == [0.0, 2.0, 4.0, 8.0]

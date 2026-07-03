@@ -12,6 +12,7 @@ from typing import Any, Sequence
 import numpy as np
 import pandas as pd
 
+from .ac_policy import ACRiskPolicy, risk_policy_grid
 from .calibration import calibrate_ac_params
 from .data import load_lobster_orderbook, read_snapshots, write_table
 from .fast_calibration import calibrate_ac_params_fast
@@ -272,17 +273,38 @@ def calibrate_lobster_train(days: Sequence[LobsterDayFiles], args: argparse.Name
     return params, daily, impact
 
 
-def strategy_name(kappa_t: float) -> str:
-    if abs(float(kappa_t)) < 1e-12:
+def policy_grid_from_args(args: argparse.Namespace, *, test: bool = False) -> list[ACRiskPolicy]:
+    raw_kappa = getattr(args, "test_kappa_grid" if test else "kappa_grid", None)
+    raw_risk = getattr(args, "test_risk_aversion_grid" if test else "risk_aversion_grid", None)
+    multiplier = float(args.risk_to_kappa_multiplier)
+    if raw_kappa:
+        return risk_policy_grid(
+            kappa_T_grid=parse_grid(raw_kappa, float),
+            risk_to_kappa_multiplier=multiplier,
+        )
+    return risk_policy_grid(
+        risk_aversion_grid=parse_grid(raw_risk, float) if raw_risk else None,
+        risk_to_kappa_multiplier=multiplier,
+    )
+
+
+def policy_grid_message(policies: Sequence[ACRiskPolicy]) -> str:
+    return ",".join(
+        f"{policy.risk_aversion:g}->kappa{policy.kappa_T:g}" for policy in policies
+    )
+
+
+def strategy_name(risk_aversion: float, risk_aversion_label: str) -> str:
+    if abs(float(risk_aversion)) < 1e-12:
         return "twap"
-    return f"ac_kappa_{float(kappa_t):g}"
+    return f"ac_{risk_aversion_label}"
 
 
 def evaluate_lobster_days(
     days: Sequence[LobsterDayFiles],
     *,
     split: str,
-    kappa_grid: Sequence[float],
+    policies: Sequence[ACRiskPolicy],
     args: argparse.Namespace,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame | None]:
     spec = make_episode_spec(args)
@@ -297,14 +319,16 @@ def evaluate_lobster_days(
         started_at = time.perf_counter()
         progress(
             f"[ac {split}:{effective_engine}] {idx}/{len(days)} start {day.date.isoformat()} "
-            f"kappa_grid={','.join(f'{k:g}' for k in kappa_grid)}"
+            f"risk_grid={policy_grid_message(policies)}"
         )
         snapshots = load_day_snapshots(day, args)
+        risk_grid = [float(policy.risk_aversion) for policy in policies]
         if use_fast:
             metrics_df, fills_df, plan_df = evaluate_ac_grid_fast(
                 snapshots,
                 spec=spec,
-                kappa_T_grid=kappa_grid,
+                risk_aversion_grid=risk_grid,
+                risk_to_kappa_multiplier=float(args.risk_to_kappa_multiplier),
                 depth=args.lobster_levels,
                 max_episodes=args.max_episodes,
                 carry_unfilled=not args.no_carry_unfilled,
@@ -313,13 +337,21 @@ def evaluate_lobster_days(
             metrics_df, fills_df, plan_df = evaluate_ac_grid(
                 snapshots,
                 spec=spec,
-                kappa_T_grid=kappa_grid,
+                risk_aversion_grid=risk_grid,
+                risk_to_kappa_multiplier=float(args.risk_to_kappa_multiplier),
                 depth=args.lobster_levels,
                 max_episodes=args.max_episodes,
                 return_fills=args.save_fills,
                 carry_unfilled=not args.no_carry_unfilled,
             )
-        metrics_df.insert(0, "strategy", metrics_df["kappa_T"].map(strategy_name))
+        metrics_df.insert(
+            0,
+            "strategy",
+            metrics_df.apply(
+                lambda row: strategy_name(float(row["risk_aversion"]), str(row["risk_aversion_label"])),
+                axis=1,
+            ),
+        )
         metrics_df.insert(1, "baseline_family", "classical_control")
         metrics_df.insert(2, "split", split)
         metrics_df.insert(3, "date", day.date.isoformat())
@@ -358,8 +390,11 @@ def evaluate_lobster_days(
     return metrics, plans, fills
 
 
-def build_kappa_selection(validation_metrics: pd.DataFrame) -> pd.DataFrame:
-    grouped = validation_metrics.groupby("kappa_T", sort=True).agg(
+def build_risk_selection(validation_metrics: pd.DataFrame) -> pd.DataFrame:
+    grouped = validation_metrics.groupby("risk_aversion", sort=True).agg(
+        risk_aversion_label=("risk_aversion_label", "first"),
+        risk_to_kappa_multiplier=("risk_to_kappa_multiplier", "first"),
+        kappa_T=("kappa_T", "first"),
         strategy=("strategy", "first"),
         mean_slippage_ticks_per_share=("slippage_ticks_per_share", "mean"),
         std_slippage_ticks_per_share=("slippage_ticks_per_share", "std"),
@@ -380,6 +415,9 @@ def build_kappa_selection(validation_metrics: pd.DataFrame) -> pd.DataFrame:
     return selection
 
 
+build_kappa_selection = build_risk_selection
+
+
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
@@ -391,12 +429,16 @@ def build_manifest(
     train_days: Sequence[LobsterDayFiles],
     validation_days: Sequence[LobsterDayFiles],
     test_days: Sequence[LobsterDayFiles],
+    selected_risk: float,
+    selected_risk_label: str,
     selected_kappa: float,
     params: ACParams,
 ) -> dict[str, Any]:
     train_start, train_end = input_date_range(train_days)
     val_start, val_end = input_date_range(validation_days)
     test_start, test_end = input_date_range(test_days)
+    validation_policies = policy_grid_from_args(args, test=False)
+    test_policies = policy_grid_from_args(args, test=True)
     return {
         "baseline": "almgren_chriss",
         "baseline_family": "classical_control",
@@ -409,9 +451,16 @@ def build_manifest(
             "validation": {"days": len(validation_days), "start": val_start, "end": val_end},
             "test": {"days": len(test_days), "start": test_start, "end": test_end},
         },
+        "risk_to_kappa_multiplier": float(args.risk_to_kappa_multiplier),
+        "selected_risk_aversion": float(selected_risk),
+        "selected_risk_aversion_label": str(selected_risk_label),
         "selected_kappa_T": float(selected_kappa),
-        "kappa_grid": [float(k) for k in parse_grid(args.kappa_grid, float)],
-        "test_kappa_grid": [0.0, float(selected_kappa)] if abs(float(selected_kappa)) > 1e-12 else [0.0],
+        "risk_aversion_grid": [float(policy.risk_aversion) for policy in validation_policies],
+        "kappa_grid": [float(policy.kappa_T) for policy in validation_policies],
+        "test_risk_aversion_grid": [float(policy.risk_aversion) for policy in test_policies],
+        "test_kappa_grid": [float(policy.kappa_T) for policy in test_policies],
+        "legacy_kappa_grid_override": bool(getattr(args, "kappa_grid", None)),
+        "legacy_test_kappa_grid_override": bool(getattr(args, "test_kappa_grid", None)),
         "episode": asdict(make_episode_spec(args)),
         "price_scale": float(args.price_scale),
         "max_rows_calibration": args.max_rows_calibration,
@@ -427,6 +476,10 @@ def run_lobster_pipeline(args: argparse.Namespace) -> None:
     if args.data_format not in {"auto", "lobster"}:
         raise SystemExit("AC LOBSTER pipeline currently supports --data-format lobster or auto.")
     args.data_dir = Path(args.data_dir)
+    if args.cache_dir is not None and str(args.cache_dir).lower() in {"none", "null", ""}:
+        args.cache_dir = None
+    elif args.cache_dir is not None:
+        args.cache_dir = Path(args.cache_dir)
     args.output_dir = Path(args.output_dir)
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -462,42 +515,57 @@ def run_lobster_pipeline(args: argparse.Namespace) -> None:
     daily_calibration.to_csv(args.output_dir / "ac_daily_calibration.csv", index=False)
     impact_curve.to_csv(args.output_dir / "ac_book_walk_impact_curve.csv", index=False)
 
-    kappa_grid = parse_grid(args.kappa_grid, float)
-    progress(f"Selecting AC kappa_T on LOBSTER validation data ({len(validation_days)} days, {val_start} to {val_end}) ...")
+    validation_policies = policy_grid_from_args(args, test=False)
+    progress(
+        "Selecting AC normalized risk on LOBSTER validation data "
+        f"({len(validation_days)} days, {val_start} to {val_end}, "
+        f"risk_grid={policy_grid_message(validation_policies)}) ..."
+    )
     validation_metrics, validation_plan, validation_fills = evaluate_lobster_days(
         validation_days,
         split="validation",
-        kappa_grid=kappa_grid,
+        policies=validation_policies,
         args=args,
     )
-    validation_summary = add_policy_names(aggregate_by_policy(validation_metrics, n_boot=args.n_boot, seed=args.seed))
-    kappa_selection = build_kappa_selection(validation_metrics)
-    selected_kappa = float(kappa_selection.loc[kappa_selection["selected"], "kappa_T"].iloc[0])
+    validation_summary = add_policy_names(
+        aggregate_by_policy(validation_metrics, group_col="risk_aversion", n_boot=args.n_boot, seed=args.seed)
+    )
+    risk_selection = build_risk_selection(validation_metrics)
+    selected = risk_selection.loc[risk_selection["selected"]].iloc[0]
+    selected_risk = float(selected["risk_aversion"])
+    selected_risk_label = str(selected["risk_aversion_label"])
+    selected_kappa = float(selected["kappa_T"])
 
     validation_metrics.to_csv(args.output_dir / "ac_validation_metrics.csv", index=False)
     validation_summary.to_csv(args.output_dir / "ac_validation_policy_summary.csv", index=False)
     validation_plan.to_csv(args.output_dir / "ac_validation_episode_plan.csv", index=False)
-    kappa_selection.to_csv(args.output_dir / "ac_kappa_selection.csv", index=False)
+    risk_selection.to_csv(args.output_dir / "ac_risk_selection.csv", index=False)
+    risk_selection.to_csv(args.output_dir / "ac_kappa_selection.csv", index=False)
     if validation_fills is not None:
         validation_fills.to_csv(args.output_dir / "ac_validation_fills.csv", index=False)
 
-    test_kappa_grid = [0.0] if abs(selected_kappa) < 1e-12 else [0.0, selected_kappa]
+    test_policies = policy_grid_from_args(args, test=True)
     progress(
-        "Evaluating selected AC/TWAP policies on LOBSTER test data "
-        f"({len(test_days)} days, {test_start} to {test_end}, selected_kappa_T={selected_kappa:g}) ..."
+        "Evaluating AC/TWAP policies on LOBSTER test data "
+        f"({len(test_days)} days, {test_start} to {test_end}, "
+        f"risk_grid={policy_grid_message(test_policies)}) ..."
     )
     test_metrics, test_plan, test_fills = evaluate_lobster_days(
         test_days,
         split="test",
-        kappa_grid=test_kappa_grid,
+        policies=test_policies,
         args=args,
     )
-    test_summary = add_policy_names(aggregate_by_policy(test_metrics, n_boot=args.n_boot, seed=args.seed))
+    test_summary = add_policy_names(
+        aggregate_by_policy(test_metrics, group_col="risk_aversion", n_boot=args.n_boot, seed=args.seed)
+    )
     manifest = build_manifest(
         args,
         train_days=train_days,
         validation_days=validation_days,
         test_days=test_days,
+        selected_risk=selected_risk,
+        selected_risk_label=selected_risk_label,
         selected_kappa=selected_kappa,
         params=params,
     )
@@ -515,7 +583,7 @@ def run_lobster_pipeline(args: argparse.Namespace) -> None:
         plot_schedules(
             task_size=args.task_size,
             n_steps=args.episode_length,
-            kappa_T_grid=test_kappa_grid,
+            kappa_T_grid=[policy.kappa_T for policy in test_policies],
             out_path=args.output_dir / "ac_schedules.png",
         )
         plot_frontier(test_summary, out_path=args.output_dir / "risk_cost_frontier.png")

@@ -24,18 +24,27 @@
       "validation_end": "2026-04-07",
       "validation_start": "2026-03-03"
     },
-    "selected_gamma": 0.037446853339608885
+    "risk_aversion_scale": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "selected_gamma": 0.037446853339608885,
+    "selected_gamma_label": "risk1",
+    "selected_risk_aversion": 1.0,
+    "selected_risk_aversion_label": "risk1"
   },
   "strategies": {
     "as_classical_control": {
-      "episodes": 35088,
-      "max_abs_inventory": 161.0,
-      "mean_avg_q2": 47.74964019037848,
-      "mean_fill_rate": 0.007140083504331965,
-      "mean_final_pv": -0.18341498518011812,
-      "mean_no_trade_rate": 0.9859870183538532,
+      "episodes": 140352,
+      "max_abs_inventory": 187.0,
+      "mean_avg_q2": 55.548592222590344,
+      "mean_fill_rate": 0.007272952558567031,
+      "mean_final_pv": -0.18490466826265423,
+      "mean_no_trade_rate": 0.9857286278428523,
       "mean_order_submission_rate": 1.0,
-      "std_final_pv": 2.1149140797695916
+      "std_final_pv": 2.273654126998105
     },
     "no_trade": {
       "episodes": 35088,
@@ -52,10 +61,102 @@
       "max_abs_inventory": 187.0,
       "mean_avg_q2": 61.36295528385773,
       "mean_fill_rate": 0.00736140204628363,
-      "mean_final_pv": -0.18452305631554886,
+      "mean_final_pv": -0.18452305631554888,
       "mean_no_trade_rate": 0.985562193627451,
       "mean_order_submission_rate": 1.0,
       "std_final_pv": 2.4115423367800743
+    }
+  },
+  "strategy_variants": {
+    "no_trade": {
+      "episodes": 35088,
+      "gamma": 0.037446853339608885,
+      "gamma_label": "risk1",
+      "max_abs_inventory": 0.0,
+      "mean_avg_q2": 0.0,
+      "mean_fill_rate": 0.0,
+      "mean_final_pv": 0.0,
+      "mean_no_trade_rate": 1.0,
+      "mean_order_submission_rate": 0.0,
+      "risk_aversion": 1.0,
+      "risk_aversion_label": "risk1",
+      "std_final_pv": 0.0,
+      "strategy": "no_trade"
+    },
+    "risk0": {
+      "episodes": 35088,
+      "gamma": 0.0,
+      "gamma_label": "risk0",
+      "max_abs_inventory": 187.0,
+      "mean_avg_q2": 61.36295528385773,
+      "mean_fill_rate": 0.00736140204628363,
+      "mean_final_pv": -0.18452305631554888,
+      "mean_no_trade_rate": 0.985562193627451,
+      "mean_order_submission_rate": 1.0,
+      "risk_aversion": 0.0,
+      "risk_aversion_label": "risk0",
+      "std_final_pv": 2.4115423367800743,
+      "strategy": "as_classical_control"
+    },
+    "risk0p25": {
+      "episodes": 35088,
+      "gamma": 0.009361713334902221,
+      "gamma_label": "risk0p25",
+      "max_abs_inventory": 177.0,
+      "mean_avg_q2": 58.61576162078203,
+      "mean_fill_rate": 0.007329785111719106,
+      "mean_final_pv": -0.1867357786137725,
+      "mean_no_trade_rate": 0.9856156306999544,
+      "mean_order_submission_rate": 1.0,
+      "risk_aversion": 0.25,
+      "risk_aversion_label": "risk0p25",
+      "std_final_pv": 2.320024245378151,
+      "strategy": "as_classical_control"
+    },
+    "risk0p5": {
+      "episodes": 35088,
+      "gamma": 0.018723426669804442,
+      "gamma_label": "risk0p5",
+      "max_abs_inventory": 177.0,
+      "mean_avg_q2": 54.466011795343135,
+      "mean_fill_rate": 0.007260539571933424,
+      "mean_final_pv": -0.18494485294117738,
+      "mean_no_trade_rate": 0.9857496686901505,
+      "mean_order_submission_rate": 1.0,
+      "risk_aversion": 0.5,
+      "risk_aversion_label": "risk0p5",
+      "std_final_pv": 2.2377529204266735,
+      "strategy": "as_classical_control"
+    },
+    "risk1": {
+      "episodes": 35088,
+      "gamma": 0.037446853339608885,
+      "gamma_label": "risk1",
+      "max_abs_inventory": 161.0,
+      "mean_avg_q2": 47.74964019037848,
+      "mean_fill_rate": 0.007140083504331965,
+      "mean_final_pv": -0.18341498518011812,
+      "mean_no_trade_rate": 0.9859870183538532,
+      "mean_order_submission_rate": 1.0,
+      "risk_aversion": 1.0,
+      "risk_aversion_label": "risk1",
+      "std_final_pv": 2.1149140797695916,
+      "strategy": "as_classical_control"
+    },
+    "symmetric_mm": {
+      "episodes": 35088,
+      "gamma": 0.037446853339608885,
+      "gamma_label": "risk1",
+      "max_abs_inventory": 187.0,
+      "mean_avg_q2": 61.36295528385773,
+      "mean_fill_rate": 0.00736140204628363,
+      "mean_final_pv": -0.18452305631554888,
+      "mean_no_trade_rate": 0.985562193627451,
+      "mean_order_submission_rate": 1.0,
+      "risk_aversion": 1.0,
+      "risk_aversion_label": "risk1",
+      "std_final_pv": 2.4115423367800743,
+      "strategy": "symmetric_mm"
     }
   }
 }

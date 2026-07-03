@@ -1,6 +1,6 @@
 import numpy as np
 
-from ac_benchmark.ac_policy import ac_holdings, ac_schedule
+from ac_benchmark.ac_policy import ac_holdings, ac_schedule, risk_aversion_to_kappa_T, risk_label, risk_policy_grid
 
 
 def test_twap_schedule_sums_and_uniform_lots():
@@ -24,3 +24,24 @@ def test_holdings_boundary_values():
     assert h[0] == 600
     assert h[-1] == 0
     assert np.all(np.diff(h) <= 1e-9)
+
+
+def test_normalized_risk_scale_maps_to_distinct_kappas():
+    risks = [0.0, 0.25, 0.5, 1.0]
+    policies = risk_policy_grid(risk_aversion_grid=risks)
+
+    assert [policy.kappa_T for policy in policies] == [0.0, 2.0, 4.0, 8.0]
+    assert [policy.risk_aversion_label for policy in policies] == ["risk0", "risk0p25", "risk0p5", "risk1"]
+    assert risk_label(0.25) == "risk0p25"
+    assert risk_aversion_to_kappa_T(1.0) == 8.0
+
+    schedules = [
+        ac_schedule(task_size=600, n_steps=64, kappa_T=policy.kappa_T, lot_size=10)
+        for policy in policies
+    ]
+    for schedule in schedules:
+        assert schedule.sum() == 600
+    assert not np.array_equal(schedules[0], schedules[1])
+    assert not np.array_equal(schedules[1], schedules[2])
+    assert not np.array_equal(schedules[2], schedules[3])
+    assert [int(schedule[:10].sum()) for schedule in schedules] == [100, 180, 280, 430]

@@ -18,7 +18,9 @@ execution_task:
   random_seed: 7
 
 ac_policy:
-  kappa_T_grid: [0, 0.5, 1, 2, 4]
+  risk_aversion_grid: [0, 0.25, 0.5, 1]
+  risk_to_kappa_multiplier: 8.0
+  derived_kappa_T_grid: [0, 2, 4, 8]
 
 calibration:
   q_grid: [10, 20, 50, 100, 200, 400, 600]

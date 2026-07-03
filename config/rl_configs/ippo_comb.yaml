@@ -41,7 +41,7 @@
 
 SWEEP_PARAMETERS:
   SEED:
-    values: [44]
+    values: [42]
 
   AGENT_CONFIGS:
     parameters:

@@ -13,7 +13,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 import pandas as pd
 
-from .ac_policy import ac_schedule
+from .ac_policy import DEFAULT_RISK_TO_KAPPA_MULTIPLIER, ac_schedule, risk_policy_grid
 from .data import build_episode_plan, infer_depth
 from .schema import EpisodeSpec
 
@@ -147,7 +147,9 @@ def evaluate_ac_grid_fast(
     snapshots: pd.DataFrame,
     *,
     spec: EpisodeSpec,
-    kappa_T_grid: Sequence[float] = (0.0, 0.5, 1.0, 2.0, 4.0),
+    kappa_T_grid: Sequence[float] | None = None,
+    risk_aversion_grid: Sequence[float] | None = None,
+    risk_to_kappa_multiplier: float = DEFAULT_RISK_TO_KAPPA_MULTIPLIER,
     depth: Optional[int] = None,
     max_episodes: Optional[int] = None,
     carry_unfilled: bool = True,
@@ -185,7 +187,12 @@ def evaluate_ac_grid_fast(
     directions = _directions_to_array(plan["direction"].tolist())
     buy_positions = np.flatnonzero(directions == 1)
     sell_positions = np.flatnonzero(directions != 1)
-    schedules = _make_schedules(spec.task_size, n_steps, kappa_T_grid, spec.lot_size)
+    policies = risk_policy_grid(
+        risk_aversion_grid=risk_aversion_grid,
+        kappa_T_grid=kappa_T_grid,
+        risk_to_kappa_multiplier=risk_to_kappa_multiplier,
+    )
+    schedules = _make_schedules(spec.task_size, n_steps, [p.kappa_T for p in policies], spec.lot_size)
 
     initial_mid = mids[row_indices[:, 0]]
     final_mid = mids[row_indices[:, -1]]
@@ -198,7 +205,9 @@ def evaluate_ac_grid_fast(
     half_remaining = task_size / 2.0
 
     metric_frames: List[pd.DataFrame] = []
-    for kappa_T, schedule in schedules.items():
+    for policy in policies:
+        kappa_T = float(policy.kappa_T)
+        schedule = schedules[kappa_T]
         remaining = np.full(n_episodes, task_size, dtype=np.float64)
         carry = np.zeros(n_episodes, dtype=np.float64)
         executed_total = np.zeros(n_episodes, dtype=np.float64)
@@ -282,9 +291,13 @@ def evaluate_ac_grid_fast(
                     "start_timestamp": timestamps[row_indices[:, 0]],
                     "end_timestamp": timestamps[row_indices[:, -1]],
                     "direction": plan["direction"].to_numpy(),
+                    "risk_aversion": float(policy.risk_aversion),
+                    "risk_aversion_label": policy.risk_aversion_label,
+                    "risk_to_kappa_multiplier": float(policy.risk_to_kappa_multiplier),
                     "kappa_T": float(kappa_T),
                     "task_size": task_size,
                     "n_steps": n_steps,
+                    "lot_size": int(spec.lot_size),
                     "depth": int(depth),
                     "initial_mid": initial_mid,
                     "final_mid": final_mid,

@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-06-30T10:41:49.927355Z",
+  "created_at": "2026-07-01T15:26:34.477055Z",
   "do_not_use_this_file_for_rho_star": true,
   "execution_config": {
     "action_space": "fixed_quants_complex",
@@ -39,15 +39,15 @@
   "rho_mm_star": null,
   "rho_mm_star_reason": "rho_mm_star must be estimated later from frozen-policy validation trajectories, not from training rollouts.",
   "run": {
-    "checkpoint_dir": "/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-exec-risk/wobbly-sweep-1",
+    "checkpoint_dir": "/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-combo-risk/combo_mm0_ex0p25",
     "checkpoint_step": 1907,
-    "seed": 42,
-    "wandb_project": "Thesis-exec-risk",
-    "wandb_run_name": "wobbly-sweep-1"
+    "seed": 44,
+    "wandb_project": "Thesis-combo-risk",
+    "wandb_run_name": "combo_mm0_ex0p25"
   },
   "schema_version": 1,
   "training": {
-    "calc_eval": false,
+    "calc_eval": true,
     "n_devices": 2,
     "num_envs": 4096,
     "num_steps": 64,
@@ -55,7 +55,38 @@
     "time_period": "train",
     "total_timesteps": 500000000
   },
-  "training_sanity_metrics_last_update": {},
+  "training_sanity_metrics_last_update": {
+    "reward_base_mm": {
+      "max": 564.6632080078125,
+      "mean": 1.1391796604559516,
+      "min": -459.4707946777344,
+      "std": 10.901645814589505
+    },
+    "rho_mm_logged": {
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "std": 0.0
+    },
+    "risk_penalty_mm": {
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "std": 0.0
+    },
+    "squared_inventory": {
+      "max": 4900.0,
+      "mean": 91.21749496459961,
+      "min": 0.0,
+      "std": 180.32629782339998
+    },
+    "sum_abs_reward_base_mm_per_env": {
+      "mean": 373.7514148117871
+    },
+    "sum_squared_inventory_per_env": {
+      "mean": 5837.919677734375
+    }
+  },
   "world_config": {
     "book_depth": 10,
     "dataPath": "/gpfs/home4/adong/JaxMARL-HFT/data",

@@ -1,12 +1,17 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from avellaneda_stoikov_amzn import ASParams
 from lobster_as import (
@@ -17,9 +22,6 @@ from lobster_as import (
     simulate_lobster_replay,
 )
 from script.run_as_baseline import select_lobster_split, simulate_episode_replay
-
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class LobsterASTest(unittest.TestCase):
@@ -89,7 +91,7 @@ class LobsterASTest(unittest.TestCase):
         self.assertEqual(len(validation_dates), 25)
         self.assertEqual(len(test_dates), 24)
 
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for day in train_dates + validation_dates + test_dates:
                 for kind in ("message", "orderbook"):
@@ -110,7 +112,7 @@ class LobsterASTest(unittest.TestCase):
             self.assertEqual(len(select_lobster_split(pairs=pairs, sample_data_dir=None, start=None, end=None, split_name="test")), 24)
 
     def test_split_directories_with_val_alias_are_selected_directly(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             split_dates = {
                 "train": ["2025-11-12", "2025-11-13"],
@@ -141,7 +143,7 @@ class LobsterASTest(unittest.TestCase):
             self.assertEqual([pair.date.isoformat() for pair in test], ["2026-04-08"])
 
     def test_bbo_sampling_and_price_scaling(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_lobster_fixture_pair(root)
             pair = discover_lobster_pairs(root)[0]
@@ -154,7 +156,7 @@ class LobsterASTest(unittest.TestCase):
             self.assertIsNotNone(day.bbo.index.tz)
 
     def test_visible_execution_direction_mapping(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_lobster_fixture_pair(root)
             pair = discover_lobster_pairs(root)[0]
@@ -165,7 +167,7 @@ class LobsterASTest(unittest.TestCase):
             self.assertEqual(day.trade_flow.sell_reaching_bid(3, 1000100), 0)
 
     def test_lobster_level_fill_accounting_and_inventory_limit(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_lobster_fixture_pair(root)
             pair = discover_lobster_pairs(root)[0]
@@ -188,7 +190,7 @@ class LobsterASTest(unittest.TestCase):
             self.assertIn(5, set(replay["ask_queue_ahead"].astype(int)))
 
     def test_lobster_level_calibration_positive_arrival_fit(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_lobster_fixture_pair(root)
             pair = discover_lobster_pairs(root)[0]
@@ -206,7 +208,7 @@ class LobsterASTest(unittest.TestCase):
             self.assertFalse(calibration.to_frame().empty)
 
     def test_episode_replay_resets_local_state_and_elapsed_time(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_lobster_fixture_pair(root)
             pair = discover_lobster_pairs(root)[0]

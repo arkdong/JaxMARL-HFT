@@ -6,9 +6,11 @@ The benchmark does **not** train a model and does **not** change the thesis rewa
 
 ## What is implemented
 
-- Discrete AC schedule with normalized `kappa_T` grid:
-  - `kappa_T = 0`: TWAP / risk-neutral AC limit
-  - larger `kappa_T`: more front-loaded execution
+- Discrete AC schedule with an RL/thesis-facing normalized risk scale:
+  - `risk_aversion = 0`: TWAP / risk-neutral AC limit
+  - default risk grid: `0,0.25,0.5,1`
+  - internal schedule mapping: `kappa_T = 8 * risk_aversion`
+  - legacy raw `--kappa-grid` overrides remain available for diagnostics
 - Canonical snapshot schema for LOBSTER-style and Databento-like top-K book snapshots.
 - LOBSTER orderbook CSV loader.
 - Generic snapshot standardizer for Databento/MBP-style exports that already contain top-K bid/ask price and size columns.
@@ -68,10 +70,12 @@ From the repository root:
 ```bash
 uv --project classical_models run ac-benchmark run-lobster \
   --data-format lobster \
-  --data-dir data/rawLOBSTER/AMZN/lobster_amzn_10 \
+  --data-dir data/rawLOBSTER/AMZN \
   --cache-dir data/cache/ac_lobster_10 \
   --output-dir results/AC \
-  --lobster-levels 10
+  --lobster-levels 10 \
+  --risk-aversion-grid 0,0.25,0.5,1 \
+  --test-risk-aversion-grid 0,0.25,0.5,1
 ```
 
 Or use:
@@ -80,12 +84,14 @@ Or use:
 bash classical_models/ac_model/run_lobster_ac.sh
 ```
 
-This pipeline calibrates AC parameters on train, selects one `kappa_T` on
-validation, and evaluates TWAP plus the selected AC policy on test. Main outputs:
+This pipeline calibrates AC parameters on train, selects one normalized
+`risk_aversion` on validation, and evaluates the normalized test risk grid.
+Main outputs:
 
 ```text
 results/AC/ac_calibration.json
 results/AC/ac_daily_calibration.csv
+results/AC/ac_risk_selection.csv
 results/AC/ac_kappa_selection.csv
 results/AC/ac_test_metrics.csv
 results/AC/ac_for_rl_comparison.csv
@@ -163,7 +169,7 @@ uv run ac-benchmark evaluate \
   --lot-size 10 \
   --tick-size 0.01 \
   --directions random \
-  --kappa-grid 0,0.5,1,2,4
+  --risk-aversion-grid 0,0.25,0.5,1
 ```
 
 The main result files are:
@@ -179,12 +185,14 @@ outputs/ac/validation_sweep/slippage_distribution.png
 
 ## Final held-out test benchmark
 
-After selecting the AC policy or policies from validation, run the same command on the held-out test month. You can still run the full grid for transparency:
+After selecting the AC policy or policies from validation, run the same command
+on the held-out test month. For the thesis benchmark, evaluate normalized
+`risk_aversion={0,0.25,0.5,1}`, which maps to `kappa_T={0,2,4,8}`:
 
 ```bash
 uv run ac-benchmark evaluate \
   --snapshots data/amzn_test.parquet \
-  --out-dir outputs/ac/test_benchmark \
+  --out-dir outputs/ac/test_final_clean \
   --levels 10 \
   --task-size 600 \
   --episode-length 64 \
@@ -193,7 +201,15 @@ uv run ac-benchmark evaluate \
   --lot-size 10 \
   --tick-size 0.01 \
   --directions random \
-  --kappa-grid 0,1,2
+  --risk-aversion-grid 0,0.25,0.5,1
+```
+
+Generate the five held-out AC thesis plots from those outputs:
+
+```bash
+python classical_models/ac_model/scripts/generate_ac_thesis_plots.py \
+  --input-dir outputs/ac/test_final_clean \
+  --out-dir outputs/ac/test_final_clean/thesis_plots
 ```
 
 ## Smoke test with synthetic data
@@ -226,11 +242,12 @@ spec = EpisodeSpec(
 metrics, fills, plan = evaluate_ac_grid(
     snapshots,
     spec=spec,
-    kappa_T_grid=[0, 0.5, 1, 2, 4],
+    risk_aversion_grid=[0, 0.25, 0.5, 1],
+    risk_to_kappa_multiplier=8.0,
     depth=10,
     return_fills=False,
 )
-summary = aggregate_by_policy(metrics)
+summary = aggregate_by_policy(metrics, group_col="risk_aversion")
 print(summary)
 ```
 

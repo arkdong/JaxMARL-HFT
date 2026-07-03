@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from script.run_as_baseline import list_input_files, select_split_files
+from script.generate_as_thesis_plots import daily_ci_summary, episode_strategy_summary, merge_daily_ci_by_variant
 
 
 class ASBaselineCLITest(unittest.TestCase):
@@ -55,8 +57,31 @@ class ASBaselineCLITest(unittest.TestCase):
             encoding="utf-8",
         )
 
+    def assert_default_risk_scale_outputs(self, output_dir: Path) -> None:
+        expected_labels = ["risk0", "risk0p25", "risk0p5", "risk1"]
+        gamma_selection = pd.read_csv(output_dir / "as_gamma_selection.csv")
+        self.assertEqual(gamma_selection["risk_aversion_label"].tolist(), expected_labels)
+        self.assertEqual(gamma_selection["gamma_label"].tolist(), expected_labels)
+        self.assertEqual(gamma_selection["risk_aversion"].tolist(), [0.0, 0.25, 0.5, 1.0])
+
+        calibration = json.loads((output_dir / "as_calibration.json").read_text(encoding="utf-8"))
+        gamma_seed = float(calibration["gamma_seed"])
+        for row in gamma_selection.itertuples(index=False):
+            self.assertTrue(
+                math.isclose(float(row.gamma), float(row.risk_aversion) * gamma_seed, rel_tol=1e-12, abs_tol=1e-12)
+            )
+
+        comparison = pd.read_csv(output_dir / "as_for_rl_comparison.csv")
+        as_rows = comparison[comparison["strategy"].eq("as_classical_control")]
+        self.assertEqual(sorted(as_rows["strategy_variant"].unique().tolist()), expected_labels)
+        self.assertEqual(sorted(as_rows["risk_aversion_label"].unique().tolist()), expected_labels)
+
+        manifest = json.loads((output_dir / "as_run_manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["risk_aversion_scale"], [0.0, 0.25, 0.5, 1.0])
+        self.assertEqual(manifest["config"]["risk_aversion_values"], [0.0, 0.25, 0.5, 1.0])
+
     def test_run_as_baseline_tiny_fixture(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             fixture_dir = tmp_path / "lobster_fixture"
             self._copy_lobster_fixture_pair(fixture_dir, "2025-11-12")
@@ -102,9 +127,10 @@ class ASBaselineCLITest(unittest.TestCase):
             manifest = json.loads((output_dir / "as_run_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["baseline_family"], "classical_control")
             self.assertEqual(manifest["config"]["horizon_mode"], "finite_episode")
+            self.assert_default_risk_scale_outputs(output_dir)
 
     def test_run_as_baseline_lobster_split_directories(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             data_dir = tmp_path / "lobster_amzn_10"
             self._copy_lobster_fixture_pair(data_dir / "train", "2025-11-12")
@@ -142,9 +168,10 @@ class ASBaselineCLITest(unittest.TestCase):
             summary = json.loads((output_dir / "as_test_summary.json").read_text(encoding="utf-8"))
             self.assertIn("as_classical_control", summary["strategies"])
             self.assertIn("no_trade", summary["strategies"])
+            self.assertEqual(sorted(summary["strategy_variants"]), ["no_trade", "risk0", "risk0p25", "risk0p5", "risk1"])
 
     def test_run_as_baseline_lobster_tiny_fixture(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             fixture_dir = tmp_path / "lobster_fixture"
             self._copy_lobster_fixture_pair(fixture_dir, "2025-11-12")
@@ -185,6 +212,7 @@ class ASBaselineCLITest(unittest.TestCase):
 
             gamma_selection = pd.read_csv(output_dir / "as_gamma_selection.csv")
             self.assertEqual(int(gamma_selection["selected"].sum()), 1)
+            self.assert_default_risk_scale_outputs(output_dir)
 
             comparison = pd.read_csv(output_dir / "as_for_rl_comparison.csv")
             self.assertFalse(comparison.empty)
@@ -195,7 +223,7 @@ class ASBaselineCLITest(unittest.TestCase):
             self.assertTrue((comparison["max_abs_inventory"] <= comparison["inventory_limit"]).all())
 
     def test_resume_from_calibration_matches_fresh_fixture_run(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             fixture_dir = tmp_path / "lobster_fixture"
             self._copy_lobster_fixture_pair(fixture_dir, "2025-11-12")
@@ -253,9 +281,10 @@ class ASBaselineCLITest(unittest.TestCase):
 
             manifest = json.loads((resumed_dir / "as_run_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["calibration_source"], "resumed")
+            self.assert_default_risk_scale_outputs(resumed_dir)
 
     def test_include_symmetric_adds_auxiliary_strategy(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             fixture_dir = tmp_path / "lobster_fixture"
             self._copy_lobster_fixture_pair(fixture_dir, "2025-11-12")
@@ -277,9 +306,10 @@ class ASBaselineCLITest(unittest.TestCase):
             subprocess.run(command, cwd=PROJECT_ROOT, check=True, capture_output=True, text=True)
             comparison = pd.read_csv(output_dir / "as_for_rl_comparison.csv")
             self.assertEqual(set(comparison["strategy"]), {"as_classical_control", "symmetric_mm", "no_trade"})
+            self.assertEqual(sorted(comparison[comparison["strategy"].eq("as_classical_control")]["strategy_variant"].unique()), ["risk0", "risk0p25", "risk0p5", "risk1"])
 
     def test_split_selection_prefers_named_split_directories(self) -> None:
-        with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp) / "AMZN"
             for split, dates in {
                 "train": ["20250102", "20250103"],
@@ -307,6 +337,51 @@ class ASBaselineCLITest(unittest.TestCase):
                 "xnas-itch-20250102.mbo.dbn.zst",
                 "xnas-itch-20250103.mbo.dbn.zst",
             ])
+
+    def test_plot_summaries_keep_as_risk_variants_distinct(self) -> None:
+        metrics = pd.DataFrame(
+            {
+                "strategy": ["as_classical_control"] * 4 + ["no_trade"],
+                "strategy_variant": ["risk0", "risk0p25", "risk0p5", "risk1", "no_trade"],
+                "risk_aversion": [0.0, 0.25, 0.5, 1.0, 0.0],
+                "risk_aversion_label": ["risk0", "risk0p25", "risk0p5", "risk1", "risk0"],
+                "final_pv": [1.0, 2.0, 3.0, 4.0, 0.0],
+                "avg_q2": [40.0, 30.0, 20.0, 10.0, 0.0],
+                "max_drawdown": [-1.0, -0.8, -0.5, -0.3, 0.0],
+                "max_abs_inventory": [4.0, 3.0, 2.0, 1.0, 0.0],
+                "fill_rate": [0.4, 0.3, 0.2, 0.1, 0.0],
+                "order_submission_rate": [1.0, 1.0, 1.0, 1.0, 0.0],
+                "no_trade_rate": [0.2, 0.3, 0.4, 0.5, 1.0],
+            }
+        )
+        daily = pd.DataFrame(
+            {
+                "date": ["2026-04-08"] * 5,
+                "strategy": metrics["strategy"],
+                "strategy_variant": metrics["strategy_variant"],
+                "risk_aversion": metrics["risk_aversion"],
+                "risk_aversion_label": metrics["risk_aversion_label"],
+                "mean_final_pv": metrics["final_pv"],
+                "mean_avg_q2": metrics["avg_q2"],
+                "mean_fill_rate": metrics["fill_rate"],
+                "mean_order_submission_rate": metrics["order_submission_rate"],
+                "mean_no_trade_rate": metrics["no_trade_rate"],
+                "mean_spread": [0.01, 0.02, 0.03, 0.04, 0.0],
+                "mean_abs_skew": [0.0, 0.1, 0.2, 0.3, 0.0],
+            }
+        )
+
+        strategy_summary = episode_strategy_summary(metrics)
+        daily_summary = daily_ci_summary(daily)
+        merged = merge_daily_ci_by_variant(strategy_summary, daily_summary)
+
+        self.assertEqual(len(strategy_summary), 5)
+        self.assertEqual(len(daily_summary), 5)
+        self.assertEqual(len(merged), 5)
+        self.assertEqual(
+            sorted(strategy_summary["strategy_variant"].tolist()),
+            ["no_trade", "risk0", "risk0p25", "risk0p5", "risk1"],
+        )
 
 
 if __name__ == "__main__":

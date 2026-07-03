@@ -78,7 +78,8 @@ class ACConfig:
     test_path: Optional[Path] = None
     out_dir: Path = Path("outputs/ac_benchmark")
     episode: EpisodeSpec = field(default_factory=EpisodeSpec)
-    kappa_T_grid: Sequence[float] = (0.0, 0.5, 1.0, 2.0, 4.0)
+    risk_aversion_grid: Sequence[float] = (0.0, 0.25, 0.5, 1.0)
+    risk_to_kappa_multiplier: float = 8.0
+    kappa_T_grid: Optional[Sequence[float]] = None
     max_rows_calibration: Optional[int] = 250_000
     depth_levels: Optional[int] = None
-

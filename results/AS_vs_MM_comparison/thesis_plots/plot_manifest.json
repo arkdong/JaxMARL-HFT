@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "purpose": "as_vs_learned_mm_comparison_plots",
+  "combo": "LL",
+  "inputs": {
+    "as_episodes": "results/AS/as_for_rl_comparison.csv",
+    "as_summary": "results/AS/thesis_plots/as_test_strategy_summary.csv",
+    "mm_episodes": "runs/mm_risk_sweep_all_test_24327065/results/mm_risk_sweep_all_test/mm_risk_sweep_all_test_episode_metrics.csv",
+    "mm_summary": "results/MM_risk_sweep/thesis_plots/mm_risk_sweep_summary.csv",
+    "mm_actions": "results/MM_risk_sweep/thesis_plots/action_distribution_summary.csv"
+  },
+  "outputs": [
+    "results/AS_vs_MM_comparison/thesis_plots/01_as_vs_rl_activity_frontier.png",
+    "results/AS_vs_MM_comparison/thesis_plots/01_as_vs_rl_activity_frontier.pdf",
+    "results/AS_vs_MM_comparison/thesis_plots/02_normalized_inventory_response.png",
+    "results/AS_vs_MM_comparison/thesis_plots/02_normalized_inventory_response.pdf",
+    "results/AS_vs_MM_comparison/thesis_plots/03_activity_mechanism_decomposition.png",
+    "results/AS_vs_MM_comparison/thesis_plots/03_activity_mechanism_decomposition.pdf",
+    "results/AS_vs_MM_comparison/thesis_plots/04_learned_quote_skew_proxy.png",
+    "results/AS_vs_MM_comparison/thesis_plots/04_learned_quote_skew_proxy.pdf",
+    "results/AS_vs_MM_comparison/thesis_plots/05_distribution_comparison.png",
+    "results/AS_vs_MM_comparison/thesis_plots/05_distribution_comparison.pdf"
+  ],
+  "tables": {
+    "policy_summary": "results/AS_vs_MM_comparison/thesis_plots/as_vs_mm_policy_summary.csv",
+    "rl_quote_skew_proxy": "results/AS_vs_MM_comparison/thesis_plots/rl_quote_skew_proxy.csv"
+  },
+  "policy_count": 14,
+  "quote_proxy_rows": 8,
+  "notes": [
+    "AS no_trade_rate is interpreted as a realised no-fill/unfilled-step rate for active quoting strategies.",
+    "Learned MM no_trade_rate_mm is interpreted as explicit inactive/no-trade action rate.",
+    "The quote-skew figure is an episode-level proxy: mean_quote_skew regressed on episode mean inventory.",
+    "True inventory-conditioned heatmaps require per-step action and inventory traces not present in the current CSV artifacts."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "baseline": "almgren_chriss",
   "baseline_family": "classical_control",
-  "cache_dir": "data/cache/ac_lobster_10",
+  "cache_dir": null,
   "calibration": {
     "eta_ac": 1.6527777777746165e-05,
     "gamma_ac": 0.0,
@@ -20,7 +20,7 @@
     "sigma_step": 0.022982669025401636
   },
   "calibration_engine": "fast",
-  "data_dir": "data/rawLOBSTER/AMZN/lobster_amzn_10",
+  "data_dir": "data/rawLOBSTER/AMZN",
   "data_format": "lobster",
   "episode": {
     "directions": "random",
@@ -35,17 +35,27 @@
   "evaluation_engine": "auto",
   "kappa_grid": [
     0.0,
-    0.5,
-    1.0,
     2.0,
-    4.0
+    4.0,
+    8.0
   ],
+  "legacy_kappa_grid_override": false,
+  "legacy_test_kappa_grid_override": false,
   "lobster_levels": 10,
   "max_episodes": null,
   "max_rows_calibration": 250000,
   "price_scale": 10000.0,
+  "risk_aversion_grid": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "risk_to_kappa_multiplier": 8.0,
   "save_fills": false,
   "selected_kappa_T": 0.0,
+  "selected_risk_aversion": 0.0,
+  "selected_risk_aversion_label": "risk0",
   "splits": {
     "test": {
       "days": 24,
@@ -64,6 +74,15 @@
     }
   },
   "test_kappa_grid": [
-    0.0
+    0.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "test_risk_aversion_grid": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
   ]
 }

@@ -5,6 +5,8 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 import pandas as pd
 
+from .ac_policy import risk_label
+
 
 DEFAULT_METRIC_COLUMNS = [
     "slippage_ticks_per_share",
@@ -47,13 +49,23 @@ def aggregate_by_policy(
     *,
     group_col: str = "kappa_T",
     metric_cols: Sequence[str] = DEFAULT_METRIC_COLUMNS,
+    metadata_cols: Sequence[str] = (
+        "strategy",
+        "risk_aversion",
+        "risk_aversion_label",
+        "risk_to_kappa_multiplier",
+        "kappa_T",
+    ),
     n_boot: int = 2000,
     seed: int = 7,
 ) -> pd.DataFrame:
-    """Aggregate episode-level metrics by kappa_T policy."""
+    """Aggregate episode-level metrics by policy, preserving identifying metadata."""
     records = []
     for group_value, g in metrics_df.groupby(group_col, sort=True):
         rec = {group_col: group_value, "n_episodes": int(g["episode_id"].nunique())}
+        for col in metadata_cols:
+            if col in g.columns and col != group_col:
+                rec[col] = g[col].iloc[0]
         for col in metric_cols:
             if col not in g.columns:
                 continue
@@ -101,7 +113,7 @@ def add_policy_names(df: pd.DataFrame) -> pd.DataFrame:
     """Attach readable policy labels."""
     out = df.copy()
 
-    def name(k: float) -> str:
+    def legacy_name(k: float) -> str:
         k = float(k)
         if abs(k) < 1e-12:
             return "TWAP / AC kappaT=0"
@@ -113,6 +125,16 @@ def add_policy_names(df: pd.DataFrame) -> pd.DataFrame:
             return f"AC-Fast kappaT={k:g}"
         return f"AC-VeryFast kappaT={k:g}"
 
-    out["policy"] = out["kappa_T"].map(name)
-    return out
+    def risk_name(row: pd.Series) -> str:
+        risk = float(row["risk_aversion"])
+        kappa = float(row.get("kappa_T", 0.0))
+        label = str(row.get("risk_aversion_label", risk_label(risk)))
+        if abs(risk) < 1e-12:
+            return "TWAP / AC risk=0"
+        return f"AC {label} (kappaT={kappa:g})"
 
+    if "risk_aversion" in out.columns:
+        out["policy"] = out.apply(risk_name, axis=1)
+    elif "kappa_T" in out.columns:
+        out["policy"] = out["kappa_T"].map(legacy_name)
+    return out

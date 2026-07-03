@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "summary": "results/AC/ac_test_policy_summary.csv",
+    "metrics": "results/AC/ac_test_metrics.csv",
+    "plan": "results/AC/ac_test_episode_plan.csv"
+  },
+  "split": "test",
+  "risk_aversion_grid": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "risk_to_kappa_multiplier": 8.0,
+  "derived_kappa_T_grid": [
+    0.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "task_size": 600,
+  "n_steps": 64,
+  "lot_size": 10,
+  "qc": {
+    "buy_episodes": 4499,
+    "sell_episodes": 3920,
+    "cross_day_episodes": 0,
+    "same_day_episodes": 8419,
+    "cross_day_source": "episode_metrics timestamps"
+  },
+  "outputs": [
+    "results/AC/thesis_plots/01_ac_risk_cost_frontier.png",
+    "results/AC/thesis_plots/01_ac_risk_cost_frontier.pdf",
+    "results/AC/thesis_plots/02_ac_remaining_trajectory.png",
+    "results/AC/thesis_plots/02_ac_remaining_trajectory.pdf",
+    "results/AC/thesis_plots/03_ac_paired_delta_slippage.png",
+    "results/AC/thesis_plots/03_ac_paired_delta_slippage.pdf",
+    "results/AC/thesis_plots/04_ac_slippage_distribution.png",
+    "results/AC/thesis_plots/04_ac_slippage_distribution.pdf",
+    "results/AC/thesis_plots/05_ac_episode_qc.png",
+    "results/AC/thesis_plots/05_ac_episode_qc.pdf",
+    "results/AC/thesis_plots/ac_risk_summary.csv",
+    "results/AC/thesis_plots/ac_paired_delta_slippage.csv"
+  ]
+}

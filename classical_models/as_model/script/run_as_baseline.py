@@ -4,15 +4,22 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import struct
 import sys
+import tempfile
 import time
 import zlib
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Any, Iterable, Sequence, Union
+
+os.environ.setdefault(
+    "MPLCONFIGDIR",
+    str(Path(tempfile.gettempdir()) / "jaxmarl_hft_matplotlib"),
+)
 
 import numpy as np
 import pandas as pd
@@ -84,6 +91,20 @@ PLACEHOLDER_PNG = (
     b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc\xf8\xff"
     b"\xff?\x00\x05\xfe\x02\xfeA\xe2~\x8b\x00\x00\x00\x00IEND\xaeB`\x82"
 )
+DEFAULT_RISK_AVERSION_VALUES = (0.0, 0.25, 0.5, 1.0)
+
+
+def format_scale_value(value: float) -> str:
+    text = f"{float(value):.8g}"
+    return text.replace("-", "m").replace(".", "p")
+
+
+def risk_label(value: float) -> str:
+    return f"risk{format_scale_value(value)}"
+
+
+def risk_display(value: float) -> str:
+    return f"{float(value):.8g}"
 
 
 @dataclass(frozen=True)
@@ -111,6 +132,18 @@ class CalibrationResult:
     test_start: str | None
     test_end: str | None
     daily_calibrations: list[dict[str, float | str]]
+
+
+@dataclass(frozen=True)
+class GammaSetting:
+    gamma_label: str
+    gamma: float
+    risk_aversion: float
+    risk_aversion_label: str
+
+    @property
+    def strategy_variant(self) -> str:
+        return self.risk_aversion_label
 
 
 @dataclass(frozen=True)
@@ -510,9 +543,26 @@ def calibrate_training(files: Sequence[BaselineInput], args: argparse.Namespace)
     )
 
 
-def parse_gamma_values(raw: str | None, calibration: CalibrationResult, args: argparse.Namespace) -> list[tuple[str, float]]:
+def parse_risk_aversion_values(raw: str | None) -> list[float]:
+    if raw is None:
+        return list(DEFAULT_RISK_AVERSION_VALUES)
+    values: list[float] = []
+    for item in raw.replace(";", ",").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        value = float(item)
+        if not np.isfinite(value) or value < 0:
+            raise ValueError(f"Invalid risk-aversion value: {item!r}")
+        values.append(value)
+    if not values:
+        raise ValueError("--risk-aversion-values did not contain any values.")
+    return values
+
+
+def parse_gamma_values(raw: str | None, calibration: CalibrationResult, args: argparse.Namespace) -> list[GammaSetting]:
     if raw:
-        out: list[tuple[str, float]] = []
+        out: list[GammaSetting] = []
         for idx, item in enumerate(raw.replace(";", ",").split(",")):
             item = item.strip()
             if not item:
@@ -526,19 +576,27 @@ def parse_gamma_values(raw: str | None, calibration: CalibrationResult, args: ar
             gamma = float(raw_value.strip())
             if not np.isfinite(gamma) or gamma < 0:
                 raise ValueError(f"Invalid gamma value: {item!r}")
-            out.append((label, gamma))
+            risk_aversion = gamma / calibration.gamma_seed if calibration.gamma_seed > 0 else gamma
+            out.append(
+                GammaSetting(
+                    gamma_label=label,
+                    gamma=float(gamma),
+                    risk_aversion=float(risk_aversion),
+                    risk_aversion_label=risk_label(risk_aversion),
+                )
+            )
         if not out:
             raise ValueError("--gamma-values did not contain any gamma values.")
         return out
 
-    gamma_1tick = args.tick_size / (
-        max(1e-12, args.q_ref * calibration.sigma * calibration.sigma * args.horizon_seconds)
-    )
     return [
-        ("zero", 0.0),
-        ("calibrated", calibration.gamma_seed),
-        ("one_tick", float(gamma_1tick)),
-        ("four_tick", float(4.0 * gamma_1tick)),
+        GammaSetting(
+            gamma_label=risk_label(value),
+            gamma=float(value * calibration.gamma_seed),
+            risk_aversion=float(value),
+            risk_aversion_label=risk_label(value),
+        )
+        for value in parse_risk_aversion_values(args.risk_aversion_values)
     ]
 
 
@@ -674,7 +732,7 @@ def summarize_replay_episode(
     split: str,
     date: str,
     episode_id: str,
-    gamma: float,
+    setting: GammaSetting,
     args: argparse.Namespace,
 ) -> dict[str, Any]:
     validate_replay_frame(df, inventory_limit=args.inventory_limit)
@@ -692,7 +750,11 @@ def summarize_replay_episode(
         "split": split,
         "date": date,
         "episode_id": episode_id,
-        "gamma": float(gamma),
+        "gamma_label": setting.gamma_label,
+        "gamma": float(setting.gamma),
+        "risk_aversion_label": setting.risk_aversion_label,
+        "risk_aversion": float(setting.risk_aversion),
+        "strategy_variant": setting.strategy_variant if strategy == "as_classical_control" else strategy,
         "data_format": args.resolved_data_format,
         "fill_model": args.fill_model,
         "lobster_levels": args.lobster_levels if args.resolved_data_format == "lobster" else 0,
@@ -728,7 +790,7 @@ def summarize_no_trade_episode(
     split: str,
     date: str,
     episode_id: str,
-    gamma: float,
+    setting: GammaSetting,
     args: argparse.Namespace,
 ) -> dict[str, Any]:
     return {
@@ -737,7 +799,11 @@ def summarize_no_trade_episode(
         "split": split,
         "date": date,
         "episode_id": episode_id,
-        "gamma": float(gamma),
+        "gamma_label": setting.gamma_label,
+        "gamma": float(setting.gamma),
+        "risk_aversion_label": setting.risk_aversion_label,
+        "risk_aversion": float(setting.risk_aversion),
+        "strategy_variant": "no_trade",
         "data_format": args.resolved_data_format,
         "fill_model": "none",
         "lobster_levels": args.lobster_levels if args.resolved_data_format == "lobster" else 0,
@@ -821,14 +887,14 @@ def _evaluate_file(
     item: BaselineInput,
     *,
     split: str,
-    gamma: float,
+    setting: GammaSetting,
     calibration: CalibrationResult,
     args: argparse.Namespace,
     strategies: tuple[str, ...],
     manifest: pd.DataFrame | None,
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    params = make_params(gamma, calibration, args)
+    params = make_params(setting.gamma, calibration, args)
     day = prepare_day(item, args)
     slices = episode_slices(day, args, manifest)
 
@@ -853,7 +919,7 @@ def _evaluate_file(
                         split=split,
                         date=day.date,
                         episode_id=episode_id,
-                        gamma=gamma,
+                        setting=setting,
                         args=args,
                     )
                 )
@@ -864,7 +930,7 @@ def _evaluate_file(
                     split=split,
                     date=day.date,
                     episode_id=episode_id,
-                    gamma=gamma,
+                    setting=setting,
                     args=args,
                 )
             )
@@ -873,13 +939,13 @@ def _evaluate_file(
 
 
 def _evaluate_file_worker(
-    payload: tuple[BaselineInput, str, float, CalibrationResult, argparse.Namespace, tuple[str, ...], pd.DataFrame | None],
+    payload: tuple[BaselineInput, str, GammaSetting, CalibrationResult, argparse.Namespace, tuple[str, ...], pd.DataFrame | None],
 ) -> list[dict[str, Any]]:
-    item, split, gamma, calibration, args, strategies, manifest = payload
+    item, split, setting, calibration, args, strategies, manifest = payload
     return _evaluate_file(
         item,
         split=split,
-        gamma=gamma,
+        setting=setting,
         calibration=calibration,
         args=args,
         strategies=strategies,
@@ -891,14 +957,14 @@ def evaluate_files(
     files: Sequence[BaselineInput],
     *,
     split: str,
-    gamma: float,
+    setting: GammaSetting,
     calibration: CalibrationResult,
     args: argparse.Namespace,
     strategies: tuple[str, ...],
     manifest: pd.DataFrame | None,
 ) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
-    payloads = [(item, split, gamma, calibration, args, strategies, manifest) for item in files]
+    payloads = [(item, split, setting, calibration, args, strategies, manifest) for item in files]
     total = len(payloads)
     strategy_label = ",".join(strategies)
     if args.workers > 1 and len(files) > 1:
@@ -916,7 +982,7 @@ def evaluate_files(
                     results[idx] = part
                     progress(
                         f"[{split}] {done}/{total} complete {label} "
-                        f"gamma={gamma:.6g} strategies={strategy_label} "
+                        f"{setting.risk_aversion_label} gamma={setting.gamma:.6g} strategies={strategy_label} "
                         f"episodes={len(part)} ({elapsed_seconds(phase_started_at)} elapsed)"
                     )
                 for part in results:
@@ -927,22 +993,30 @@ def evaluate_files(
             for idx, payload in enumerate(payloads, start=1):
                 label = input_label(payload[0])
                 started_at = time.perf_counter()
-                progress(f"[{split}] {idx}/{total} start {label} gamma={gamma:.6g} strategies={strategy_label}")
+                progress(
+                    f"[{split}] {idx}/{total} start {label} "
+                    f"{setting.risk_aversion_label} gamma={setting.gamma:.6g} strategies={strategy_label}"
+                )
                 part = _evaluate_file_worker(payload)
                 rows.extend(part)
                 progress(
-                    f"[{split}] {idx}/{total} complete {label} gamma={gamma:.6g} "
+                    f"[{split}] {idx}/{total} complete {label} "
+                    f"{setting.risk_aversion_label} gamma={setting.gamma:.6g} "
                     f"episodes={len(part)} ({elapsed_seconds(started_at)})"
                 )
     else:
         for idx, payload in enumerate(payloads, start=1):
             label = input_label(payload[0])
             started_at = time.perf_counter()
-            progress(f"[{split}] {idx}/{total} start {label} gamma={gamma:.6g} strategies={strategy_label}")
+            progress(
+                f"[{split}] {idx}/{total} start {label} "
+                f"{setting.risk_aversion_label} gamma={setting.gamma:.6g} strategies={strategy_label}"
+            )
             part = _evaluate_file_worker(payload)
             rows.extend(part)
             progress(
-                f"[{split}] {idx}/{total} complete {label} gamma={gamma:.6g} "
+                f"[{split}] {idx}/{total} complete {label} "
+                f"{setting.risk_aversion_label} gamma={setting.gamma:.6g} "
                 f"episodes={len(part)} ({elapsed_seconds(started_at)})"
             )
     return pd.DataFrame(rows)
@@ -950,39 +1024,45 @@ def evaluate_files(
 
 def build_gamma_selection(
     validation_files: Sequence[BaselineInput],
-    gamma_grid: list[tuple[str, float]],
+    gamma_grid: list[GammaSetting],
     calibration: CalibrationResult,
     args: argparse.Namespace,
     manifest: pd.DataFrame | None,
 ) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
     threshold = args.q_ref * args.q_ref
-    for gamma_idx, (label, gamma) in enumerate(gamma_grid, start=1):
+    for gamma_idx, setting in enumerate(gamma_grid, start=1):
         gamma_started_at = time.perf_counter()
-        progress(f"[validation] gamma {gamma_idx}/{len(gamma_grid)} start {label}={gamma:.6g}")
+        progress(
+            f"[validation] risk {gamma_idx}/{len(gamma_grid)} start "
+            f"{setting.risk_aversion_label}={setting.risk_aversion:.6g} gamma={setting.gamma:.6g}"
+        )
         metrics = evaluate_files(
             validation_files,
             split="validation",
-            gamma=gamma,
+            setting=setting,
             calibration=calibration,
             args=args,
             strategies=("as_classical_control",),
             manifest=manifest,
         )
         if metrics.empty:
-            raise RuntimeError(f"No validation metrics produced for gamma={label}")
+            raise RuntimeError(f"No validation metrics produced for {setting.risk_aversion_label}")
         mean_final_pv = float(metrics["final_pv"].mean())
         mean_avg_q2 = float(metrics["avg_q2"].mean())
         feasible = mean_avg_q2 <= threshold
         progress(
-            f"[validation] gamma {gamma_idx}/{len(gamma_grid)} complete {label}={gamma:.6g} "
+            f"[validation] risk {gamma_idx}/{len(gamma_grid)} complete "
+            f"{setting.risk_aversion_label}={setting.risk_aversion:.6g} gamma={setting.gamma:.6g} "
             f"mean_final_pv={mean_final_pv:.6g} mean_avg_q2={mean_avg_q2:.6g} "
             f"feasible={feasible} ({elapsed_seconds(gamma_started_at)})"
         )
         rows.append(
             {
-                "gamma_label": label,
-                "gamma": float(gamma),
+                "gamma_label": setting.gamma_label,
+                "gamma": float(setting.gamma),
+                "risk_aversion_label": setting.risk_aversion_label,
+                "risk_aversion": float(setting.risk_aversion),
                 "mean_final_pv": mean_final_pv,
                 "std_final_pv": float(metrics["final_pv"].std(ddof=1)) if len(metrics) > 1 else 0.0,
                 "mean_avg_q2": mean_avg_q2,
@@ -1008,13 +1088,18 @@ def build_gamma_selection(
 
 
 def aggregate_daily_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
-    groups = metrics.groupby(["date", "strategy"], sort=False)
+    groups = metrics.groupby(["date", "strategy_variant"], sort=False)
     rows: list[dict[str, Any]] = []
-    for (date, strategy), part in groups:
+    for (date, strategy_variant), part in groups:
         rows.append(
             {
                 "date": date,
-                "strategy": strategy,
+                "strategy": str(part["strategy"].iloc[0]),
+                "strategy_variant": strategy_variant,
+                "gamma_label": str(part["gamma_label"].iloc[0]),
+                "gamma": float(part["gamma"].iloc[0]),
+                "risk_aversion_label": str(part["risk_aversion_label"].iloc[0]),
+                "risk_aversion": float(part["risk_aversion"].iloc[0]),
                 "episodes": int(len(part)),
                 "mean_final_pv": float(part["final_pv"].mean()),
                 "std_final_pv": float(part["final_pv"].std(ddof=1)) if len(part) > 1 else 0.0,
@@ -1030,25 +1115,47 @@ def aggregate_daily_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build_summary(metrics: pd.DataFrame, calibration: CalibrationResult, selected_gamma: float) -> dict[str, Any]:
+def _metrics_summary(part: pd.DataFrame) -> dict[str, Any]:
+    return {
+        "episodes": int(len(part)),
+        "mean_final_pv": float(part["final_pv"].mean()),
+        "std_final_pv": float(part["final_pv"].std(ddof=1)) if len(part) > 1 else 0.0,
+        "mean_avg_q2": float(part["avg_q2"].mean()),
+        "max_abs_inventory": float(part["max_abs_inventory"].max()),
+        "mean_fill_rate": float(part["fill_rate"].mean()),
+        "mean_order_submission_rate": float(part["order_submission_rate"].mean()),
+        "mean_no_trade_rate": float(part["no_trade_rate"].mean()),
+    }
+
+
+def build_summary(
+    metrics: pd.DataFrame,
+    calibration: CalibrationResult,
+    selected_setting: GammaSetting,
+    gamma_grid: list[GammaSetting],
+) -> dict[str, Any]:
     summary: dict[str, Any] = {
         "metadata": {
-            "selected_gamma": selected_gamma,
+            "selected_gamma_label": selected_setting.gamma_label,
+            "selected_gamma": float(selected_setting.gamma),
+            "selected_risk_aversion_label": selected_setting.risk_aversion_label,
+            "selected_risk_aversion": float(selected_setting.risk_aversion),
+            "risk_aversion_scale": [float(setting.risk_aversion) for setting in gamma_grid],
             "calibration": {k: v for k, v in asdict(calibration).items() if k != "daily_calibrations"},
         },
         "strategies": {},
+        "strategy_variants": {},
     }
     for strategy, part in metrics.groupby("strategy", sort=False):
-        summary["strategies"][strategy] = {
-            "episodes": int(len(part)),
-            "mean_final_pv": float(part["final_pv"].mean()),
-            "std_final_pv": float(part["final_pv"].std(ddof=1)) if len(part) > 1 else 0.0,
-            "mean_avg_q2": float(part["avg_q2"].mean()),
-            "max_abs_inventory": float(part["max_abs_inventory"].max()),
-            "mean_fill_rate": float(part["fill_rate"].mean()),
-            "mean_order_submission_rate": float(part["order_submission_rate"].mean()),
-            "mean_no_trade_rate": float(part["no_trade_rate"].mean()),
-        }
+        summary["strategies"][strategy] = _metrics_summary(part)
+    for variant, part in metrics.groupby("strategy_variant", sort=False):
+        variant_summary = _metrics_summary(part)
+        variant_summary["strategy"] = str(part["strategy"].iloc[0])
+        variant_summary["risk_aversion_label"] = str(part["risk_aversion_label"].iloc[0])
+        variant_summary["risk_aversion"] = float(part["risk_aversion"].iloc[0])
+        variant_summary["gamma_label"] = str(part["gamma_label"].iloc[0])
+        variant_summary["gamma"] = float(part["gamma"].iloc[0])
+        summary["strategy_variants"][str(variant)] = variant_summary
     return summary
 
 
@@ -1056,15 +1163,20 @@ def build_run_manifest(
     args: argparse.Namespace,
     *,
     calibration: CalibrationResult,
-    selected_gamma: float,
+    selected_setting: GammaSetting,
+    gamma_grid: list[GammaSetting],
     gamma_selection: pd.DataFrame,
     test_strategies: tuple[str, ...],
 ) -> dict[str, Any]:
     selected = gamma_selection[gamma_selection["selected"]].iloc[0].to_dict()
     return {
         "baseline_family": "classical_control",
-        "selected_gamma": float(selected_gamma),
+        "selected_gamma": float(selected_setting.gamma),
         "selected_gamma_label": str(selected["gamma_label"]),
+        "selected_risk_aversion": float(selected_setting.risk_aversion),
+        "selected_risk_aversion_label": str(selected["risk_aversion_label"]),
+        "risk_aversion_scale": [float(setting.risk_aversion) for setting in gamma_grid],
+        "gamma_settings": [asdict(setting) for setting in gamma_grid],
         "calibration_source": "resumed" if args.resume_from_calibration is not None else "fresh",
         "resume_from_calibration": None if args.resume_from_calibration is None else str(args.resume_from_calibration),
         "splits": {
@@ -1085,6 +1197,7 @@ def build_run_manifest(
             "horizon_seconds": args.horizon_seconds,
             "q_ref": args.q_ref,
             "target_skew": args.target_skew,
+            "risk_aversion_values": [float(setting.risk_aversion) for setting in gamma_grid],
             "test_strategies": list(test_strategies),
             "include_symmetric": bool(args.include_symmetric),
         },
@@ -1177,7 +1290,8 @@ def _scale(value: float, low: float, high: float, out_low: int, out_high: int) -
 
 
 def render_fallback_plots(metrics: pd.DataFrame, output_dir: Path) -> None:
-    grouped = metrics.groupby("strategy", sort=False).agg(
+    group_key = "strategy_variant" if "strategy_variant" in metrics.columns else "strategy"
+    grouped = metrics.groupby(group_key, sort=False).agg(
         mean_final_pv=("final_pv", "mean"),
         mean_avg_q2=("avg_q2", "mean"),
         fill_rate=("fill_rate", "mean"),
@@ -1238,7 +1352,8 @@ def render_default_plots(metrics: pd.DataFrame, output_dir: Path) -> None:
         render_fallback_plots(metrics, output_dir)
         return
 
-    grouped = metrics.groupby("strategy", sort=False).agg(
+    group_key = "strategy_variant" if "strategy_variant" in metrics.columns else "strategy"
+    grouped = metrics.groupby(group_key, sort=False).agg(
         mean_final_pv=("final_pv", "mean"),
         mean_avg_q2=("avg_q2", "mean"),
         fill_rate=("fill_rate", "mean"),
@@ -1358,7 +1473,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--q-ref", type=float, default=20.0)
     parser.add_argument("--delta-start-ticks", type=int, default=1)
     parser.add_argument("--delta-end-ticks", type=int, default=20)
-    parser.add_argument("--gamma-values", default=None)
+    parser.add_argument(
+        "--risk-aversion-values",
+        default=None,
+        help="Comma-separated normalized AS risk-aversion multipliers. Default: 0,0.25,0.5,1.",
+    )
+    parser.add_argument("--gamma-values", default=None, help="Optional raw AS gamma grid override.")
     parser.add_argument("--episode-starts-csv", type=Path, default=None)
     parser.add_argument("--include-symmetric", action="store_true", help="Include the old symmetric market-maker benchmark row.")
     parser.add_argument("--no-plots", action="store_true")
@@ -1388,6 +1508,8 @@ def parse_args() -> argparse.Namespace:
         raise SystemExit("--workers must be at least 1.")
     if args.lobster_levels <= 0:
         raise SystemExit("--lobster-levels must be positive.")
+    if args.gamma_values is not None and args.risk_aversion_values is not None:
+        raise SystemExit("Use only one of --gamma-values or --risk-aversion-values.")
     return args
 
 
@@ -1498,31 +1620,60 @@ def main() -> None:
     gamma_grid = parse_gamma_values(args.gamma_values, calibration, args)
     gamma_selection = build_gamma_selection(validation_files, gamma_grid, calibration, args, manifest)
     gamma_selection.to_csv(args.output_dir / "as_gamma_selection.csv", index=False)
-    selected_gamma = float(gamma_selection.loc[gamma_selection["selected"], "gamma"].iloc[0])
+    selected_row = gamma_selection.loc[gamma_selection["selected"]].iloc[0]
+    selected_setting = next(
+        setting
+        for setting in gamma_grid
+        if setting.gamma_label == selected_row["gamma_label"]
+        and math.isclose(setting.gamma, float(selected_row["gamma"]), rel_tol=1e-12, abs_tol=1e-12)
+    )
 
     test_strategies: tuple[str, ...] = ("as_classical_control", "no_trade")
     if args.include_symmetric:
         test_strategies = ("as_classical_control", "symmetric_mm", "no_trade")
+    auxiliary_strategies = tuple(strategy for strategy in test_strategies if strategy != "as_classical_control")
 
     progress(
-        "Evaluating selected AS classical-control and no-trade baselines on test data "
+        "Evaluating AS classical-control risk scale and auxiliary baselines on test data "
         f"({len(test_files)} days, {args.test_start_actual} to {args.test_end_actual}) ..."
     )
-    test_metrics = evaluate_files(
-        test_files,
-        split="test",
-        gamma=selected_gamma,
-        calibration=calibration,
-        args=args,
-        strategies=test_strategies,
-        manifest=manifest,
-    )
+    test_parts: list[pd.DataFrame] = []
+    for setting in gamma_grid:
+        progress(
+            f"[test] AS risk setting {setting.risk_aversion_label}="
+            f"{setting.risk_aversion:.6g} gamma={setting.gamma:.6g}"
+        )
+        test_parts.append(
+            evaluate_files(
+                test_files,
+                split="test",
+                setting=setting,
+                calibration=calibration,
+                args=args,
+                strategies=("as_classical_control",),
+                manifest=manifest,
+            )
+        )
+    if auxiliary_strategies:
+        test_parts.append(
+            evaluate_files(
+                test_files,
+                split="test",
+                setting=selected_setting,
+                calibration=calibration,
+                args=args,
+                strategies=auxiliary_strategies,
+                manifest=manifest,
+            )
+        )
+    test_metrics = pd.concat(test_parts, ignore_index=True)
     daily = aggregate_daily_metrics(test_metrics)
-    summary = build_summary(test_metrics, calibration, selected_gamma)
+    summary = build_summary(test_metrics, calibration, selected_setting, gamma_grid)
     manifest_payload = build_run_manifest(
         args,
         calibration=calibration,
-        selected_gamma=selected_gamma,
+        selected_setting=selected_setting,
+        gamma_grid=gamma_grid,
         gamma_selection=gamma_selection,
         test_strategies=test_strategies,
     )

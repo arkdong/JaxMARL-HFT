@@ -49,6 +49,9 @@ python -m pip freeze > "${RUN_DIR}/pip_freeze.txt" || true
   echo "DATA_ROOT=${DATA_ROOT}"
   echo "LOBSTER_DIR=${LOBSTER_DIR}"
   echo "EXP_FILE=${EXP_FILE}"
+  echo "RUN_NAME=${RUN_NAME:-not set}"
+  echo "RHO_MM=${RHO_MM:-not set}"
+  echo "RHO_EX=${RHO_EX:-not set}"
   echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-not set}"
   echo "SLURM_GPUS=${SLURM_GPUS:-not set}"
   echo "SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK:-not set}"
@@ -81,6 +84,8 @@ LOBSTER dir:        ${LOBSTER_DIR}
 Stock/period:       ${STOCK} / ${PERIOD}
 Train script:       ${TRAIN_SCRIPT}
 Hydra config:       ${CONFIG_NAME}
+Run name:           ${RUN_NAME:-not set}
+RHO_MM/RHO_EX:      ${RHO_MM:-not set} / ${RHO_EX:-not set}
 NUM_ENVS:           ${NUM_ENVS}
 NUM_STEPS:          ${NUM_STEPS}
 TOTAL_TIMESTEPS:    ${TOTAL_TIMESTEPS}
@@ -108,18 +113,41 @@ assert jax.local_device_count() == expected, (
 print(f"OK: JAX can see {expected} GPU(s)")
 PY
 
+HYDRA_OVERRIDES=(
+  "++WANDB_MODE=${WANDB_MODE}"
+  "++ENTITY=${WANDB_ENTITY}"
+  "++PROJECT=${WANDB_PROJECT}"
+  "++ENV_CONFIG=${ENV_CONFIG}"
+  "++TimePeriod=${PERIOD}"
+  "++NUM_ENVS=${NUM_ENVS}"
+  "++NUM_STEPS=${NUM_STEPS}"
+  "++TOTAL_TIMESTEPS=${TOTAL_TIMESTEPS}"
+  "++N_DEVICES=${N_DEVICES}"
+  "++Timing=${TIMING}"
+  "++SEED=${SEED}"
+)
+
+if [[ -n "${RUN_NAME:-}" ]]; then
+  HYDRA_OVERRIDES+=("++RUN_NAME=${RUN_NAME}")
+fi
+
+if [[ -n "${RHO_MM:-}" || -n "${RHO_EX:-}" ]]; then
+  if [[ -z "${RHO_MM:-}" || -z "${RHO_EX:-}" ]]; then
+    echo "ERROR: RHO_MM and RHO_EX must be set together." >&2
+    exit 2
+  fi
+  HYDRA_OVERRIDES+=(
+    "++SWEEP_PARAMETERS=null"
+    "++AGENT_CONFIGS.MarketMaking.rho_mm=${RHO_MM}"
+    "++AGENT_CONFIGS.Execution.rho_ex=${RHO_EX}"
+  )
+fi
+
+printf 'Hydra overrides:\n'
+printf '  %q\n' "${HYDRA_OVERRIDES[@]}"
+
 srun --cpu-bind=cores python -u "${TRAIN_SCRIPT}" \
   --config-name="${CONFIG_NAME}" \
-  "++WANDB_MODE=${WANDB_MODE}" \
-  "++ENTITY=${WANDB_ENTITY}" \
-  "++PROJECT=${WANDB_PROJECT}" \
-  "++ENV_CONFIG=${ENV_CONFIG}" \
-  "++TimePeriod=${PERIOD}" \
-  "++NUM_ENVS=${NUM_ENVS}" \
-  "++NUM_STEPS=${NUM_STEPS}" \
-  "++TOTAL_TIMESTEPS=${TOTAL_TIMESTEPS}" \
-  "++N_DEVICES=${N_DEVICES}" \
-  "++Timing=${TIMING}" \
-  "++SEED=${SEED}"
+  "${HYDRA_OVERRIDES[@]}"
 
 echo "Finished: $(date -Is)" | tee -a "${RUN_DIR}/manifest.txt"

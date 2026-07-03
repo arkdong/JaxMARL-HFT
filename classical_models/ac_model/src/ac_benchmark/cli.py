@@ -8,6 +8,7 @@ from typing import Sequence
 import numpy as np
 import pandas as pd
 
+from .ac_policy import DEFAULT_RISK_TO_KAPPA_MULTIPLIER, risk_policy_grid
 from .calibration import calibrate_ac_params, load_calibration, save_calibration
 from .data import load_lobster_orderbook, read_snapshots, read_table, reconstruct_mbo_snapshots, standardize_snapshot_columns, write_table
 from .fast_calibration import calibrate_ac_params_fast
@@ -20,11 +21,22 @@ from .lobster_pipeline import run_lobster_pipeline
 
 
 def _parse_float_grid(s: str) -> list[float]:
-    return [float(x.strip()) for x in s.split(",") if x.strip()]
+    return [float(x.strip()) for x in s.replace(";", ",").split(",") if x.strip()]
 
 
 def _parse_int_grid(s: str) -> list[int]:
-    return [int(x.strip()) for x in s.split(",") if x.strip()]
+    return [int(x.strip()) for x in s.replace(";", ",").split(",") if x.strip()]
+
+
+def _policy_kwargs_from_args(args: argparse.Namespace) -> tuple[list, dict]:
+    multiplier = float(args.risk_to_kappa_multiplier)
+    if getattr(args, "kappa_grid", None):
+        kappa_grid = _parse_float_grid(args.kappa_grid)
+        policies = risk_policy_grid(kappa_T_grid=kappa_grid, risk_to_kappa_multiplier=multiplier)
+        return policies, {"kappa_T_grid": kappa_grid, "risk_to_kappa_multiplier": multiplier}
+    risk_grid = _parse_float_grid(args.risk_aversion_grid)
+    policies = risk_policy_grid(risk_aversion_grid=risk_grid, risk_to_kappa_multiplier=multiplier)
+    return policies, {"risk_aversion_grid": risk_grid, "risk_to_kappa_multiplier": multiplier}
 
 
 def cmd_normalize_lobster(args: argparse.Namespace) -> None:
@@ -99,29 +111,29 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     snapshots = read_snapshots(args.snapshots, price_scale=args.price_scale, depth_levels=args.levels)
     spec = _episode_spec_from_args(args)
-    kappa_T_grid = _parse_float_grid(args.kappa_grid)
+    policies, policy_kwargs = _policy_kwargs_from_args(args)
 
     use_fast = _should_use_fast_replay(args.engine, save_fills=args.save_fills)
     if use_fast:
         metrics_df, fills_df, plan_df = evaluate_ac_grid_fast(
             snapshots,
             spec=spec,
-            kappa_T_grid=kappa_T_grid,
             depth=args.levels,
             max_episodes=args.max_episodes,
             carry_unfilled=not args.no_carry_unfilled,
+            **policy_kwargs,
         )
     else:
         metrics_df, fills_df, plan_df = evaluate_ac_grid(
             snapshots,
             spec=spec,
-            kappa_T_grid=kappa_T_grid,
             depth=args.levels,
             max_episodes=args.max_episodes,
             return_fills=args.save_fills,
             carry_unfilled=not args.no_carry_unfilled,
+            **policy_kwargs,
         )
-    summary_df = aggregate_by_policy(metrics_df, n_boot=args.n_boot, seed=args.seed)
+    summary_df = aggregate_by_policy(metrics_df, group_col="risk_aversion", n_boot=args.n_boot, seed=args.seed)
     summary_df = add_policy_names(summary_df)
 
     metrics_df.to_csv(out_dir / "episode_metrics.csv", index=False)
@@ -131,28 +143,36 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
         fills_df.to_csv(out_dir / "fills.csv", index=False)
 
     # Paired differences against TWAP when present.
-    if any(abs(float(k)) < 1e-12 for k in kappa_T_grid):
+    baseline = next((policy for policy in policies if abs(float(policy.kappa_T)) < 1e-12), None)
+    if baseline is not None:
         diffs = []
-        for k in kappa_T_grid:
-            if abs(float(k)) < 1e-12:
+        for policy in policies:
+            if abs(float(policy.kappa_T)) < 1e-12:
                 continue
-            diffs.append(
-                paired_policy_difference(
-                    metrics_df,
-                    metric="slippage_ticks_per_share",
-                    baseline_kappa_T=0.0,
-                    compare_kappa_T=float(k),
-                    n_boot=args.n_boot,
-                    seed=args.seed,
-                )
+            diff = paired_policy_difference(
+                metrics_df,
+                metric="slippage_ticks_per_share",
+                baseline_kappa_T=float(baseline.kappa_T),
+                compare_kappa_T=float(policy.kappa_T),
+                n_boot=args.n_boot,
+                seed=args.seed,
             )
+            diff.update(
+                {
+                    "baseline_risk_aversion": float(baseline.risk_aversion),
+                    "compare_risk_aversion": float(policy.risk_aversion),
+                    "compare_risk_aversion_label": policy.risk_aversion_label,
+                    "risk_to_kappa_multiplier": float(policy.risk_to_kappa_multiplier),
+                }
+            )
+            diffs.append(diff)
         if diffs:
             pd.DataFrame(diffs).to_csv(out_dir / "paired_slippage_vs_twap.csv", index=False)
 
     plot_schedules(
         task_size=spec.task_size,
         n_steps=spec.episode_length,
-        kappa_T_grid=kappa_T_grid,
+        kappa_T_grid=[policy.kappa_T for policy in policies],
         out_path=out_dir / "ac_schedules.png",
     )
     plot_frontier(summary_df, out_path=out_dir / "risk_cost_frontier.png")
@@ -163,10 +183,11 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
 
 
 def cmd_plot_schedules(args: argparse.Namespace) -> None:
+    policies, _ = _policy_kwargs_from_args(args)
     plot_schedules(
         task_size=args.task_size,
         n_steps=args.episode_length,
-        kappa_T_grid=_parse_float_grid(args.kappa_grid),
+        kappa_T_grid=[policy.kappa_T for policy in policies],
         out_path=args.out,
     )
     print(f"Wrote schedule plot to {args.out}")
@@ -246,7 +267,18 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("evaluate", help="Run AC/TWAP replay evaluation on validation or test snapshots")
     p.add_argument("--snapshots", required=True, help="Canonical snapshots CSV/Parquet")
     p.add_argument("--out-dir", required=True, help="Output directory")
-    p.add_argument("--kappa-grid", default="0,0.5,1,2,4")
+    p.add_argument(
+        "--risk-aversion-grid",
+        default="0,0.25,0.5,1",
+        help="Comma-separated normalized AC risk values. Default: 0,0.25,0.5,1.",
+    )
+    p.add_argument(
+        "--risk-to-kappa-multiplier",
+        type=float,
+        default=DEFAULT_RISK_TO_KAPPA_MULTIPLIER,
+        help="Multiplier mapping normalized AC risk to kappa_T. Default: 8.",
+    )
+    p.add_argument("--kappa-grid", default=None, help="Legacy raw kappa_T grid override.")
     p.add_argument("--task-size", type=int, default=600)
     p.add_argument("--episode-length", type=int, default=64)
     p.add_argument("--messages-per-step", type=int, default=100)
@@ -266,9 +298,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("run-lobster", help="Run train/validation/test AC pipeline from an AS-style LOBSTER split root")
     p.add_argument("--data-format", choices=["auto", "lobster"], default="lobster")
-    p.add_argument("--data-dir", type=Path, default=Path("data/rawLOBSTER/AMZN/lobster_amzn_10"))
+    p.add_argument("--data-dir", type=Path, default=Path("data/rawLOBSTER/AMZN"))
     p.add_argument("--output-dir", type=Path, default=Path("results/AC"))
-    p.add_argument("--cache-dir", type=Path, default=Path("data/cache/ac_lobster_10"))
+    p.add_argument("--cache-dir", default=Path("data/cache/ac_lobster_10"), help="Snapshot cache directory, or 'none' to disable caching")
     p.add_argument("--lobster-levels", type=int, default=10)
     p.add_argument("--price-scale", type=float, default=10000.0)
     p.add_argument("--train-start", default=None)
@@ -278,7 +310,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--test-start", default=None)
     p.add_argument("--test-end", default=None)
     p.add_argument("--q-grid", default="10,20,50,100,200,400,600")
-    p.add_argument("--kappa-grid", default="0,0.5,1,2,4")
+    p.add_argument(
+        "--risk-aversion-grid",
+        default="0,0.25,0.5,1",
+        help="Comma-separated normalized AC risk values for validation. Default: 0,0.25,0.5,1.",
+    )
+    p.add_argument(
+        "--test-risk-aversion-grid",
+        default="0,0.25,0.5,1",
+        help="Comma-separated normalized AC risk values for held-out test. Default: 0,0.25,0.5,1.",
+    )
+    p.add_argument(
+        "--risk-to-kappa-multiplier",
+        type=float,
+        default=DEFAULT_RISK_TO_KAPPA_MULTIPLIER,
+        help="Multiplier mapping normalized AC risk to kappa_T. Default: 8.",
+    )
+    p.add_argument("--kappa-grid", default=None, help="Legacy raw validation kappa_T grid override.")
+    p.add_argument(
+        "--test-kappa-grid",
+        default=None,
+        help="Legacy raw kappa_T grid for held-out test evaluation.",
+    )
     p.add_argument("--task-size", type=int, default=600)
     p.add_argument("--episode-length", type=int, default=64)
     p.add_argument("--messages-per-step", type=int, default=100)
@@ -299,7 +352,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("plot-schedules", help="Plot AC remaining-quantity trajectories")
     p.add_argument("--out", required=True)
-    p.add_argument("--kappa-grid", default="0,0.5,1,2,4")
+    p.add_argument("--risk-aversion-grid", default="0,0.25,0.5,1")
+    p.add_argument("--risk-to-kappa-multiplier", type=float, default=DEFAULT_RISK_TO_KAPPA_MULTIPLIER)
+    p.add_argument("--kappa-grid", default=None, help="Legacy raw kappa_T grid override.")
     p.add_argument("--task-size", type=int, default=600)
     p.add_argument("--episode-length", type=int, default=64)
     p.set_defaults(func=cmd_plot_schedules)
