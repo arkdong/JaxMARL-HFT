@@ -42,7 +42,8 @@ Dimitris Bertsimas and Andrew~W. Lo.
 
 \bibitem{byrd_abides_nodate}
 David Byrd, Maria Hybinette, and Tucker~Hybinette Balch.
-\newblock {ABIDES}: {TOWARDS} {HIGH}-{FIDELITY} {MARKET} {SIMULATION} {FOR} {AI} {RESEARCH}.
+\newblock {ABIDES}: {Towards} {High}-{Fidelity} {Market} {Simulation} for {AI} {Research}, 2019.
+\newblock arXiv preprint arXiv:1904.12066.
 
 \bibitem{chan_electronic_2001}
 Nicholas~Tung Chan and Christian Shelton.
@@ -108,6 +109,7 @@ Pankaj Kumar.
 \bibitem{lim_reinforcement_nodate}
 Ye-Sheen Lim and Denise Gorse.
 \newblock Reinforcement {Learning} for {High}-{Frequency} {Market} {Making}.
+\newblock In {\em Proceedings of the 26th {European} {Symposium} on {Artificial} {Neural} {Networks}, {Computational} {Intelligence} and {Machine} {Learning} ({ESANN})}, 2018.
 
 \bibitem{lin_end--end_2020}
 Siyu Lin and Peter~A. Beling.

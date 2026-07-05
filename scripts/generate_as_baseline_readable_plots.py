@@ -9,6 +9,11 @@ MM/EX `readable_thesis_plots` style) plus caption notes under:
 
     results/AS/readable_thesis_plots/
 
+Figure set (dose-response layout; replaces the earlier frontier/activity pair):
+    01_as_inventory_dose_response_readable   mean squared inventory vs gamma multiple
+    02_as_pv_dose_response_readable          mean final PV vs gamma multiple
+    03_as_paired_delta_q2_readable           paired day-level delta Q^2 vs gamma = 0
+
 Inputs:
     results/AS/as_test_daily_metrics.csv   per-day per-variant means (24 test days)
     results/AS/as_test_summary.json        overall variant summaries + calibration
@@ -34,7 +39,6 @@ os.environ.setdefault(
 
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.ticker import MultipleLocator, PercentFormatter  # noqa: E402
 
 
 DEFAULT_DAILY_CSV = Path("results/AS/as_test_daily_metrics.csv")
@@ -54,7 +58,7 @@ AS_TICK_LABELS = {
     "risk0": "0\n(symmetric)",
     "risk0p25": "0.25",
     "risk0p5": "0.5",
-    "risk1": "1",
+    "risk1": "1\n(selected)",
 }
 # Two-sided 97.5% Student-t quantile for 23 degrees of freedom (24 test days).
 T_CRIT_23 = 2.0687
@@ -63,18 +67,14 @@ COLORS = {
     "blue": "#2563EB",
     "blue_light": "#BFDBFE",
     "green": "#059669",
-    "green_light": "#A7F3D0",
     "orange": "#D97706",
-    "orange_light": "#FED7AA",
-    "rose": "#E11D48",
-    "purple": "#7C3AED",
     "gray": "#64748B",
     "slate": "#0F172A",
     "muted": "#475569",
     "grid": "#E2E8F0",
     "spine": "#334155",
-    "band": "#F1F5F9",
     "zero": "#94A3B8",
+    "day_dot": "#94A3B8",
 }
 
 AXIS_GAMMA_LABEL = r"$\gamma_{\mathrm{AS}}/\hat{\gamma}_{\mathrm{AS}}$"
@@ -82,41 +82,38 @@ PANEL_SIZE = (5.0, 3.8)
 
 
 FIGURE_CAPTIONS = {
-    "01_as_risk_return_frontier_readable": (
-        "AS risk-return frontier on the held-out AMZN test period. Each blue "
-        "point is one AS risk-aversion multiple of the calibrated coefficient "
-        r"\hat{\gamma}_{\mathrm{AS}}" ", labelled directly on the figure; the "
-        r"\gamma_{\mathrm{AS}}=0" " point coincides exactly with the symmetric "
-        "(no inventory-skew) quoting baseline, so the two are shown as a single "
-        "merged marker. Whiskers are 95% Student-t confidence intervals of "
-        "mean final portfolio value over the 24 test days; the reduction in "
-        "mean squared inventory, although smaller than the day-to-day spread, "
-        "holds on every one of the 24 days in the paired day-level comparison. "
-        "The no-trade reference sits at the origin by construction. Increasing "
-        "risk aversion moves the frontier left (less inventory risk) with no "
-        "visible change in mean final portfolio value."
+    "01_as_inventory_dose_response_readable": (
+        "Mean squared inventory of the AS benchmark as a function of the "
+        r"risk-aversion multiple $\gamma_{\mathrm{AS}}/\hat{\gamma}_{\mathrm{AS}}$ "
+        "on the 24 held-out AMZN test days. Markers are means over test days; "
+        "whiskers are 95% Student-t confidence intervals over the 24 daily means. "
+        r"The $\gamma_{\mathrm{AS}}=0$ variant coincides with the symmetric "
+        "no-skew quoting baseline."
     ),
-    "02_as_activity_fill_readable": (
-        "AS activity diagnostics by risk multiple. Top: quote-submission rate "
-        "per decision step, which stays at 100% for every AS variant. Bottom: "
-        "realised fill rate per submitted quote on its own 0-1% axis, so the "
-        "roughly 0.7% fill probability remains visible; whiskers are 95% "
-        "Student-t confidence intervals over the 24 daily means. The AS "
-        "benchmark is an always-active quoter that is only rarely executed "
-        "under the replay fill model, unlike the high-rho learned policies "
-        "that stop participating."
+    "02_as_pv_dose_response_readable": (
+        "Mean final portfolio value of the AS benchmark as a function of the "
+        "risk-aversion multiple, same data and intervals as the inventory panel. "
+        "Mean final PV is flat across the sweep."
+    ),
+    "03_as_paired_delta_q2_readable": (
+        "Paired day-level change in mean squared inventory of each AS risk "
+        r"multiple relative to $\gamma_{\mathrm{AS}}=0$ on the same 24 test "
+        "days; negative values mean less inventory risk. Gray dots are "
+        "individual test days (days beyond the axis limit are drawn as "
+        "arrowheads with their values annotated); whiskers are 95% Student-t "
+        "confidence intervals of the paired daily differences."
     ),
 }
 
 
 PLOT_ANALYSIS_NOTES = [
-    "In the original frontier the `Symmetric MM` legend marker is invisible: gamma=0 AS is numerically identical to the symmetric baseline (mean Q^2 = 61.363 for both), so the two points coincide exactly. The readable figure merges them into one decoded point.",
-    "The original frontier draws full-colour x and y whiskers for every variant, which cross into a hairball; the replacement keeps only the vertical PV CIs (decoded on the figure as day-level 95% CIs) because the horizontal day-level CIs overlap completely at identical PV, while the per-day paired Q^2 ordering is consistent on all 24 days and is stated in the caption instead.",
-    "Rainbow per-point colours encode an ordinal gamma scale and force legend round-trips; direct point labels with the gamma multiple replace the legend.",
-    "Axis labels lacked units; the replacement states shares^2 and USD per episode.",
-    "The original activity chart puts ~0.7% fill-rate bars on a 0-100% axis, making the caption's central claim invisible; the replacement splits submission rate and fill rate into stacked panels with separate axes.",
-    "The `no-trade` bar category collided with the No-trade strategy name, and the No-trade strategy column carried no information (0%/0%/100%); both are removed, with the no-trade reference kept only on the frontier.",
-    "The per-step no-fill rate is redundant given the per-quote fill rate (two quotes per step imply a ~1.4% per-step trade rate) and is reported in the caption instead of as a third bar series.",
+    "The earlier frontier scatter plotted mean PV against mean Q^2, but all four variants share the same PV (-0.185 to -0.183), so the 'frontier' carried no y-information and the four points plus detached labels were unreadable. The dose-response layout puts the gamma multiple on the x-axis, which is the actual treatment variable of the sweep.",
+    "The no-trade origin point forced the x-axis to start at 0 and compressed the informative range (Q^2 in [47, 62]) into a third of the panel; it is dropped from the figures and mentioned in the text only.",
+    "The earlier activity panel spent half the figure on four bars that all read 100% and four fill-rate bars that all read ~0.7%; both facts are single sentences in the running text and the panel is removed.",
+    "The strongest statistical statement -- the paired day-level Q^2 reduction, which holds on 24/24 days at 0.5 and 1 times gamma-hat (21/24 at 0.25) -- was previously caption-only; it now has its own paired-delta figure mirroring the AC section's Figure (03_ac_paired_delta_readable).",
+    "In-plot headline titles are removed; interpretation belongs to the LaTeX caption and running text.",
+    "Notation is unified to gamma_AS / gamma-hat_AS across axes, tick labels, and captions.",
+    "symmetric_mm remains merged into the gamma=0 point (numerically identical, mean Q^2 = 61.363 for both).",
 ]
 
 
@@ -226,48 +223,63 @@ def daily_stats(daily: pd.DataFrame, column: str) -> pd.DataFrame:
     return stats
 
 
+def paired_daily_deltas(daily: pd.DataFrame, column: str) -> dict[str, pd.Series]:
+    """Per-day paired differences of each positive-risk variant against risk0."""
+    base = daily[daily["strategy_variant"] == "risk0"].set_index("date")[column]
+    deltas: dict[str, pd.Series] = {}
+    for variant in AS_RISK_ORDER[1:]:
+        cur = daily[daily["strategy_variant"] == variant].set_index("date")[column]
+        delta = (cur - base).dropna().sort_index()
+        if len(delta) != len(base):
+            raise ValueError(f"Unpaired days for {variant}: {len(delta)} vs {len(base)}")
+        deltas[variant] = delta
+    return deltas
+
+
 def load_summary(summary_json: Path) -> dict:
     require_file(summary_json)
     with summary_json.open() as fh:
         return json.load(fh)
 
 
-def plot_risk_return_frontier(
+def dose_response_axis(ax: plt.Axes) -> np.ndarray:
+    x = np.arange(len(AS_RISK_ORDER), dtype=float)
+    ax.set_xticks(x)
+    ax.set_xticklabels([AS_TICK_LABELS[label] for label in AS_RISK_ORDER])
+    ax.set_xlabel(AXIS_GAMMA_LABEL)
+    ax.set_xlim(-0.35, len(AS_RISK_ORDER) - 0.65)
+    return x
+
+
+def plot_inventory_dose_response(
     daily: pd.DataFrame,
-    summary: dict,
     out_dir: Path,
     formats: Sequence[str],
     dpi: int,
 ) -> list[str]:
     q2 = daily_stats(daily, "mean_avg_q2")
-    pv = daily_stats(daily, "mean_final_pv")
-    x = q2["mean"].to_numpy(dtype=float)
-    y = pv["mean"].to_numpy(dtype=float)
+    mean = q2["mean"].to_numpy(dtype=float)
+    ci = q2["ci95"].to_numpy(dtype=float)
 
     fig, ax = plt.subplots(figsize=PANEL_SIZE)
+    x = dose_response_axis(ax)
 
-    ax.axhline(0.0, color=COLORS["zero"], linestyle=":", linewidth=1.0, zorder=1)
-
-    # Only vertical (PV) CIs are drawn: the pooled day-level CIs on mean Q^2
-    # overlap into an unreadable blob because all variants share the same PV,
-    # while the per-day paired ordering of Q^2 is consistent on all 24 days
-    # (stated in the caption instead).
+    ax.plot(x, mean, color=COLORS["blue"], linewidth=1.4, alpha=0.75, zorder=2)
     ax.errorbar(
         x,
-        y,
-        yerr=pv["ci95"].to_numpy(dtype=float),
+        mean,
+        yerr=ci,
         fmt="none",
         ecolor=COLORS["blue"],
         elinewidth=1.4,
         capsize=3.2,
         capthick=1.4,
-        alpha=0.9,
-        zorder=2,
+        alpha=0.85,
+        zorder=3,
     )
-    ax.plot(x, y, color=COLORS["gray"], linewidth=1.1, alpha=0.55, zorder=2)
     ax.scatter(
         x,
-        y,
+        mean,
         s=58,
         marker="o",
         color=COLORS["blue"],
@@ -275,75 +287,202 @@ def plot_risk_return_frontier(
         linewidth=0.9,
         zorder=4,
     )
+    for xi, value in zip(x, mean):
+        ax.annotate(
+            f"{value:.1f}",
+            (xi, value),
+            xytext=(9, 4),
+            textcoords="offset points",
+            fontsize=9.2,
+            color=COLORS["slate"],
+        )
 
-    # No-trade diagnostic reference at the origin.
+    ax.set_ylim(0, 90)
+    ax.set_ylabel("Mean squared inventory\n" + r"$\overline{Q_t^2}$ (shares$^2$)")
+    setup_axis(ax)
+
+    handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color=COLORS["blue"],
+            markerfacecolor=COLORS["blue"],
+            markeredgecolor="white",
+            markersize=7.2,
+            linewidth=1.4,
+            label="mean over 24 test days",
+        ),
+        Line2D([0], [0], color=COLORS["blue"], linewidth=1.4, label="95% CI over daily means"),
+    ]
+    ax.legend(handles=handles, loc="lower left", borderpad=0.55, handlelength=1.3)
+    fig.tight_layout(pad=0.9)
+    return save_figure(fig, out_dir, "01_as_inventory_dose_response_readable", formats, dpi)
+
+
+def plot_pv_dose_response(
+    daily: pd.DataFrame,
+    out_dir: Path,
+    formats: Sequence[str],
+    dpi: int,
+) -> list[str]:
+    pv = daily_stats(daily, "mean_final_pv")
+    mean = pv["mean"].to_numpy(dtype=float)
+    ci = pv["ci95"].to_numpy(dtype=float)
+
+    fig, ax = plt.subplots(figsize=PANEL_SIZE)
+    x = dose_response_axis(ax)
+
+    ax.axhline(0.0, color=COLORS["zero"], linestyle=":", linewidth=1.0, zorder=1)
+    ax.plot(x, mean, color=COLORS["green"], linewidth=1.4, alpha=0.75, zorder=2)
+    ax.errorbar(
+        x,
+        mean,
+        yerr=ci,
+        fmt="none",
+        ecolor=COLORS["green"],
+        elinewidth=1.4,
+        capsize=3.2,
+        capthick=1.4,
+        alpha=0.85,
+        zorder=3,
+    )
     ax.scatter(
-        [0.0],
-        [0.0],
-        s=62,
-        marker="D",
-        color=COLORS["slate"],
+        x,
+        mean,
+        s=58,
+        marker="o",
+        color=COLORS["green"],
         edgecolor="white",
         linewidth=0.9,
         zorder=4,
     )
-    ax.annotate(
-        "no-trade\nreference",
-        (0.0, 0.0),
-        xytext=(8, -14),
-        textcoords="offset points",
-        va="top",
-        fontsize=8.8,
-        color=COLORS["muted"],
-    )
 
-    # Point labels sit below the lower CI caps in two staggered rows so the
-    # tightly packed cluster stays readable.
-    caps_low = y - pv["ci95"].to_numpy(dtype=float)
-    row_a = caps_low.min() - 0.016
-    row_b = caps_low.min() - 0.042
-    point_labels = {
-        "risk0": (r"$\gamma_{\mathrm{AS}}=0$ (symmetric)", row_b, "left", -1.0),
-        "risk0p25": (r"$0.25\,\hat{\gamma}$", row_a, "center", 0.0),
-        "risk0p5": (r"$0.5\,\hat{\gamma}$", row_b, "center", 0.0),
-        "risk1": (r"$\hat{\gamma}$ (selected)", row_a, "right", 1.5),
-    }
-    for label, xi in zip(AS_RISK_ORDER, x):
-        text, row_y, ha, dx = point_labels[label]
-        ax.text(
-            xi + dx,
-            row_y,
-            text,
-            ha=ha,
-            va="top",
-            fontsize=8.8,
-            color=COLORS["slate"],
+    ax.set_ylim(-0.32, 0.06)
+    ax.set_ylabel("Mean final portfolio value\n(USD per episode)")
+    setup_axis(ax)
+
+    handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color=COLORS["green"],
+            markerfacecolor=COLORS["green"],
+            markeredgecolor="white",
+            markersize=7.2,
+            linewidth=1.4,
+            label="mean over 24 test days",
+        ),
+        Line2D([0], [0], color=COLORS["green"], linewidth=1.4, label="95% CI over daily means"),
+    ]
+    ax.legend(handles=handles, loc="upper right", borderpad=0.55, handlelength=1.3)
+    fig.tight_layout(pad=0.9)
+    return save_figure(fig, out_dir, "02_as_pv_dose_response_readable", formats, dpi)
+
+
+def plot_paired_delta_q2(
+    daily: pd.DataFrame,
+    out_dir: Path,
+    formats: Sequence[str],
+    dpi: int,
+) -> list[str]:
+    deltas = paired_daily_deltas(daily, "mean_avg_q2")
+    variants = list(deltas.keys())
+    x = np.arange(len(variants), dtype=float)
+
+    # A single extreme day (delta ~ -81 shares^2 at the selected gamma) would
+    # otherwise compress every mean and CI into the top fifth of the panel, so
+    # days beyond the clip line are drawn as annotated arrowheads at the edge.
+    clip_bottom = -34.0
+
+    fig, ax = plt.subplots(figsize=(6.6, 3.9))
+
+    ax.axhline(0.0, color=COLORS["zero"], linestyle="--", linewidth=1.1, zorder=1)
+
+    for xi, variant in zip(x, variants):
+        delta = deltas[variant]
+        n = len(delta)
+        mean = float(delta.mean())
+        halfwidth = T_CRIT_23 * float(delta.std(ddof=1)) / np.sqrt(n)
+        significant = (mean + halfwidth) < 0.0 or (mean - halfwidth) > 0.0
+
+        # Individual test days, spread deterministically by chronological rank.
+        offsets = np.linspace(-0.16, 0.16, n)
+        values = delta.to_numpy(dtype=float)
+        shown = values >= clip_bottom
+        ax.scatter(
+            xi + offsets[shown],
+            values[shown],
+            s=17,
+            color=COLORS["day_dot"],
+            alpha=0.75,
+            edgecolor="none",
+            zorder=2,
+        )
+        for off, value in zip(offsets[~shown], values[~shown]):
+            ax.scatter(
+                [xi + off],
+                [clip_bottom + 0.9],
+                s=30,
+                marker="v",
+                color=COLORS["day_dot"],
+                alpha=0.9,
+                edgecolor="none",
+                zorder=2,
+            )
+            ax.annotate(
+                f"{value:.0f}",
+                (xi + off, clip_bottom + 0.9),
+                xytext=(6, -1),
+                textcoords="offset points",
+                va="center",
+                fontsize=8.6,
+                color=COLORS["muted"],
+            )
+
+        ax.errorbar(
+            xi,
+            mean,
+            yerr=halfwidth,
+            fmt="none",
+            ecolor=COLORS["blue"],
+            elinewidth=1.7,
+            capsize=4.0,
+            capthick=1.7,
+            zorder=3,
+        )
+        ax.scatter(
+            [xi],
+            [mean],
+            s=76,
+            marker="o",
+            facecolor=COLORS["blue"] if significant else "white",
+            edgecolor=COLORS["blue"],
+            linewidth=1.6,
+            zorder=4,
         )
 
-    # Direction-of-improvement cue above the CI whiskers.
-    arrow_y = (y + pv["ci95"].to_numpy(dtype=float)).max() + 0.022
-    ax.annotate(
-        "",
-        xy=(x[-1], arrow_y),
-        xytext=(x[0], arrow_y),
-        arrowprops={"arrowstyle": "->", "color": COLORS["green"], "linewidth": 1.3},
-    )
-    ax.annotate(
-        r"$\gamma_{\mathrm{AS}}$ increases: "
-        + f"inventory risk {x[0]:.1f} → {x[-1]:.1f}",
-        ((x[0] + x[-1]) / 2.0, arrow_y + 0.006),
-        ha="center",
-        va="bottom",
-        fontsize=8.8,
-        color=COLORS["green"],
-    )
+        days_lower = int((delta < 0).sum())
+        ax.annotate(
+            f"{days_lower}/{n}\ndays lower",
+            (xi, 1.4),
+            ha="center",
+            va="bottom",
+            fontsize=8.8,
+            color=COLORS["muted"],
+        )
 
-    ax.set_xlim(-4, 88)
-    ax.set_ylim(-0.345, 0.05)
-    ax.set_title("AS frontier: less inventory risk, flat PV", pad=8)
-    ax.set_xlabel("Mean squared inventory " + r"$\overline{Q_t^2}$ (shares$^2$)")
-    ax.set_ylabel("Mean final portfolio value\n(USD per episode)")
-    setup_axis(ax, xgrid=True)
+    ax.set_xticks(x)
+    ax.set_xticklabels([AS_TICK_LABELS[v].replace("\n", " ") for v in variants])
+    ax.set_xlabel(AXIS_GAMMA_LABEL)
+    ax.set_xlim(-0.5, len(variants) - 0.5)
+    ax.set_ylim(clip_bottom, 8.0)
+    ax.set_ylabel(
+        r"$\Delta$ mean squared inventory vs $\gamma_{\mathrm{AS}}=0$"
+        + "\n(shares$^2$; $\\downarrow$ = less inventory risk)"
+    )
+    setup_axis(ax)
 
     handles = [
         Line2D(
@@ -352,112 +491,32 @@ def plot_risk_return_frontier(
             marker="o",
             color="none",
             markerfacecolor=COLORS["blue"],
-            markeredgecolor="white",
-            markersize=7.2,
-            label=r"AS variant ($\gamma_{\mathrm{AS}}$ multiple labelled)",
+            markeredgecolor=COLORS["blue"],
+            markersize=7.6,
+            label="mean paired difference\n(CI excludes 0)",
         ),
-        Line2D([0], [0], color=COLORS["blue"], linewidth=1.4, label="95% CI, mean final PV (24 days)"),
+        Line2D([0], [0], color=COLORS["blue"], linewidth=1.7, label="95% paired t CI\n(24 days)"),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="none",
+            markerfacecolor=COLORS["day_dot"],
+            markeredgecolor="none",
+            markersize=5.2,
+            label="individual test day",
+        ),
     ]
-    ax.legend(handles=handles, loc="upper right", borderpad=0.55, handlelength=1.3)
+    ax.legend(
+        handles=handles,
+        loc="center left",
+        bbox_to_anchor=(1.02, 0.5),
+        borderaxespad=0.0,
+        borderpad=0.55,
+        handlelength=1.3,
+    )
     fig.tight_layout(pad=0.9)
-    return save_figure(fig, out_dir, "01_as_risk_return_frontier_readable", formats, dpi)
-
-
-def plot_activity_and_fills(
-    daily: pd.DataFrame,
-    out_dir: Path,
-    formats: Sequence[str],
-    dpi: int,
-) -> list[str]:
-    sub = daily_stats(daily, "mean_order_submission_rate")
-    fill = daily_stats(daily, "mean_fill_rate")
-    x = np.arange(len(AS_RISK_ORDER), dtype=float)
-
-    fig, (ax, ax2) = plt.subplots(
-        2,
-        1,
-        figsize=(PANEL_SIZE[0], 4.15),
-        sharex=True,
-        gridspec_kw={"height_ratios": [1.0, 1.25], "hspace": 0.18},
-    )
-
-    ax.bar(
-        x,
-        sub["mean"].to_numpy(dtype=float),
-        width=0.58,
-        color=COLORS["blue"],
-        edgecolor="white",
-        linewidth=0.8,
-    )
-    for xi, value in zip(x, sub["mean"].to_numpy(dtype=float)):
-        ax.text(
-            xi,
-            value - 0.07,
-            f"{100.0 * value:.0f}%",
-            ha="center",
-            va="top",
-            color="white",
-            fontsize=9.0,
-            fontweight="semibold",
-        )
-    ax.set_ylim(0, 1.12)
-    ax.yaxis.set_major_formatter(PercentFormatter(xmax=1.0))
-    ax.set_ylabel("Quote-submission\nrate per step")
-
-    fill_mean = fill["mean"].to_numpy(dtype=float)
-    ax2.bar(
-        x,
-        fill_mean,
-        width=0.58,
-        color=COLORS["green"],
-        edgecolor="white",
-        linewidth=0.8,
-    )
-    ax2.errorbar(
-        x,
-        fill_mean,
-        yerr=fill["ci95"].to_numpy(dtype=float),
-        fmt="none",
-        ecolor=COLORS["slate"],
-        elinewidth=1.2,
-        capsize=3.0,
-        capthick=1.2,
-        zorder=3,
-    )
-    # Value labels sit inside the bars near the base, clear of the whiskers.
-    for xi, value in zip(x, fill_mean):
-        ax2.text(
-            xi,
-            0.0007,
-            f"{100.0 * value:.2f}%",
-            ha="center",
-            va="bottom",
-            color="white",
-            fontsize=9.0,
-            fontweight="semibold",
-        )
-    ax2.set_ylim(0, 0.0128)
-    ax2.yaxis.set_major_locator(MultipleLocator(0.0025))
-    ax2.yaxis.set_major_formatter(PercentFormatter(xmax=1.0, decimals=2))
-    ax2.text(
-        -0.44,
-        0.0117,
-        "whiskers: 95% CI over 24 daily means",
-        ha="left",
-        va="center",
-        fontsize=8.8,
-        color=COLORS["muted"],
-    )
-    ax2.set_ylabel("Realised fill rate\nper submitted quote")
-    ax2.set_xlabel(AXIS_GAMMA_LABEL)
-    ax2.set_xticks(x)
-    ax2.set_xticklabels([AS_TICK_LABELS[label] for label in AS_RISK_ORDER])
-
-    ax.set_title("AS keeps quoting; fills stay rare", pad=8)
-    setup_axis(ax)
-    setup_axis(ax2)
-    fig.tight_layout(pad=0.9)
-    return save_figure(fig, out_dir, "02_as_activity_fill_readable", formats, dpi)
+    return save_figure(fig, out_dir, "03_as_paired_delta_q2_readable", formats, dpi)
 
 
 def write_caption_notes(out_dir: Path) -> Path:
@@ -465,7 +524,7 @@ def write_caption_notes(out_dir: Path) -> Path:
     lines = [
         "# AS Baseline Figure Readability Notes",
         "",
-        "## Current Plot Analysis",
+        "## Design Rationale (dose-response layout)",
         "",
     ]
     lines.extend(f"- {note}" for note in PLOT_ANALYSIS_NOTES)
@@ -489,14 +548,16 @@ def write_manifest(
 ) -> Path:
     q2 = daily_stats(daily, "mean_avg_q2")
     fill = daily_stats(daily, "mean_fill_rate")
+    deltas = paired_daily_deltas(daily, "mean_avg_q2")
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "purpose": "isolated_as_baseline_readability_plots",
         "style_intent": [
             "shared style with MM/EX readable_thesis_plots",
+            "dose-response layout: gamma multiple on the x-axis",
+            "paired day-level delta figure mirroring the AC section",
             "symmetric baseline merged into the gamma=0 point (numerically identical)",
-            "direct point labels instead of rainbow legend",
-            "fill rate on its own sub-1% axis",
+            "no in-plot headline titles; interpretation lives in caption and text",
             "day-level 95% t confidence intervals decoded on the figures",
         ],
         "inputs": {
@@ -512,6 +573,9 @@ def write_manifest(
             "risk0_q2_mean": float(q2.loc["risk0", "mean"]),
             "risk1_q2_mean": float(q2.loc["risk1", "mean"]),
             "risk0_fill_rate": float(fill.loc["risk0", "mean"]),
+            "paired_delta_q2_days_lower": {
+                variant: int((delta < 0).sum()) for variant, delta in deltas.items()
+            },
             "symmetric_equals_risk0": bool(
                 np.isclose(
                     summary["strategy_variants"]["symmetric_mm"]["mean_avg_q2"],
@@ -533,8 +597,9 @@ def main() -> None:
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     generated_files: list[str] = []
-    generated_files.extend(plot_risk_return_frontier(daily, summary, args.out_dir, args.formats, args.dpi))
-    generated_files.extend(plot_activity_and_fills(daily, args.out_dir, args.formats, args.dpi))
+    generated_files.extend(plot_inventory_dose_response(daily, args.out_dir, args.formats, args.dpi))
+    generated_files.extend(plot_pv_dose_response(daily, args.out_dir, args.formats, args.dpi))
+    generated_files.extend(plot_paired_delta_q2(daily, args.out_dir, args.formats, args.dpi))
 
     caption_notes = write_caption_notes(args.out_dir)
     manifest = write_manifest(

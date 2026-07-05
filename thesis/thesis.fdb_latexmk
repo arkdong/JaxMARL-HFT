@@ -1,19 +1,19 @@
 # Fdb version 4
-["bibtex thesis"] 1783181764.45935 "thesis.aux" "thesis.bbl" "thesis" 1783181854.5318 0
-  "./references.bib" 1783088933.39077 65307 4369539037a3181439682e556d39e7e1 ""
+["bibtex thesis"] 1783256137.25234 "thesis.aux" "thesis.bbl" "thesis" 1783256223.60801 0
+  "./references.bib" 1783255789.87966 65549 6e541148f84792325442950685c0382d ""
   "/sw/arch/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "thesis.aux" 1783181853.59055 50649 e2e467ea16fb49a5fab25a1d028f6ddb "pdflatex"
+  "thesis.aux" 1783256222.64412 49710 beb206fd4d3bbec568e8a68e053d349f "pdflatex"
   (generated)
   "thesis.bbl"
   "thesis.blg"
   (rewritten before read)
-["pdflatex"] 1783181764.85187 "/home/adong/JaxMARL-HFT/thesis/thesis.tex" "thesis.pdf" "thesis" 1783181854.53295 0
+["pdflatex"] 1783256137.60846 "/home/adong/JaxMARL-HFT/thesis/thesis.tex" "thesis.pdf" "thesis" 1783256223.60886 0
   "/gpfs/admin/_hpc/sw/arch/AMD-ZEN2/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/gpfs/admin/_hpc/sw/arch/AMD-ZEN2/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/web2c/texmf.cnf" 1749313668 42213 4e2ca030e8e2640502016e9e45868dcb ""
   "/gpfs/admin/_hpc/sw/arch/AMD-ZEN2/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1759270728.15915 5528283 d628cbc6a6e80fb3b52f9ee4c62cc4b7 ""
   "/gpfs/admin/_hpc/sw/arch/AMD-ZEN2/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-var/web2c/pdftex/pdflatex.fmt" 1759271109.6437 3629524 76753fc7cf9cd6279632cb1a4f27fc20 ""
   "/gpfs/admin/_hpc/sw/arch/AMD-ZEN2/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf.cnf" 1759270716.98535 496 01ab80fa0036a81d2df86fb0ac70c709 ""
-  "/home/adong/JaxMARL-HFT/thesis/thesis.tex" 1783181646.33599 1983 b94158967b1f266e44d818f0792e2c9d ""
+  "/home/adong/JaxMARL-HFT/thesis/thesis.tex" 1783253575.06036 1951 cc548d6ae8e534e7c791dedd4532f5b6 ""
   "/sw/arch/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/sw/arch/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/sw/arch/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -137,12 +137,12 @@
   "/sw/arch/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/tex/latex/url/url.sty" 1388531844 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "/sw/arch/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/tex/latex/xcolor/svgnam.def" 1727642399 4705 34614fec2d4cfd7794c82198c9076871 ""
   "/sw/arch/RHEL9/EB_production/2025/software/texlive/20250308-GCC-14.2.0/texmf-dist/tex/latex/xcolor/xcolor.sty" 1727642399 55384 b454dec21c2d9f45ec0b793f0995b992 ""
-  "chapters/experiments.tex" 1783179425.94739 19842 743af31fd18d4e2a46aefb5d1d1d3a71 ""
-  "chapters/introduction.tex" 1783088933.34686 14284 a6afa97d9e84b9df06b3384efae21731 ""
-  "chapters/methodologies.tex" 1783095863.96835 18700 ccd9117311f69e315bcee26f37e5372e ""
-  "chapters/related_work.tex" 1783088933.34936 20223 b16c4ee61d3c2985b8f27f873a7c3793 ""
-  "chapters/results.tex" 1783179566.45138 74236 a6b31ec875bfb6972b80e916e8ef0501 ""
-  "chapters/theoretical_background.tex" 1783095855.23637 6267 31240e893be887586141f9d3c1a7f420 ""
+  "chapters/experiments.tex" 1783253123.24744 18142 79ab94374f64ea8fba26d065d110911c ""
+  "chapters/introduction.tex" 1783253210.14652 14194 3466f777f532128ede9d39ddcdb01955 ""
+  "chapters/methodologies.tex" 1783253071.06481 15954 61e74b84e1b5b5368bdf2af153a6affe ""
+  "chapters/related_work.tex" 1783255774.39864 12545 7154ffc555268d409aa368811b281dd8 ""
+  "chapters/results.tex" 1783253192.08562 72528 766ae4989f4ee6248e7b3fb442eefa8e ""
+  "chapters/theoretical_background.tex" 1783253299.18223 6498 c2c830a08a9615e91d44f99460d89f73 ""
   "logoUvA_en.pdf" 1783088933.38663 9956 8b484410a3b005c3081765caf4d4e6dd ""
   "results/AC/readable_thesis_plots/01_ac_risk_cost_frontier_readable.pdf" 1783131418.65682 27129 6327292bd3342ddc537f5caf310bdd70 ""
   "results/AC/readable_thesis_plots/02_ac_remaining_trajectory_readable.pdf" 1783131418.6582 28908 dbf9835eb9508b8e367060320f962f54 ""
@@ -172,10 +172,10 @@
   "results/MM_risk_sweep/readable_thesis_plots/03_activity_collapse_readable.pdf" 1783129416.54927 24420 ebbd24b1dd5d9ec274c2535c98cecd05 ""
   "results/MM_risk_sweep/readable_thesis_plots/04_action_distribution_by_rho_readable.pdf" 1783129416.55186 25906 f208c90b96f157efbafbfdecead49d05 ""
   "results/MM_risk_sweep/readable_thesis_plots/05_final_pv_distribution_readable.pdf" 1783129416.55456 25206 4f6c3d49e073070680ecd12d6b74ba97 ""
-  "thesis.aux" 1783181853.59055 50649 e2e467ea16fb49a5fab25a1d028f6ddb "pdflatex"
-  "thesis.bbl" 1783181764.82374 9542 936fdbd90485c15caa3394b86c694285 "bibtex thesis"
-  "thesis.out" 1783181853.59418 9171 2b049e05796ebb70f87de9d380d745ed "pdflatex"
-  "thesis.toc" 1783181853.59465 3723 7abe20a852cad2f8cc3b1c01399a4211 "pdflatex"
+  "thesis.aux" 1783256222.64412 49710 beb206fd4d3bbec568e8a68e053d349f "pdflatex"
+  "thesis.bbl" 1783256137.5875 9765 a4ac71cbbed7c0ac4cdb5c745483df4f "bibtex thesis"
+  "thesis.out" 1783256222.64951 8977 8c8bac51c0bbee9ab512826f0422e52c "pdflatex"
+  "thesis.toc" 1783256222.65029 3636 8770e4bef43aa6380780cdb2fbb52dae "pdflatex"
   "uva-inf-bachelor-thesis.cls" 1783124627.03624 2127 1b02fd9f233bb5a6b6d12652a514cc01 ""
   (generated)
   "thesis.aux"

@@ -10,7 +10,7 @@ This question becomes more important in a multi-agent setting. Market-making and
 
 Existing reinforcement-learning approaches to high-frequency trading often include risk-control terms in the reward, but these terms are rarely studied systematically as the main experimental variable. In market making, inventory penalties are used to discourage large positions. In order execution, terminal penalties on unfinished quantity are often used to encourage task completion. However, it remains unclear whether such penalties produce genuinely risk-aware behaviour or whether they mainly change activity patterns. A market maker may reduce inventory exposure by managing inventory more effectively, but it may also do so by trading less. Similarly, an execution agent may reduce unfinished quantity by following a more stable execution schedule, but it may also become overly aggressive and incur higher execution costs.
 
-This problem is especially relevant in a two-agent setting, because the market-making and order-execution agents share the same replayed limit order book. The execution agent changes order-flow pressure, while the market maker determines part of the liquidity environment faced by the execution agent. In this thesis, interaction is retained by training and evaluating both agents together, but the effect of each risk coefficient is isolated by varying one coefficient at a time while holding the other fixed at zero.
+This problem is especially relevant in a two-agent setting, because the market-making and order-execution agents share the same replayed limit order book. The execution agent changes order-flow pressure, while the market maker determines part of the liquidity environment faced by the execution agent. In this thesis, interaction is retained by training and evaluating both agents together, but the effect of each risk coefficient is isolated by varying one coefficient at a time while holding the other fixed at zero; a smaller grid that varies both coefficients jointly then checks whether the isolated effects persist when the counterparty is also risk-averse.
 
 The JaxMARL-HFT framework introduced above provides a suitable environment for studying this problem. Its existing experiments include a two-agent market-making and order-execution setup trained concurrently with the Independent Proximal Policy Optimization (IPPO) algorithm, as well as a fixed quadratic inventory penalty for the market maker and execution-related completion penalties. However, these risk-related terms have not been isolated through a controlled study of separate risk-aversion coefficients for both agents.
 
@@ -26,6 +26,7 @@ The motivation is not only to test whether quadratic penalties improve average p
 
 
 \section{Research Questions}
+\label{sec:research_questions}
 
 This thesis addresses the following main research question:
 
@@ -33,7 +34,7 @@ This thesis addresses the following main research question:
 \textbf{How do quadratic risk-aversion penalties affect the learned behaviour and risk--return trade-offs of market-making and order-execution agents trained and evaluated in a shared limit-order-book multi-agent reinforcement-learning environment?}
 \end{quote}
 
-Quadratic risk aversion is studied through two configurable coefficients, varied in separate experiments: \(\rho_{MM}\) for the market maker's squared-inventory penalty and \(\rho_{EX}\) for the execution agent's squared remaining-quantity penalty. To answer the main research question, the thesis considers the following sub-questions:
+Quadratic risk aversion is studied through two configurable coefficients, varied first separately and then jointly: \(\rho_{MM}\) for the market maker's squared-inventory penalty and \(\rho_{EX}\) for the execution agent's squared remaining-quantity penalty. To answer the main research question, the thesis considers the following sub-questions:
 
 \begin{enumerate}
     \item \textbf{Market-making behaviour:} How does increasing the market maker's inventory-risk coefficient \(\rho_{MM}\), with \(\rho_{EX}=0\), affect inventory exposure, final portfolio value, drawdown, market participation, and action distributions?
@@ -43,6 +44,8 @@ Quadratic risk aversion is studied through two configurable coefficients, varied
     \item \textbf{Classical references:} How do the Avellaneda--Stoikov and Almgren--Chriss baselines contextualise the empirical risk--return and risk--cost trade-offs observed in the learned policies?
 
     \item \textbf{Behavioural mechanism:} Do the quadratic penalties reduce risk through active risk control, or mainly through changes in activity patterns such as market-maker inactivity or more urgent execution?
+
+    \item \textbf{Interaction:} When \((\rho_{MM}, \rho_{EX})\) are varied jointly, so that both agents are risk-averse in the same market, does each penalty still control its intended risk variable, and do the two risk preferences interact?
 \end{enumerate}
 
 
@@ -85,8 +88,8 @@ Chapter 2 reviews the literature relevant to this thesis. It discusses classical
 
 Chapter 3 introduces the technical concepts required for the thesis. It explains market making, order execution, the Avellaneda--Stoikov market-making model, the Almgren--Chriss optimal-execution model, IPPO, and JaxMARL-HFT as the experimental environment.
 
-Chapter 4 describes the methodology. It presents the classical AS and AC reference models, explains how they connect to the reinforcement-learning experiments, and defines the two quadratic risk modifications used in the learned agents.
+Chapter 4 describes the methodology. It explains how the classical AS and AC models are operationalised and calibrated as reference policies in the replay environment, and defines the quadratic risk-sensitive rewards of the two learned agents, together with the procedure that calibrates the scale of the risk coefficients.
 
-Chapter 5 defines the experiments. It describes the market-maker risk sweep, the execution-agent risk sweep, the train/validation/test split, the evaluation pairings, and the statistical treatment of the reported test metrics.
+Chapter 5 defines the experiments. It describes the train/validation/test split, the evaluation pairings, and the statistical treatment of the reported test metrics, and then specifies the market-maker risk sweep, the execution-agent risk sweep, and the combined risk grid.
 
 Chapter 6 reports the results. It first presents the classical AS and AC baselines, then analyses the market-maker and execution-agent risk sweeps using risk, performance, and behavioural diagnostics, compares each learned family directly with its classical counterpart, and closes with the combined risk grid in which both coefficients are varied jointly.

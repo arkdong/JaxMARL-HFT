@@ -26,6 +26,7 @@
 
 
 \begin{abstract}
+
 This thesis studies quadratic risk aversion in multi-agent reinforcement learning for high-frequency limit-order-book trading. Using JaxMARL-HFT, a market-making agent and an order-execution agent are trained concurrently with the Independent Proximal Policy Optimization (IPPO) algorithm. Risk sensitivity is introduced through configurable quadratic penalties: a squared-inventory penalty for the market maker and a running squared remaining-quantity penalty for the execution agent. The corresponding coefficients, $\rho_{\mathrm{MM}}$ and $\rho_{\mathrm{EX}}$, are calibrated on validation rollouts and varied in controlled sweeps to investigate how risk aversion affects learned behaviour and risk--return outcomes. Trained policies are evaluated out of sample with behavioural diagnostics and contextualised by classical Avellaneda--Stoikov and Almgren--Chriss reference baselines. The goal is to determine whether quadratic penalties lead to genuinely risk-aware trading behaviour, or mainly alter activity levels and execution patterns.
 \end{abstract}
 
@@ -43,6 +44,9 @@ This thesis studies quadratic risk aversion in multi-agent reinforcement learnin
 
 \bibliographystyle{plain}
 \bibliography{references}
+
+\appendix
+\input{chapters/appendix_reproducibility}
 
 
 \end{document}

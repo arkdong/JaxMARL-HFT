@@ -1,11 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "purpose": "isolated_as_baseline_readability_plots",
   "style_intent": [
     "shared style with MM/EX readable_thesis_plots",
+    "dose-response layout: gamma multiple on the x-axis",
+    "paired day-level delta figure mirroring the AC section",
     "symmetric baseline merged into the gamma=0 point (numerically identical)",
-    "direct point labels instead of rainbow legend",
-    "fill rate on its own sub-1% axis",
+    "no in-plot headline titles; interpretation lives in caption and text",
     "day-level 95% t confidence intervals decoded on the figures"
   ],
   "inputs": {
@@ -20,10 +21,12 @@
   ],
   "gamma_hat": 0.037446853339608885,
   "generated_files": [
-    "results/AS/readable_thesis_plots/01_as_risk_return_frontier_readable.png",
-    "results/AS/readable_thesis_plots/01_as_risk_return_frontier_readable.pdf",
-    "results/AS/readable_thesis_plots/02_as_activity_fill_readable.png",
-    "results/AS/readable_thesis_plots/02_as_activity_fill_readable.pdf"
+    "results/AS/readable_thesis_plots/01_as_inventory_dose_response_readable.png",
+    "results/AS/readable_thesis_plots/01_as_inventory_dose_response_readable.pdf",
+    "results/AS/readable_thesis_plots/02_as_pv_dose_response_readable.png",
+    "results/AS/readable_thesis_plots/02_as_pv_dose_response_readable.pdf",
+    "results/AS/readable_thesis_plots/03_as_paired_delta_q2_readable.png",
+    "results/AS/readable_thesis_plots/03_as_paired_delta_q2_readable.pdf"
   ],
   "caption_notes": "results/AS/readable_thesis_plots/caption_suggestions.md",
   "data_checks": {
@@ -31,6 +34,11 @@
     "risk0_q2_mean": 61.36295528385773,
     "risk1_q2_mean": 47.74964019037848,
     "risk0_fill_rate": 0.007361402046283592,
+    "paired_delta_q2_days_lower": {
+      "risk0p25": 21,
+      "risk0p5": 24,
+      "risk1": 24
+    },
     "symmetric_equals_risk0": true
   }
 }

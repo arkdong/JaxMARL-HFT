@@ -1,91 +1,84 @@
 \chapter{Methodologies}
 \label{chap:methodologies}
 
-This chapter sets out the risk-sensitivity methodology used in the MARL experiments. It first records the classical Avellaneda--Stoikov (AS) and Almgren--Chriss (AC) reference models that motivate the state variables and quadratic penalties used later. The remaining sections then define the market-maker and execution-agent risk coefficients, together with the calibration procedure that fixes their numerical scale.
+This chapter sets out the risk-sensitivity methodology used in the experiments. Section~\ref{sec:classical_reference_models} describes how the classical Avellaneda--Stoikov (AS) and Almgren--Chriss (AC) models of Chapter~\ref{chap:technical_background} are operationalised as reference policies in the limit-order-book replay environment, and how their parameters are calibrated. Section~\ref{sec:risk_reward_design} then defines the quadratic risk-sensitive rewards of the two learned agents, together with the calibration procedure that fixes the numerical scale of the risk coefficients \(\rho_{\mathrm{MM}}\) and \(\rho_{\mathrm{EX}}\). The concrete experimental settings --- sweep grids, calibrated coefficient values, data splits, and evaluation pairings --- are specified in Chapter~\ref{chap:experiments}.
 
-\section{Classical Reference Models}
+\section{Operationalising the Classical Reference Policies}
 \label{sec:classical_reference_models}
 
-The classical Avellaneda--Stoikov (AS) and Almgren--Chriss (AC) models are included as reference policies and as motivation for the risk variables used in the reinforcement-learning experiments. They are not the main experimental object of this thesis. The main experiments study learned policies in JaxMARL-HFT, where risk sensitivity is introduced through the coefficients $\rho_{\mathrm{MM}}$ and $\rho_{\mathrm{EX}}$. The classical parameters $\gamma_{\mathrm{AS}}$ and $\lambda_{\mathrm{AC}}$ are therefore kept conceptually separate from these reinforcement-learning reward coefficients.
+The AS and AC models play two roles in this thesis: they motivate the risk variables used in the reinforcement-learning rewards, and they are evaluated as classical reference policies in Chapter~\ref{chap:results}. They are not the main experimental object. The main experiments study learned policies in JaxMARL-HFT, where risk sensitivity is introduced through the reward coefficients \(\rho_{\mathrm{MM}}\) and \(\rho_{\mathrm{EX}}\); the classical parameters \(\gamma_{\mathrm{AS}}\) and \(\lambda_{\mathrm{AC}}\) are kept conceptually separate from these coefficients. Since both models were introduced in Chapter~\ref{chap:technical_background}, this section records only how they are run inside the discrete replay environment.
 
-Both classical models use the limit-order-book notation introduced in Chapter~\ref{chap:technical_background}: at decision time $t$, the book provides the best bid $b_t$, the best ask $a_t$, and the mid-price $m_t=(a_t+b_t)/2$; the market maker holds cash $C_t$ and inventory $Q_t$, giving the marked-to-market portfolio value $PV_t = C_t + Q_t m_t$; and for execution tasks, $X_t$ denotes the remaining quantity of the parent order. These variables are used for accounting and for connecting the classical models to the reinforcement-learning reward design. Detailed order matching, replay messages, and state updates are handled by the JaxMARL-HFT environment.
-
-\subsection{Avellaneda--Stoikov Market-Making Reference}
+\subsection{Avellaneda--Stoikov Quoting Rule}
 \label{subsec:method_as_reference}
 
-The Avellaneda--Stoikov (AS) model \cite{avellaneda_high-frequency_2008} provides a compact classical example of how inventory risk can be translated into quote adjustment, which is later contrasted with the learned market maker trained under the squared-inventory penalty. At each decision time $t$, the policy observes the current mid-price $m_t$, the market maker's inventory $Q_t$, and a remaining model horizon $\tau_t$, and centres its quotes on the reservation price of Equation~\eqref{eq:as_reservation_price_short}, evaluated with a volatility estimate $\hat{\sigma}$ and an arrival-decay estimate $\hat{k}$ obtained from historical mid-price changes and fill-frequency diagnostics; these calibration details are not central to the thesis experiment. A long inventory, $Q_t>0$, lowers the reservation price and therefore makes selling relatively more attractive, while a short inventory raises it and favours buying. The model thus controls inventory by shifting the centre of the quotes rather than by directly modifying a reward.
+At each decision time \(t\), the AS reference policy observes the mid-price \(m_t\), its inventory \(Q_t\), and the remaining model horizon. It posts a two-sided quote centred on the reservation price of Equation~\eqref{eq:as_reservation_price_short}, with the total spread of Equation~\eqref{eq:method_as_spread}, where the model parameters are replaced by estimates: a volatility estimate \(\hat{\sigma}\) and arrival-intensity estimates \(\hat{A}\) and \(\hat{k}\), fitted as described in Section~\ref{subsec:classical_baseline_protocol}. For use on a discrete limit order book, the raw quote prices are rounded to the tick grid, a minimum feasible spread is enforced, and simple inventory limits suppress the bid or the ask when the next fill would breach the allowed inventory range.
 
-The corresponding total spread is written as
-\begin{equation}
-    \psi_t =
-    \gamma_{\mathrm{AS}}\hat{\sigma}^{2}\tau_t
-    + \frac{2}{\gamma_{\mathrm{AS}}}
-    \log\left(1+\frac{\gamma_{\mathrm{AS}}}{\hat{k}}\right),
-    \label{eq:method_as_spread}
-\end{equation}
-with the risk-neutral limiting case $\psi_t = 2/\hat{k}$ when $\gamma_{\mathrm{AS}}=0$. The bid and ask quotes are then
-\begin{equation}
-    p^b_t = r_t - \frac{\psi_t}{2},
-    \qquad
-    p^a_t = r_t + \frac{\psi_t}{2}.
-    \label{eq:method_as_quotes}
-\end{equation}
-For use in a discrete limit-order-book environment, the raw prices are rounded to the tick grid, a minimum feasible spread is enforced, and simple inventory limits can suppress bids or asks when the next fill would breach the allowed inventory range.
+The AS reference is best interpreted as an inventory-skewing rule: it controls inventory by shifting the centre of its quotes rather than by modifying a reward. It therefore serves in Chapter~\ref{chap:results} as the mechanism template against which the learned market maker's behaviour is compared.
 
-The AS reference is therefore best interpreted as an inventory-skewing rule: it shows what a classical risk-averse market maker tends to do as inventory grows, and it serves in Chapter~\ref{chap:results} as the mechanism template against which the learned market maker's behaviour is compared.
-
-\subsection{Almgren--Chriss Execution Reference}
+\subsection{Almgren--Chriss Execution Schedule}
 \label{subsec:method_ac_reference}
 
-The Almgren--Chriss (AC) model \cite{almgren2000} motivates the execution-side risk variable, the remaining quantity $X_t$, by prescribing how quickly a parent order should be completed when the trader balances execution cost against price-risk exposure. Following the discrete formulation of Section~\ref{sec:almgren_chriss}, let $X_0$ denote the initial parent-order size, divide the execution horizon $T$ into $N$ intervals of length $\tau = T/N$, and let $x_0 = X_0,\, x_1, \ldots, x_N = 0$ denote the target remaining quantities, so that the child order in interval $i$ has size $n_i = x_{i-1} - x_i$.
-
-In the standard linear-impact formulation, faster trading increases expected transaction cost, while slower trading leaves a larger position exposed to price movements. This trade-off is expressed by minimising
+The AC reference policy follows the deterministic target trajectory of Equation~\eqref{eq:method_ac_trajectory}, which reduces to a linear TWAP-style schedule in the risk-neutral case. To connect the schedule to the environment, the target remaining quantity is converted into a child order at each decision time: if the actual remaining quantity is \(X_{t_k}\) and the AC target is \(x_k\), the required child quantity is
 \begin{equation}
-    E(x) + \lambda_{\mathrm{AC}} V(x),
-    \label{eq:method_ac_objective}
-\end{equation}
-where $E(x)$ is the expected implementation shortfall and $V(x)$ is the execution-risk variance of Equation~\eqref{eq:ac_variance_short}, whose quadratic dependence on the remaining quantities is the classical reason why squared remaining quantity is a natural execution-risk variable.
-
-For $\lambda_{\mathrm{AC}}>0$, the AC solution gives a deterministic target trajectory of the form
-\begin{equation}
-    x_i
+    q^{\mathrm{child}}_k
     =
-    X_0
-    \frac{\sinh\left(\kappa(T-t_i)\right)}
-         {\sinh(\kappa T)},
-    \qquad
-    i=0,\ldots,N.
-    \label{eq:method_ac_trajectory}
-\end{equation}
-where the execution-rate parameter $\kappa$ increases with risk aversion and volatility, and decreases when temporary impact is larger. In the risk-neutral case, $\lambda_{\mathrm{AC}}=0$, the trajectory reduces to the linear schedule
-\begin{equation}
-    x_i = X_0\left(1-\frac{i}{N}\right),
-    \qquad
-    n_i = \frac{X_0}{N}.
-    \label{eq:method_ac_linear}
-\end{equation}
-Thus, higher execution risk aversion produces a more front-loaded schedule, while lower risk aversion approaches a TWAP-style schedule.
-
-To connect the AC schedule to the limit-order-book environment, the target remaining quantity is converted into a child order at each decision time. If the actual remaining quantity is $X_{t_i}$ and the AC target is $x_i$, the required child quantity is
-\begin{equation}
-    q^{\mathrm{child}}_i
-    =
-    \max\{0, X_{t_i}-x_i\}.
+    \max\{0,\, X_{t_k}-x_k\}.
     \label{eq:method_ac_order_mapping}
 \end{equation}
-The order side is determined by the execution task: buy tasks submit buy orders and sell tasks submit sell orders. The exact price-placement rule is kept modular, because the thesis does not study alternative AC order-placement variants; the AC reference enters the analysis as a schedule benchmark and as motivation for the execution reward design.
+The order side is determined by the execution task: buy tasks submit buy orders and sell tasks submit sell orders. The price-placement rule is kept modular, because the thesis does not study alternative AC order-placement variants; the AC reference enters the analysis as a schedule benchmark and as motivation for the execution reward design.
 
-\subsection{Connection to the Reinforcement-Learning Experiments}
-\label{subsec:classical_connection_rl}
+\subsection{Calibration and Evaluation Protocol for the Baselines}
+\label{subsec:classical_baseline_protocol}
 
-The main methodology of the thesis is the controlled manipulation of quadratic risk aversion in the learned agents, not the optimisation of the AS or AC reference policies. The two risk-adjusted reinforcement-learning rewards were previewed in Equation~\eqref{eq:unified_rl_rewards} and are defined formally in Sections~\ref{sec:mm_risk_methodology} and~\ref{sec:method_exec_risk}. The AS model motivates the use of squared inventory $Q_t^2$ as the market-making risk variable, while the AC model motivates the use of squared remaining quantity $X_t^2$ for execution. The effect of the coefficients $\rho_{\mathrm{MM}}$ and $\rho_{\mathrm{EX}}$ that weight these penalties is studied empirically through coefficient sweeps, behavioural diagnostics, out-of-sample evaluation, and fixed-counterparty evaluation pairings.
+Both classical baselines follow the same chronological protocol as the learned agents. The model parameters are estimated on the training period: for AS, the volatility \(\hat{\sigma}\) from historical mid-price changes and the arrival parameters \(\hat{A}\) and \(\hat{k}\) from fill-frequency diagnostics; for AC, the volatility and the price-impact parameters. The free risk-aversion setting is then selected on the validation period --- the AS coefficient \(\gamma_{\mathrm{AS}}\) from a grid of candidate values, and the AC schedule urgency through the parameter \(\kappa T\). The selected configurations are finally evaluated, without further adjustment, on the held-out test period. This mirrors the train/validation/test protocol of the reinforcement-learning experiments (Chapter~\ref{chap:experiments}), so that classical and learned policies are compared on the same held-out data.
 
-\section{Implementing Market-Maker Quadratic Risk Aversion}
+In summary, the AS model motivates the use of squared inventory \(Q_t^2\) as the market-making risk variable, and the AC model motivates the use of squared remaining quantity \(X_t^2\) for execution, since its execution-risk term of Equation~\eqref{eq:ac_variance_short} is quadratic in the remaining quantities. The next section builds these two variables into the rewards of the learned agents.
+
+\section{Quadratic Risk-Sensitive Reward Design}
+\label{sec:risk_reward_design}
+
+The core methodological intervention of this thesis is deliberately small. The order-book simulator, the observation and action spaces, the learning algorithm, and the base rewards are all left unchanged; the only modification is a quadratic risk penalty added to each agent's reward, weighted by a scalar coefficient. Both rewards, previewed in Equation~\eqref{eq:unified_rl_rewards}, share the form
+\begin{equation}
+    r_t
+    =
+    r_{t,\mathrm{base}}
+    -
+    \rho\, v_t^{2},
+    \label{eq:generic_risk_reward}
+\end{equation}
+where \(v_t\) is the agent's risk variable --- the post-step inventory \(Q_t\) for the market maker and the remaining task quantity \(X_t\) for the execution agent --- and \(\rho \geq 0\) is the corresponding risk coefficient.
+
+The quadratic form is chosen for three reasons. First, it matches the classical models: the AS certainty-equivalent inventory term and the AC execution-risk term are both quadratic in the respective risk variable (Chapter~\ref{chap:technical_background}). Second, it penalises large exposures more than proportionally, and for the market maker it is symmetric in long and short positions, so no position direction is preferred. Third, it makes the coefficient directly interpretable: \(\rho = 0\) recovers the original risk-neutral reward, and larger values increasingly discourage exposure. Because everything except \(\rho\) is held fixed, changes in learned behaviour across coefficient values can be attributed to the risk penalty rather than to changes in the underlying task.
+
+\subsection{Calibrating the Coefficient Scale}
+\label{subsec:rho_star_calibration}
+
+The raw numerical scale of \(\rho\) is not meaningful on its own, because it depends on the units of the base reward and of the risk variable. To avoid arbitrary choices, a reference coefficient \(\rho^\star\) is calibrated from a risk-neutral pilot run: an agent is first trained with \(\rho = 0\), the frozen policy is evaluated on validation episodes without further updates, and \(\rho^\star\) is chosen so that the quadratic penalty would have had a magnitude comparable to the base reward on these trajectories:
+\begin{equation}
+    \rho^\star
+    =
+    \frac{
+        \mathbb{E}_{e}
+        \left[
+            \sum_{t=1}^{T}
+            \left| r_{e,t,\mathrm{base}} \right|
+        \right]
+    }{
+        \mathbb{E}_{e}
+        \left[
+            \sum_{t=1}^{T}
+            v_{e,t}^{2}
+        \right]
+        + \varepsilon
+    } ,
+    \label{eq:rho_star_calibration}
+\end{equation}
+where \(e\) indexes validation episodes, \(T\) is the episode length, and \(\varepsilon\) is a small constant that avoids division by zero. At \(\rho = \rho^\star\), penalty and base reward are of the same order, so multiples of \(\rho^\star\) span the range from negligible to dominant risk aversion. The calibration is applied separately to each agent; the resulting values \(\rho^\star_{\mathrm{MM}}\) and \(\rho^\star_{\mathrm{EX}}\), and the coefficient multiples at which policies are trained, are reported with the experimental setups in Chapter~\ref{chap:experiments}.
+
+\subsection{Market Maker: Inventory Penalty}
 \label{sec:mm_risk_methodology}
 
-This section describes the modification used to study market-maker inventory risk aversion in the reinforcement-learning environment. The aim is not to change the simulator, the learning algorithm, or the market-making task itself, but to make inventory risk a controlled experimental variable. This is done by introducing a scalar coefficient, denoted by \(\rho_{\mathrm{MM}}\), which controls the strength of a quadratic penalty on the market maker's inventory.
-
-Let \(Q_t\) denote the market maker's inventory after the trades in step \(t\) have been processed. The risk-sensitive market-maker reward is defined as
+Let \(Q_t\) denote the market maker's inventory after the trades in step \(t\) have been processed. The risk-sensitive market-maker reward is
 \begin{equation}
     r^{\mathrm{MM}}_t
     =
@@ -94,138 +87,29 @@ Let \(Q_t\) denote the market maker's inventory after the trades in step \(t\) h
     \rho_{\mathrm{MM}} Q_t^2 ,
     \label{eq:mm_risk_reward}
 \end{equation}
-where \(r^{\mathrm{MM}}_{t,\mathrm{base}}\) is the original market-making reward used in the environment. In this thesis, the base reward remains unchanged across the market-maker risk sweep. The only experimental intervention is the additional term \(-\rho_{\mathrm{MM}}Q_t^2\).
+where \(r^{\mathrm{MM}}_{t,\mathrm{base}}\) is the original market-making reward of the environment, kept unchanged throughout. Penalising \(Q_t^2\) discourages large inventory magnitudes without assigning a preferred direction to the position, so \(\rho_{\mathrm{MM}}\) is directly interpretable as the strength of market-maker inventory-risk aversion.
 
-The quadratic form is chosen because inventory risk is symmetric in long and short positions. A market maker with a large positive inventory and a market maker with a large negative inventory are both exposed to future price movements. Penalising \(Q_t^2\) therefore discourages large inventory magnitudes without assigning a preferred direction to the position. Setting \(\rho_{\mathrm{MM}}=0\) recovers the risk-neutral market-maker reward, while larger values increasingly discourage policies that accumulate inventory.
-
-This design makes \(\rho_{\mathrm{MM}}\) directly interpretable as the strength of market-maker inventory-risk aversion. Since the same base reward, action space, and environment dynamics are used for all values of \(\rho_{\mathrm{MM}}\), changes in learned behaviour can be attributed to the inventory-risk penalty rather than to changes in the underlying task. The experiment therefore isolates the role of quadratic inventory aversion as the main variable of interest.
-
-The numerical scale of \(\rho_{\mathrm{MM}}\) is selected from a risk-neutral pilot policy. First, a market maker is trained with \(\rho_{\mathrm{MM}}=0\). The frozen risk-neutral policy is then evaluated on validation trajectories. A reference coefficient \(\rho_{\mathrm{MM}}^\star\) is chosen so that the average magnitude of the quadratic inventory term is comparable to the average magnitude of the base market-making reward:
-\begin{equation}
-    \rho_{\mathrm{MM}}^\star
-    =
-    \frac{
-        \mathbb{E}_{e}
-        \left[
-            \sum_{t=1}^{T}
-            \left| r^{\mathrm{MM}}_{e,t,\mathrm{base}} \right|
-        \right]
-    }{
-        \mathbb{E}_{e}
-        \left[
-            \sum_{t=1}^{T}
-            Q_{e,t}^{2}
-        \right]
-        + \varepsilon
-    } .
-    \label{eq:rho_mm_star}
-\end{equation}
-Here \(e\) indexes evaluation episodes and \(\varepsilon\) is a small constant used to avoid division by zero. This calibration avoids choosing arbitrary numerical values for \(\rho_{\mathrm{MM}}\). Instead, the risk penalty is scaled relative to the reward magnitudes observed under the risk-neutral policy. The validation calibration produced
-\begin{equation}
-    \rho_{\mathrm{MM}}^\star
-    =
-    0.027763873217931306 .
-    \label{eq:rho_mm_star_value}
-\end{equation}
-
-The resulting sweep evaluates market makers trained at multiples of the reference coefficient:
-\begin{equation}
-    \rho_{\mathrm{MM}}
-    \in
-    \left\{
-        0,\,
-        0.1\rho_{\mathrm{MM}}^\star,\,
-        0.25\rho_{\mathrm{MM}}^\star,\,
-        0.5\rho_{\mathrm{MM}}^\star,\,
-        0.75\rho_{\mathrm{MM}}^\star,\,
-        \rho_{\mathrm{MM}}^\star,\,
-        2\rho_{\mathrm{MM}}^\star,\,
-        4\rho_{\mathrm{MM}}^\star
-    \right\}.
-    \label{eq:rho_mm_sweep}
-\end{equation}
-This sweep includes the risk-neutral baseline and progressively stronger levels of inventory-risk aversion.
-
-\section{Implementing Order-Execution Quadratic Risk Aversion}
+\subsection{Execution Agent: Remaining-Quantity Penalty}
 \label{sec:method_exec_risk}
 
-The execution-side modification mirrors the market-maker design of the previous section: the
-order-book simulator, the action space, and the learning algorithm are left unchanged, and a
-scalar coefficient \(\rho_{\mathrm{EX}}\) controls a running quadratic penalty on the remaining
-execution quantity, so that the agent's exposure to unfinished quantity becomes a controlled
-experimental variable.
-
-Let \(X_t\) denote the remaining quantity of the execution task after the trades at step \(t\)
-have been processed. The risk-sensitive execution reward is defined as
+Let \(X_t\) denote the remaining quantity of the execution task after the trades at step \(t\) have been processed. The risk-sensitive execution reward is
 \begin{equation}
     r^{\mathrm{EX}}_t
     =
     r^{\mathrm{EX}}_{t,\mathrm{base}}
     -
-    \rho_{\mathrm{EX}} X_t^2 .
+    \rho_{\mathrm{EX}} X_t^2 ,
     \label{eq:exec_rl_reward}
 \end{equation}
-The base reward \(r^{\mathrm{EX}}_{t,\mathrm{base}}\) is the original execution reward used in the
-environment. In the configuration used for this thesis, it is composed of an execution advantage
-term and a drift term,
+where the base reward is composed of an execution-advantage term and a drift term,
 \begin{equation}
     r^{\mathrm{EX}}_{t,\mathrm{base}}
     =
     \mathrm{Advantage}_t
     +
-    \lambda_{\mathrm{drift}} \, \mathrm{Drift}_t,
+    \lambda_{\mathrm{drift}} \, \mathrm{Drift}_t ,
     \label{eq:exec_base_reward}
 \end{equation}
-with \(\lambda_{\mathrm{drift}}=0.1\) in the final execution-risk sweep. This base reward is kept
-fixed across the sweep. The only experimental intervention is the additional running penalty
-\(-\rho_{\mathrm{EX}}X_t^2\).
+and is kept fixed across all runs; the configuration values are given in Section~\ref{sec:exp_exec_risk_sweep}.
 
-The remaining quantity \(X_t\) is measured before any terminal accounting adjustment is applied.
-This detail is important because the environment contains an existing terminal non-completion
-mechanism: if the execution task is unfinished at the end of an episode, the remaining quantity
-is valued through a fictional terminal fill at an unfavourable price. In the configuration used
-in this thesis, this fill is placed three ticks beyond the far-touch price: three ticks below the
-best bid for a sell task, and three ticks above the best ask for a buy task. This terminal mechanism is
-retained in the experiment, because it represents the cost of failing to complete the parent order.
-However, it is not added a second time as an explicit scalar penalty in
-Equation~\eqref{eq:exec_rl_reward}. In other words, the terminal non-completion cost enters the
-base execution reward through the existing terminal fill mechanism, while \(\rho_{\mathrm{EX}}\) controls
-only the running quadratic cost of carrying remaining quantity during the episode.
-
-The quadratic form is chosen because it penalises large unfinished positions more strongly than
-small ones. This matches the classical execution intuition: delaying a small residual quantity is
-less risky than delaying a large fraction of the parent order. It also makes the coefficient directly
-interpretable. Setting \(\rho_{\mathrm{EX}}=0\) recovers the risk-neutral execution reward, while larger
-values increasingly encourage the agent to reduce the remaining quantity earlier.
-
-The numerical scale of \(\rho_{\mathrm{EX}}\) is selected with the same calibration procedure as
-for the market maker (Equation~\eqref{eq:rho_mm_star}): a frozen risk-neutral checkpoint is
-evaluated on validation episodes without further PPO updates, and the reference coefficient
-\(\rho^\star_{\mathrm{EX}}\) is chosen so that the quadratic penalty has comparable magnitude to
-the base reward on these validation trajectories:
-\begin{equation}
-    \rho^\star_{\mathrm{EX}}
-    =
-    \frac{
-    \mathbb{E}_e \left[
-        \sum_{t=1}^{T}
-        \left| r^{\mathrm{EX}}_{e,t,\mathrm{base}} \right|
-    \right]
-    }{
-    \mathbb{E}_e \left[
-        \sum_{t=1}^{T}
-        X_{e,t}^2
-    \right]
-    + \varepsilon
-    } ,
-    \label{eq:rho_ex_star}
-\end{equation}
-where \(e\) indexes validation episodes and \(\varepsilon\) is a small numerical constant. The
-full validation calibration used \(4096\) validation episodes and produced
-\begin{equation}
-    \rho^\star_{\mathrm{EX}}
-    =
-    0.00011498153098582839 .
-    \label{eq:rho_ex_star_value}
-\end{equation}
-This value is used as the anchor for the execution-risk sweep in the next chapter.
+One accounting detail is important. The environment already contains a terminal non-completion mechanism: any quantity that remains unfinished at the end of an episode is valued through a fictional terminal fill at an unfavourable price beyond the far touch. This mechanism is retained, because it represents the cost of failing to complete the parent order, and it is not added a second time as an explicit scalar penalty in Equation~\eqref{eq:exec_rl_reward}. Accordingly, \(X_t\) is measured before this terminal accounting adjustment: the terminal non-completion cost enters through the base reward, while \(\rho_{\mathrm{EX}}\) controls only the running cost of carrying unfinished quantity during the episode.

@@ -1,32 +1,30 @@
 # AS Baseline Figure Readability Notes
 
-## Current Plot Analysis
+## Design Rationale (dose-response layout)
 
-- In the original frontier the `Symmetric MM` legend marker is invisible: gamma=0 AS is numerically identical to the symmetric baseline (mean Q^2 = 61.363 for both), so the two points coincide exactly. The readable figure merges them into one decoded point.
-- The original frontier draws full-colour x and y whiskers for every variant, which cross into a hairball; the replacement keeps only the vertical PV CIs (decoded on the figure as day-level 95% CIs) because the horizontal day-level CIs overlap completely at identical PV, while the per-day paired Q^2 ordering is consistent on all 24 days and is stated in the caption instead.
-- Rainbow per-point colours encode an ordinal gamma scale and force legend round-trips; direct point labels with the gamma multiple replace the legend.
-- Axis labels lacked units; the replacement states shares^2 and USD per episode.
-- The original activity chart puts ~0.7% fill-rate bars on a 0-100% axis, making the caption's central claim invisible; the replacement splits submission rate and fill rate into stacked panels with separate axes.
-- The `no-trade` bar category collided with the No-trade strategy name, and the No-trade strategy column carried no information (0%/0%/100%); both are removed, with the no-trade reference kept only on the frontier.
-- The per-step no-fill rate is redundant given the per-quote fill rate (two quotes per step imply a ~1.4% per-step trade rate) and is reported in the caption instead of as a third bar series.
+- The earlier frontier scatter plotted mean PV against mean Q^2, but all four variants share the same PV (-0.185 to -0.183), so the 'frontier' carried no y-information and the four points plus detached labels were unreadable. The dose-response layout puts the gamma multiple on the x-axis, which is the actual treatment variable of the sweep.
+- The no-trade origin point forced the x-axis to start at 0 and compressed the informative range (Q^2 in [47, 62]) into a third of the panel; it is dropped from the figures and mentioned in the text only.
+- The earlier activity panel spent half the figure on four bars that all read 100% and four fill-rate bars that all read ~0.7%; both facts are single sentences in the running text and the panel is removed.
+- The strongest statistical statement -- the paired day-level Q^2 reduction, which holds on 24/24 days at 0.5 and 1 times gamma-hat (21/24 at 0.25) -- was previously caption-only; it now has its own paired-delta figure mirroring the AC section's Figure (03_ac_paired_delta_readable).
+- In-plot headline titles are removed; interpretation belongs to the LaTeX caption and running text.
+- Notation is unified to gamma_AS / gamma-hat_AS across axes, tick labels, and captions.
+- symmetric_mm remains merged into the gamma=0 point (numerically identical, mean Q^2 = 61.363 for both).
 
 ## Suggested Captions
 
-### `01_as_risk_return_frontier_readable`
-AS risk-return frontier on the held-out AMZN test period. Each blue point is one AS risk-
-aversion multiple of the calibrated coefficient \hat{\gamma}_{\mathrm{AS}}, labelled directly on
-the figure; the \gamma_{\mathrm{AS}}=0 point coincides exactly with the symmetric (no inventory-
-skew) quoting baseline, so the two are shown as a single merged marker. Whiskers are 95%
-Student-t confidence intervals of mean final portfolio value over the 24 test days; the
-reduction in mean squared inventory, although smaller than the day-to-day spread, holds on every
-one of the 24 days in the paired day-level comparison. The no-trade reference sits at the origin
-by construction. Increasing risk aversion moves the frontier left (less inventory risk) with no
-visible change in mean final portfolio value.
+### `01_as_inventory_dose_response_readable`
+Mean squared inventory of the AS benchmark as a function of the risk-aversion multiple
+$\gamma_{\mathrm{AS}}/\hat{\gamma}_{\mathrm{AS}}$ on the 24 held-out AMZN test days. Markers are
+means over test days; whiskers are 95% Student-t confidence intervals over the 24 daily means.
+The $\gamma_{\mathrm{AS}}=0$ variant coincides with the symmetric no-skew quoting baseline.
 
-### `02_as_activity_fill_readable`
-AS activity diagnostics by risk multiple. Top: quote-submission rate per decision step, which
-stays at 100% for every AS variant. Bottom: realised fill rate per submitted quote on its own
-0-1% axis, so the roughly 0.7% fill probability remains visible; whiskers are 95% Student-t
-confidence intervals over the 24 daily means. The AS benchmark is an always-active quoter that
-is only rarely executed under the replay fill model, unlike the high-rho learned policies that
-stop participating.
+### `02_as_pv_dose_response_readable`
+Mean final portfolio value of the AS benchmark as a function of the risk-aversion multiple, same
+data and intervals as the inventory panel. Mean final PV is flat across the sweep.
+
+### `03_as_paired_delta_q2_readable`
+Paired day-level change in mean squared inventory of each AS risk multiple relative to
+$\gamma_{\mathrm{AS}}=0$ on the same 24 test days; negative values mean less inventory risk.
+Gray dots are individual test days (days beyond the axis limit are drawn as arrowheads with
+their values annotated); whiskers are 95% Student-t confidence intervals of the paired daily
+differences.

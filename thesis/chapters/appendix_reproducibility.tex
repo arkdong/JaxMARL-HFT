@@ -1,0 +1,232 @@
+\chapter{Reproducibility Details}
+\label{app:reproducibility}
+
+This appendix collects the exact configuration values behind the experiments of Chapter~\ref{chap:experiments}: data and episode constants, training hyperparameters, the two discrete action spaces, the full-precision risk coefficients, and the evaluation and baseline settings.
+
+\section{Data and Episode Constants}
+\label{app:data_constants}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Dataset and episode construction.}
+    \label{tab:app_data}
+    \small
+    \begin{tabular}{ll}
+        \toprule
+        Setting & Value \\
+        \midrule
+        Stock / data source & AMZN, LOBSTER message and order-book files \\
+        Order-book depth & 10 price levels \\
+        Tick size & \$0.01 (100 LOBSTER price units) \\
+        Trading day & 09:30--16:00 \\
+        Training split & 74 trading days, 12 Nov 2025 -- 2 Mar 2026 \\
+        Validation split & 25 trading days, 3 Mar 2026 -- 7 Apr 2026 \\
+        Test split & 24 trading days, 8 Apr 2026 -- 11 May 2026 \\
+        Decision steps per episode & 64 \\
+        Historical messages per step & 100 \\
+        Messages per episode & 6{,}400 \\
+        Episode windows & non-overlapping, consecutive blocks per day \\
+        Window selection at reset & uniformly at random over the active split \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Training Hyperparameters and Compute}
+\label{app:training_hparams}
+
+Table~\ref{tab:app_ppo_hparams} lists the IPPO hyperparameters. Values given as pairs apply per agent type as (market maker, execution agent); all other values are shared.
+
+\begin{table}[htbp]
+    \centering
+    \caption{IPPO training hyperparameters.}
+    \label{tab:app_ppo_hparams}
+    \small
+    \begin{tabular}{ll}
+        \toprule
+        Hyperparameter & Value \\
+        \midrule
+        Parallel environments & 4{,}096 \\
+        Rollout length & 64 steps (one episode) \\
+        Total environment steps per run & \(5 \times 10^{8}\) \\
+        PPO updates per run & 1{,}907 \\
+        Epochs per update & 4 \\
+        Minibatches per epoch & 4 \\
+        Optimiser & Adam (\(\varepsilon = 10^{-5}\)) \\
+        Learning rate & \(2.5 \times 10^{-4}\), linearly annealed to 0 \\
+        Discount \(\gamma\) & (\(1 - 10^{-9}\), \(0.999\)) \\
+        GAE \(\lambda\) & (\(0.85\), \(0.9\)) \\
+        PPO clip \(\epsilon\) & 0.2 \\
+        Entropy coefficient & 0.01 \\
+        Value-loss coefficient & 0.5 \\
+        Max gradient norm & 0.5 \\
+        Embedding layer & Dense, 256 units, ReLU \\
+        Recurrent core & GRU, 256 hidden units \\
+        Actor / critic heads & Dense 256 + ReLU, then linear output \\
+        Weight initialisation & orthogonal \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Each agent type has its own network and optimiser state; the two agents share no parameters. Training seeds: \(42\) for both single-coefficient sweeps and the risk-neutral pilot runs, \(44\) for the combined grid; the evaluation seed is \(42\). All runs were trained on NVIDIA H100 GPUs on the Snellius cluster: one GPU with a 12-hour wall-time limit per market-maker-sweep run, two GPUs with 16 hours per execution-sweep run, and two GPUs with 20 hours per grid cell. Checkpoints are saved after every PPO update and the final saved checkpoint is evaluated; all execution-sweep and grid runs completed the full 1{,}907 updates, while seven of the eight market-maker-sweep runs stopped at the wall-time limit between updates 1{,}838 and 1{,}898.
+
+\section{Action Spaces}
+\label{app:action_spaces}
+
+\paragraph{Market maker.} Actions 0--8 post a two-sided limit-order quote of 10 shares per side at \(\mathrm{bid} = b_t - k_b h_t\) and \(\mathrm{ask} = a_t + k_a h_t\), where \(b_t\) and \(a_t\) are the best bid and ask, \(h_t\) is the current half-spread rounded up to a whole tick, and \((k_b, k_a)\) are the offsets in Table~\ref{tab:app_mm_actions}. Prices are rounded to the tick grid and the ask is forced to remain at least one tick above the bid. Action 9 posts no quotes; instead it submits an immediate-or-cancel order that flattens any open inventory, which reduces to doing nothing when the inventory is zero.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Market-maker action set (offsets in half-spreads).}
+    \label{tab:app_mm_actions}
+    \small
+    \begin{tabular}{clll}
+        \toprule
+        Action & Bid offset \(k_b\) & Ask offset \(k_a\) & Interpretation \\
+        \midrule
+        0 & 0 & 0 & symmetric, at the touch \\
+        1 & 1 & 1 & symmetric, one half-spread out \\
+        2 & 2 & 2 & symmetric, two half-spreads out \\
+        3 & 3 & 3 & symmetric, three half-spreads out \\
+        4 & 4 & 4 & symmetric, four half-spreads out \\
+        5 & 0 & 2 & skewed towards buying \\
+        6 & 2 & 0 & skewed towards selling \\
+        7 & 5 & 1 & strongly skewed towards selling \\
+        8 & 1 & 5 & strongly skewed towards buying \\
+        9 & --- & --- & no quotes; flatten inventory (no-op when flat) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Execution agent.} Action 0 is no-trade. Actions 1--12 submit a single order of \(q \in \{10, 20, 50\}\) shares at one of four reference prices: far touch (FT, crossing the spread), mid-price (M), near touch (NT, the agent's own side of the book), and passive (PP, one tick behind the near touch). For a buy task \(\mathrm{FT} = a_t\), \(\mathrm{NT} = b_t\), \(\mathrm{PP} = b_t - 1\) tick; for a sell task the definitions mirror. Action index \(= 4(m-1) + p\), with size tier \(m \in \{1,2,3\}\) for \(\{10,20,50\}\) shares and price level \(p \in \{1,\dots,4\}\) for (FT, M, NT, PP). If the chosen quantity exceeds the remaining task quantity, the order is capped at the remaining quantity and submitted at the far touch.
+
+\section{Risk-Coefficient Values}
+\label{app:rho_values}
+
+The calibrated reference coefficients of Equation~\eqref{eq:rho_star_calibration} (with \(\varepsilon = 10^{-12}\)) are
+\[
+    \rho_{\mathrm{MM}}^\star = 0.027763873217931306,
+    \qquad
+    \rho^\star_{\mathrm{EX}} = 0.00011498153098582839 .
+\]
+Table~\ref{tab:app_rho_values} lists the exact coefficient values used in the training configurations; the combined grid uses the same values at multiples \(\{0, 0.25, 0.5, 1\}\).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Exact trained risk-coefficient values per multiple of \(\rho^\star\).}
+    \label{tab:app_rho_values}
+    \small
+    \begin{tabular}{lll}
+        \toprule
+        Multiple & \(\rho_{\mathrm{MM}}\) & \(\rho_{\mathrm{EX}}\) \\
+        \midrule
+        0 & 0 & 0 \\
+        0.1 & 0.00277638732 & --- \\
+        0.25 & 0.006940968304482827 & 0.0000287453827464571 \\
+        0.5 & 0.0138819366 & 0.00005749076 \\
+        0.75 & 0.02082290491 & 0.00008623614 \\
+        1 & 0.027763873217931306 & 0.00011498153098582839 \\
+        2 & 0.055527746435 & 0.00022996306 \\
+        4 & 0.11105549287172523 & 0.00045992612394331356 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Evaluation and Baseline Settings}
+\label{app:eval_settings}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Evaluation protocol and fixed baseline parameters.}
+    \label{tab:app_eval}
+    \small
+    \begin{tabular}{ll}
+        \toprule
+        Setting & Value \\
+        \midrule
+        Episodes per checkpoint and pairing & 4{,}096 \\
+        Steps per evaluation episode & 64 \\
+        Action selection & sampled from the frozen policy \\
+        Evaluation seed & 42 \\
+        Episode windows & uniformly random; identical across checkpoints per pairing \\
+        Restored checkpoint & final saved checkpoint of the run \\
+        \midrule
+        Baseline market maker & Avellaneda--Stoikov-style quoting rule \\
+        \quad normalised risk aversion & 0.25 \\
+        \quad arrival parameter \(\hat{k}\) & 0.61 \\
+        \quad variance parameter \(\hat{\sigma}^2\) & 280 (environment price units) \\
+        \quad quote size & 10 shares per side \\
+        \quad horizon term & remaining episode fraction \((T-t)/T\), \(T = 64\) \\
+        Baseline execution agent & TWAP-style schedule \\
+        \quad per-step quantity & \(\lceil X_t / \text{steps remaining} \rceil\) \\
+        \quad order placement & far touch \\
+        \midrule
+        Execution base-reward constants & \\
+        \quad drift weight \(\lambda_{\mathrm{drift}}\) & 0.1 \\
+        \quad terminal fill placement & 3 ticks beyond the far touch \\
+        \quad advantage reference price & far touch \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Test Tables with Bootstrap Confidence Intervals}
+\label{app:ci_tables}
+
+Table~\ref{tab:app_mm_risk_ci} repeats the market-maker risk-sweep summary of
+Table~\ref{tab:mm_risk_test_summary} with \(95\%\) percentile-bootstrap confidence intervals over
+the \(4096\) held-out test episodes per coefficient
+(Section~\ref{sec:exp_statistical_uncertainty}), and additionally reports mean absolute
+inventory. The intervals quantify test-set sampling uncertainty for a single training run per
+coefficient; they do not capture seed-level variability.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Market-maker risk sweep, learned--learned test evaluation, with \(95\%\)
+    percentile-bootstrap confidence intervals in brackets. Columns and units as in
+    Table~\ref{tab:mm_risk_test_summary}, plus mean absolute inventory \(|Q|\) in shares. The top
+    panel reports value and inventory-risk metrics, the bottom panel activity metrics; the
+    horizontal rule inside each panel marks the regime change of
+    Section~\ref{sec:mm_risk_results}.}
+    \label{tab:app_mm_risk_ci}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        \(\rho_{\mathrm{MM}}/\rho_{\mathrm{MM}}^\star\) &
+        Final \(PV\) &
+        Mean \(Q^2\) &
+        Mean \(|Q|\) &
+        Max \(|Q|\) &
+        Max drawdown \\
+        \midrule
+        \(0.00\) & \shortstack{$-43.77$\\[-1pt]{\scriptsize $[-57.56,\,-30.47]$}} & \shortstack{$279.90$\\[-1pt]{\scriptsize $[275.55,\,284.18]$}} & \shortstack{$13.30$\\[-1pt]{\scriptsize $[13.20,\,13.40]$}} & \shortstack{$34.24$\\[-1pt]{\scriptsize $[33.98,\,34.50]$}} & \shortstack{$389.10$\\[-1pt]{\scriptsize $[377.12,\,401.32]$}} \\
+        \(0.10\) & \shortstack{$-32.22$\\[-1pt]{\scriptsize $[-43.73,\,-21.01]$}} & \shortstack{$163.21$\\[-1pt]{\scriptsize $[159.89,\,166.54]$}} & \shortstack{$9.82$\\[-1pt]{\scriptsize $[9.74,\,9.91]$}} & \shortstack{$27.17$\\[-1pt]{\scriptsize $[26.89,\,27.44]$}} & \shortstack{$300.22$\\[-1pt]{\scriptsize $[289.78,\,310.98]$}} \\
+        \(0.25\) & \shortstack{$-26.29$\\[-1pt]{\scriptsize $[-37.16,\,-15.70]$}} & \shortstack{$146.63$\\[-1pt]{\scriptsize $[143.51,\,149.84]$}} & \shortstack{$9.19$\\[-1pt]{\scriptsize $[9.11,\,9.27]$}} & \shortstack{$26.27$\\[-1pt]{\scriptsize $[26.00,\,26.54]$}} & \shortstack{$281.41$\\[-1pt]{\scriptsize $[271.46,\,291.65]$}} \\
+        \midrule
+        \(0.50\) & \shortstack{$-2.89$\\[-1pt]{\scriptsize $[-3.42,\,-2.37]$}} & \shortstack{$0.60$\\[-1pt]{\scriptsize $[0.57,\,0.64]$}} & \shortstack{$0.06$\\[-1pt]{\scriptsize $[0.06,\,0.06]$}} & \shortstack{$3.18$\\[-1pt]{\scriptsize $[3.04,\,3.33]$}} & \shortstack{$5.85$\\[-1pt]{\scriptsize $[5.38,\,6.33]$}} \\
+        \(0.75\) & \shortstack{$-1.69$\\[-1pt]{\scriptsize $[-2.09,\,-1.30]$}} & \shortstack{$0.40$\\[-1pt]{\scriptsize $[0.37,\,0.43]$}} & \shortstack{$0.04$\\[-1pt]{\scriptsize $[0.04,\,0.04]$}} & \shortstack{$2.27$\\[-1pt]{\scriptsize $[2.15,\,2.41]$}} & \shortstack{$3.72$\\[-1pt]{\scriptsize $[3.39,\,4.07]$}} \\
+        \(1.00\) & \shortstack{$-2.59$\\[-1pt]{\scriptsize $[-3.13,\,-2.07]$}} & \shortstack{$0.57$\\[-1pt]{\scriptsize $[0.54,\,0.60]$}} & \shortstack{$0.06$\\[-1pt]{\scriptsize $[0.05,\,0.06]$}} & \shortstack{$3.01$\\[-1pt]{\scriptsize $[2.87,\,3.15]$}} & \shortstack{$5.53$\\[-1pt]{\scriptsize $[5.05,\,6.02]$}} \\
+        \(2.00\) & \shortstack{$-1.27$\\[-1pt]{\scriptsize $[-1.63,\,-0.93]$}} & \shortstack{$0.32$\\[-1pt]{\scriptsize $[0.30,\,0.35]$}} & \shortstack{$0.03$\\[-1pt]{\scriptsize $[0.03,\,0.03]$}} & \shortstack{$1.91$\\[-1pt]{\scriptsize $[1.79,\,2.03]$}} & \shortstack{$2.96$\\[-1pt]{\scriptsize $[2.67,\,3.26]$}} \\
+        \(4.00\) & \shortstack{$-1.01$\\[-1pt]{\scriptsize $[-1.33,\,-0.72]$}} & \shortstack{$0.24$\\[-1pt]{\scriptsize $[0.22,\,0.26]$}} & \shortstack{$0.02$\\[-1pt]{\scriptsize $[0.02,\,0.03]$}} & \shortstack{$1.42$\\[-1pt]{\scriptsize $[1.31,\,1.52]$}} & \shortstack{$2.13$\\[-1pt]{\scriptsize $[1.90,\,2.40]$}} \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.9em}
+
+    \begin{tabular}{lrr}
+        \toprule
+        \(\rho_{\mathrm{MM}}/\rho_{\mathrm{MM}}^\star\) &
+        No-trade rate &
+        Market share \\
+        \midrule
+        \(0.00\) & \shortstack{$5.82\%$\\[-1pt]{\scriptsize $[5.68\%,\,5.96\%]$}} & \shortstack{$8.89\%$\\[-1pt]{\scriptsize $[8.77\%,\,9.01\%]$}} \\
+        \(0.10\) & \shortstack{$6.47\%$\\[-1pt]{\scriptsize $[6.33\%,\,6.63\%]$}} & \shortstack{$8.04\%$\\[-1pt]{\scriptsize $[7.92\%,\,8.15\%]$}} \\
+        \(0.25\) & \shortstack{$6.50\%$\\[-1pt]{\scriptsize $[6.35\%,\,6.65\%]$}} & \shortstack{$7.64\%$\\[-1pt]{\scriptsize $[7.53\%,\,7.75\%]$}} \\
+        \midrule
+        \(0.50\) & \shortstack{$95.86\%$\\[-1pt]{\scriptsize $[95.80\%,\,95.92\%]$}} & \shortstack{$0.18\%$\\[-1pt]{\scriptsize $[0.16\%,\,0.19\%]$}} \\
+        \(0.75\) & \shortstack{$96.94\%$\\[-1pt]{\scriptsize $[96.89\%,\,96.99\%]$}} & \shortstack{$0.12\%$\\[-1pt]{\scriptsize $[0.11\%,\,0.14\%]$}} \\
+        \(1.00\) & \shortstack{$95.78\%$\\[-1pt]{\scriptsize $[95.72\%,\,95.84\%]$}} & \shortstack{$0.17\%$\\[-1pt]{\scriptsize $[0.16\%,\,0.19\%]$}} \\
+        \(2.00\) & \shortstack{$97.23\%$\\[-1pt]{\scriptsize $[97.18\%,\,97.28\%]$}} & \shortstack{$0.10\%$\\[-1pt]{\scriptsize $[0.09\%,\,0.11\%]$}} \\
+        \(4.00\) & \shortstack{$97.97\%$\\[-1pt]{\scriptsize $[97.93\%,\,98.02\%]$}} & \shortstack{$0.07\%$\\[-1pt]{\scriptsize $[0.07\%,\,0.08\%]$}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}

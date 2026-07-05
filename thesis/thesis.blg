@@ -3,50 +3,46 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: thesis.aux
 The style file: plain.bst
 Database file #1: references.bib
-Warning--empty journal in byrd_abides_nodate
-Warning--empty year in byrd_abides_nodate
 Warning--empty journal in chan_electronic_2001
-Warning--empty journal in lim_reinforcement_nodate
-Warning--empty year in lim_reinforcement_nodate
 You've used 36 entries,
             2118 wiz_defined-function locations,
-            693 strings with 11958 characters,
-and the built_in function-call counts, 13398 in all, are:
-= -- 1239
+            695 strings with 12136 characters,
+and the built_in function-call counts, 13442 in all, are:
+= -- 1244
 > -- 856
 < -- 7
 + -- 341
 - -- 300
-* -- 1028
-:= -- 2229
-add.period$ -- 108
+* -- 1021
+:= -- 2230
+add.period$ -- 110
 call.type$ -- 36
 change.case$ -- 258
 chr.to.int$ -- 0
-cite$ -- 41
-duplicate$ -- 410
-empty$ -- 930
+cite$ -- 37
+duplicate$ -- 411
+empty$ -- 946
 format.name$ -- 300
-if$ -- 2729
+if$ -- 2750
 int.to.chr$ -- 0
 int.to.str$ -- 36
-missing$ -- 22
-newline$ -- 180
+missing$ -- 21
+newline$ -- 182
 num.names$ -- 72
-pop$ -- 328
+pop$ -- 329
 preamble$ -- 1
 purify$ -- 222
 quote$ -- 0
-skip$ -- 337
+skip$ -- 339
 stack$ -- 0
 substring$ -- 613
-swap$ -- 90
+swap$ -- 93
 text.length$ -- 7
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 144
-warning$ -- 5
+warning$ -- 1
 while$ -- 114
 width$ -- 38
-write$ -- 377
-(There were 5 warnings)
+write$ -- 383
+(There was 1 warning)
