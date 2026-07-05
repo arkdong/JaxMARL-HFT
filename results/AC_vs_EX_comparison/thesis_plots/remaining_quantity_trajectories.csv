@@ -1,0 +1,716 @@
+family,policy_label,risk_label,risk_multiplier,kappa,schedule_kind,step,remaining_quantity
+AC,AC risk 0,risk0,0.0,0.0,deterministic,0,600.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,1,590.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,2,580.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,3,570.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,4,560.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,5,550.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,6,540.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,7,530.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,8,520.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,9,510.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,10,500.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,11,490.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,12,480.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,13,470.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,14,460.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,15,450.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,16,440.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,17,430.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,18,420.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,19,410.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,20,400.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,21,390.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,22,380.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,23,370.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,24,360.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,25,350.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,26,340.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,27,330.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,28,320.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,29,310.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,30,300.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,31,290.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,32,280.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,33,270.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,34,260.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,35,250.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,36,240.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,37,230.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,38,220.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,39,210.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,40,200.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,41,190.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,42,180.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,43,170.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,44,160.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,45,150.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,46,140.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,47,130.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,48,120.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,49,110.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,50,100.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,51,90.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,52,80.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,53,70.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,54,60.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,55,50.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,56,40.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,57,30.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,58,20.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,59,10.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,60,0.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,61,0.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,62,0.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,63,0.0
+AC,AC risk 0,risk0,0.0,0.0,deterministic,64,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,0,600.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,1,580.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,2,560.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,3,540.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,4,520.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,5,500.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,6,480.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,7,460.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,8,440.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,9,430.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,10,420.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,11,410.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,12,400.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,13,390.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,14,380.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,15,370.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,16,360.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,17,350.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,18,340.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,19,330.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,20,320.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,21,310.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,22,300.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,23,290.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,24,280.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,25,270.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,26,260.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,27,250.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,28,240.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,29,230.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,30,220.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,31,210.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,32,200.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,33,190.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,34,180.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,35,170.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,36,160.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,37,150.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,38,140.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,39,130.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,40,120.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,41,110.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,42,100.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,43,90.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,44,80.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,45,70.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,46,60.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,47,50.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,48,40.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,49,30.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,50,20.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,51,10.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,52,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,53,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,54,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,55,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,56,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,57,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,58,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,59,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,60,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,61,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,62,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,63,0.0
+AC,AC risk 0.25,risk0p25,0.25,2.0,deterministic,64,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,0,600.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,1,560.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,2,530.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,3,500.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,4,470.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,5,440.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,6,410.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,7,380.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,8,360.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,9,340.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,10,320.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,11,300.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,12,280.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,13,260.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,14,240.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,15,220.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,16,200.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,17,190.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,18,180.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,19,170.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,20,160.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,21,150.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,22,140.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,23,130.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,24,120.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,25,110.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,26,100.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,27,90.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,28,80.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,29,70.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,30,60.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,31,50.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,32,40.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,33,30.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,34,20.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,35,10.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,36,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,37,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,38,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,39,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,40,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,41,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,42,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,43,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,44,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,45,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,46,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,47,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,48,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,49,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,50,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,51,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,52,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,53,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,54,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,55,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,56,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,57,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,58,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,59,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,60,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,61,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,62,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,63,0.0
+AC,AC risk 0.5,risk0p5,0.5,4.0,deterministic,64,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,0,600.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,1,530.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,2,470.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,3,410.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,4,360.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,5,320.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,6,280.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,7,250.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,8,220.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,9,190.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,10,170.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,11,150.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,12,130.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,13,110.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,14,100.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,15,90.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,16,80.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,17,70.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,18,60.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,19,50.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,20,40.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,21,30.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,22,20.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,23,10.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,24,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,25,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,26,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,27,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,28,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,29,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,30,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,31,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,32,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,33,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,34,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,35,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,36,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,37,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,38,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,39,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,40,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,41,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,42,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,43,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,44,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,45,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,46,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,47,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,48,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,49,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,50,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,51,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,52,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,53,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,54,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,55,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,56,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,57,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,58,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,59,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,60,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,61,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,62,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,63,0.0
+AC,AC risk 1,risk1,1.0,8.0,deterministic,64,0.0
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),0,600.0
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),1,584.2125997229838
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),2,568.7715661477649
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),3,553.6677446277746
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),4,538.8921804419971
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),5,524.4361134859141
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),6,510.2909730778342
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),7,496.4483728775245
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),8,482.90010591413574
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),9,469.6381397204709
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),10,456.6546115707144
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),11,443.94182381879506
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),12,431.49223933462287
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),13,419.29847703549166
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),14,407.3533075099989
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),15,395.6496487318872
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),16,384.1805618612691
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),17,372.93924713074125
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),18,361.91903981395427
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),19,351.11340627424374
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),20,340.51594009098153
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),21,330.1203582613515
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),22,319.9204974752962
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),23,309.91031046142683
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),24,300.0838624017302
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),25,290.43532741294655
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),26,280.9589850925328
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),27,271.64921712716205
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),28,262.50050396175095
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),29,253.50742152703728
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),30,244.66463802376936
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),31,235.96691076160107
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),32,227.40908305081632
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),33,218.98608114504242
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),34,210.69291123313826
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),35,202.52465647847404
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),36,194.47647410384823
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),37,186.54359252031207
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),38,178.72130849820027
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),39,171.00498437869052
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),40,163.390045324238
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),41,155.8719766062561
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),42,148.4463209284336
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),43,141.1086757841024
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),44,133.8546908460892
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),45,126.68006538750267
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),46,119.58054573192786
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),47,112.5519227315159
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),48,105.59002927147333
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),49,98.69073779947212
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),50,91.8499578785155
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),51,85.06363376180843
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),52,78.32774198819527
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),53,71.63828899673878
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),54,64.99130875902637
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),55,58.3828604277998
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),56,51.80902600051419
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),57,45.26590799644104
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),58,38.749627145938405
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),59,32.25632009051791
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),60,25.782137092345035
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),61,19.32323975181495
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),62,12.875798731850455
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),63,6.435991487572891
+Learned EX,EX 0,rho0,0.0,1.558302809159021,effective (matched to mean squared remaining),64,0.0
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),0,600.0
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),1,578.4931910065025
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),2,557.7249827709721
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),3,537.6688591397484
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),4,518.2992131249764
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),5,499.59131421046277
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),6,481.5212767765792
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),7,464.0660296039007
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),8,447.2032864166466
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),9,430.9115174283074
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),10,415.16992185313427
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),11,399.9584013483906
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),12,385.2575343534613
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),13,371.0485512930532
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),14,357.31331061282907
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),15,344.0342756168779
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),16,331.19449207744793
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),17,318.77756658835614
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),18,306.7676456344351
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),19,295.14939535029526
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),20,283.90798194255825
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),21,273.029052750566
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),22,262.4987179213833
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),23,252.3035326756984
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),24,242.4304801419781
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),25,232.866954736962
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),26,223.60074607127513
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),27,214.6200233596112
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),28,205.9133203155815
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),29,197.46952051194427
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),30,189.27784318752202
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),31,181.32782948268607
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),32,173.60932908583456
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),33,166.11248727381422
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),34,158.82773232973915
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),35,151.745763322143
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),36,144.8575382298607
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),37,138.15426239747836
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),38,131.62737730661127
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),39,125.26854964867385
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),40,119.06966068519017
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),41,113.02279588205998
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),42,107.12023480454631
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),43,101.35444126008274
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),44,95.71805367631472
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),45,90.20387570209014
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),46,84.804867019399
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),47,79.51413435453071
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),48,74.32492267697286
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),49,69.23060657481413
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),50,64.22468179564008
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),51,59.30075694212103
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),52,54.45254531168979
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),53,49.67385686989017
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),54,44.95859034714791
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),55,40.3007254488738
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),56,35.69431516895286
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),57,31.133478196805928
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),58,26.612391408328925
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),59,22.125282431122805
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),60,17.66642227452151
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),61,13.230118015008355
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),62,8.810705527681616
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),63,4.402542254489359
+Learned EX,EX 0.25,rho0p25,0.25,2.2867180589270717,effective (matched to mean squared remaining),64,0.0
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),0,600.0
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),1,576.9657747537334
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),2,554.7898285225785
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),3,533.4391729558854
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),4,512.8820473835525
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),5,493.0878715696948
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),6,474.0272002222934
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),7,455.6716791911589
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),8,437.9940032890485
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),9,420.9678756731918
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),10,404.5679687268027
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),11,388.76988638238896
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),12,373.5501278308062
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),13,358.88605256207734
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),14,344.7558466859683
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),15,331.138490482223
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),16,318.0137271321838
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),17,305.3620325852835
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),18,293.16458651558554
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),19,281.4032443251647
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),20,270.0605101526832
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),21,259.1195108470114
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),22,248.5639708671736
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),23,238.37818807128522
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),24,228.5470103584613
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),25,219.0558131289526
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),26,209.8904775289782
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),27,201.0373694478922
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),28,192.4833192364415
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),29,184.21560211594434
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),30,176.22191924924627
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),31,168.4903794452955
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),32,161.0094814701218
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),33,153.76809693790548
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),34,146.75545375668474
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),35,139.96112010407742
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),36,133.37498890917755
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),37,126.9872628175446
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),38,120.78843961691808
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),39,114.76929810197821
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),40,108.920884357125
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),41,103.23449843687023
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),42,97.70168142402899
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),43,92.31420284645824
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),44,87.06404843362449
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),45,81.94340819478678
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),46,76.94466480106145
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),47,72.06038225408518
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),48,67.28329482442068
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),49,62.606296243249844
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),50,58.02242913127644
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),51,53.52487464911268
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),52,49.10694235375441
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),53,44.76206024605503
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),54,40.48376499439359
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),55,36.265692319993725
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),56,32.10156752959102
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),57,27.98519618136535
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),58,23.910454870253233
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),59,19.8712821189325
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),60,15.861669360929072
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),61,11.87565200243255
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),62,7.907300549524286
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),63,3.950711787619197
+Learned EX,EX 0.5,rho0p5,0.5,2.468267815056598,effective (matched to mean squared remaining),64,0.0
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),0,600.0
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),1,575.8949318056181
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),2,552.7360128753868
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),3,530.4851949597144
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),4,509.10592174626754
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),5,488.56306880088044
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),6,468.82288586091926
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),7,449.85294138630394
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),8,431.6220692770841
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),9,414.10031767003164
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),10,397.2588997301286
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),11,381.0701463561015
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),12,365.50746072230294
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),13,350.5452745822572
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),14,336.1590062620779
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),15,322.3250202747457
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),16,309.0205884888964
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),17,296.22385278831996
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),18,283.9137891608262
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),19,272.07017315747544
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),20,260.67354666542894
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),21,249.70518593982655
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),22,239.14707084217383
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),23,228.98185523469675
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),24,219.1928384820263
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),25,209.76393801339157
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),26,200.679662900244
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),27,191.92508840590165
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),28,183.48583146540193
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),29,175.34802705527753
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),30,167.49830541443262
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),31,159.92377007869646
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),32,152.61197669296445
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),33,145.55091256611993
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),34,138.72897693514383
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),35,132.13496190599002
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),36,125.75803403991301
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),37,119.587716554995
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),38,113.61387211363238
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),39,107.82668616770161
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),40,102.21665083404227
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),41,96.77454927376648
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),42,91.4914405497305
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),43,86.35864493729078
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),44,81.36772966421142
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),45,76.51049505629443
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),46,71.7789610659716
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),47,67.16535416172533
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),48,62.66209455679858
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),49,58.26178375621217
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),50,53.95719240162995
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),51,49.74124839410179
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),52,45.60702527517126
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),53,41.547730847258926
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),54,37.55669601462557
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),55,33.627363826581856
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),56,29.753278704943288
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),57,25.928075838032143
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),58,22.14547072380149
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),59,18.399248844901454
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),60,14.683255458724824
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),61,10.991385485657691
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),62,7.317573478922446
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),63,3.6557836595343702
+Learned EX,EX 0.75,rho0p75,0.75,2.5939311739097324,effective (matched to mean squared remaining),64,0.0
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),0,600.0
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),1,575.6215628166419
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),2,552.2122390926224
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),3,529.7326170126782
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),4,508.1448500023835
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),5,487.41259300985337
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),6,467.5009413154038
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),7,448.376371766149
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),8,430.00668633659564
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),9,412.3609579202145
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),10,395.409478260726
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),11,379.12370793543533
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),12,363.4762283064079
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),13,348.4406953585953
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),14,333.991795347188
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),15,320.1052021795265
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),16,306.7575364598196
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),17,293.9263261277151
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),18,281.5899686244559
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),19,269.7276945229257
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),20,258.3195325603491
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),21,247.34627601477817
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),22,236.7894503687555
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),23,226.63128220571332
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),24,216.85466928674143
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),25,207.44315175734772
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),26,198.3808844357328
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),27,189.65261013592436
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),28,181.2436339808588
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),29,173.13979866216292
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),30,165.32746060498306
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),31,157.79346699773404
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),32,150.52513364809406
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),33,143.51022362796462
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),34,136.7369266714424
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),35,130.1938392911172
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),36,123.86994557921987
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),37,117.75459866129758
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),38,111.8375027711917
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),39,106.10869591713931
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),40,100.55853310981608
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),41,95.17767012408257
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),42,89.95704776709543
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),43,84.88787662629774
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),44,79.96162227160974
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),45,75.16999088690704
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),46,70.50491530659498
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),47,65.95854143377069
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),48,61.523215017106686
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),49,57.191468764193154
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),50,52.95600976964345
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),51,48.80970723679662
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),52,44.74558047234542
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),53,40.75678713367742
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),54,36.83661170914272
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),55,32.978454211853624
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),56,29.175819067981053
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),57,25.42230418084043
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),58,21.71159015235509
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),59,18.03742964375064
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),60,14.393636857568008
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),61,10.77407712328712
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),62,7.172656569027621
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),63,3.5833118619379967
+Learned EX,EX 1,rho1,1.0,2.625840234323751,effective (matched to mean squared remaining),64,0.0
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),0,600.0
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),1,575.1528564685431
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),2,551.314708458773
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),3,528.4437365059741
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),4,506.4998178705697
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),5,485.44445615046016
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),6,465.24071374645865
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),7,445.85314706235
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),8,427.24774432588833
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),9,409.3918659216581
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),10,392.2541871311207
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),11,375.8046431793952
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),12,360.0143764923702
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),13,344.85568607161633
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),14,330.30197889829157
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),15,316.32772328078283
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),16,302.9084040642431
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),17,290.02047962344824
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),18,277.6413405635246
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),19,265.74927005609646
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),20,254.32340574126988
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),21,243.34370312861878
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),22,232.79090043296554
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),23,222.64648478326814
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),24,212.8926597453344
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),25,203.51231410138644
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),26,194.48899183170664
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),27,185.80686324570348
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),28,177.45069721175074
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),29,169.4058344370849
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),30,161.65816175088395
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),31,154.1940873454118
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),32,147.00051693179557
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),33,140.0648307686038
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),34,133.37486152292686
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),35,126.91887292512251
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),36,120.68553917977817
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),37,114.66392509677276
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),38,108.84346690757974
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),39,103.21395373315882
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),40,97.76550967092452
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),41,92.48857646936658
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),42,87.3738967599286
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),43,82.41249781672798
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),44,77.59567581562699
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),45,72.91498056504057
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),46,68.36220068169364
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),47,63.929349185321975
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),48,59.608649487045156
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),49,55.392521746830965
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),50,51.27356957611786
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),51,47.24456706226788
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),52,43.298446092087104
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),53,39.428283952174795
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),54,35.627291184348735
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),55,31.8887996748413
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),56,28.2062509563711
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),57,24.573184702568295
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),58,20.983227394569408
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),59,17.430081139899293
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),60,13.90751262402505
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),61,10.409342175199638
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),62,6.929432923411429
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),63,3.4616800344212453
+Learned EX,EX 2,rho2,2.0,2.6804098957950906,effective (matched to mean squared remaining),64,0.0
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),0,600.0
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),1,558.6618744034816
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),2,520.1704961563538
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),3,484.3297265313828
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),4,450.9569333845036
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),5,419.8820605246891
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),6,390.9467611665236
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),7,364.00359104984585
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),8,338.9152571148859
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),9,315.5539179044003
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),10,293.8005321279007
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),11,273.5442520684819
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),12,254.68185874126323
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),13,237.11723592520318
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),14,220.76088038814015
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),15,205.52944580933138
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),16,191.34531807547972
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),17,178.13621978610425
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),18,165.83484195294938
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),19,154.3785010167014
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),20,143.708819433289
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),21,133.77142820214485
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),22,124.51568982061609
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),23,115.89444025279573
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),24,107.86374859793665
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),25,100.38269323380229
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),26,93.41315329425844
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),27,86.9196144185469
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),28,80.86898778240834
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),29,75.23044148889784
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),30,69.97524345972107
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),31,65.07661502651794
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),32,60.50959447604682
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),33,56.25090985394255
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),34,52.27886037890021
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),35,48.57320586301217
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),36,45.11506357478341
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),37,41.88681201927422
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),38,38.872001145067316
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),39,36.05526852050537
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),40,33.42226105206207
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),41,30.959561845950404
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),42,28.654621840280605
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),43,26.49569585938868
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),44,24.47178276449066
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),45,22.572569395690913
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),46,20.788378019692686
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),47,19.11011701542221
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),48,17.529234546277813
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),49,16.03767498293353
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),50,14.627837854643186
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),51,13.292539119874831
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),52,12.024974558924187
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),53,10.818685101968523
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),54,9.667523915884761
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),55,8.565625082117593
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),56,7.50737370599093
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),57,6.487377305150048
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),58,5.500438331339874
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),59,4.5415276854999
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),60,3.6057590912178283
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),61,2.6883641959579516
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),62,1.7846682731887455
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),63,0.8900664015961408
+Learned EX,EX 4,rho4,4.0,4.567596731317556,effective (matched to mean squared remaining),64,0.0

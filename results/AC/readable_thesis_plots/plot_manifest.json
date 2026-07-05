@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "purpose": "isolated_ac_baseline_readability_plots",
+  "style_intent": [
+    "shared style with MM/EX readable_thesis_plots",
+    "TWAP and kappa*T decoded directly on every figure",
+    "bootstrap confidence intervals identified on the figures",
+    "half-completion markers quantify front-loading on the trajectories",
+    "paired delta-vs-TWAP figure added to visualize the significance claim"
+  ],
+  "inputs": {
+    "summary_csv": "results/AC/ac_test_policy_summary.csv",
+    "paired_csv": "results/AC/thesis_plots/ac_paired_delta_slippage.csv"
+  },
+  "ac_risk_order": [
+    0.0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "generated_files": [
+    "results/AC/readable_thesis_plots/01_ac_risk_cost_frontier_readable.png",
+    "results/AC/readable_thesis_plots/01_ac_risk_cost_frontier_readable.pdf",
+    "results/AC/readable_thesis_plots/02_ac_remaining_trajectory_readable.png",
+    "results/AC/readable_thesis_plots/02_ac_remaining_trajectory_readable.pdf",
+    "results/AC/readable_thesis_plots/03_ac_paired_delta_readable.png",
+    "results/AC/readable_thesis_plots/03_ac_paired_delta_readable.pdf"
+  ],
+  "caption_notes": "results/AC/readable_thesis_plots/caption_suggestions.md",
+  "data_checks": {
+    "n_episodes": 8419,
+    "twap_slippage_mean": 1.3699590212614612,
+    "risk1_slippage_mean": 1.590253791028218,
+    "twap_avg_sq_remaining": 109703.125,
+    "significant_deltas": [
+      1.0
+    ]
+  }
+}

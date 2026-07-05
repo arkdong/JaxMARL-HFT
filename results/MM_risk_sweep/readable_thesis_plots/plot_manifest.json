@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "purpose": "isolated_mm_risk_sweep_readability_plots",
+  "style_intent": [
+    "larger labels for thesis subfigure scaling",
+    "decoded legends and action groups",
+    "explicit low-activity regime cues",
+    "axis scales chosen for large dynamic ranges",
+    "caption suggestions generated alongside plots"
+  ],
+  "inputs": {
+    "summary_csv": "results/MM_risk_sweep/thesis_plots/mm_risk_sweep_summary.csv",
+    "action_csv": "results/MM_risk_sweep/thesis_plots/action_distribution_summary.csv",
+    "bootstrap_ci_csv": "results/MM_risk_sweep/bootstrap_ci/mm_risk_sweep_bootstrap_ci.csv",
+    "episode_csv": "runs/mm_risk_sweep_all_test_24327065/results/mm_risk_sweep_all_test/mm_risk_sweep_all_test_episode_metrics.csv",
+    "combo": "LL"
+  },
+  "rho_order": [
+    "rho0",
+    "rho0p1",
+    "rho0p25",
+    "rho0p5",
+    "rho0p75",
+    "rho1",
+    "rho2",
+    "rho4"
+  ],
+  "episodes_per_rho": {
+    "rho0": 4096,
+    "rho0p1": 4096,
+    "rho0p25": 4096,
+    "rho0p5": 4096,
+    "rho0p75": 4096,
+    "rho1": 4096,
+    "rho2": 4096,
+    "rho4": 4096
+  },
+  "generated_files": [
+    "results/MM_risk_sweep/readable_thesis_plots/01_rhomm_vs_mean_q2_readable.png",
+    "results/MM_risk_sweep/readable_thesis_plots/01_rhomm_vs_mean_q2_readable.pdf",
+    "results/MM_risk_sweep/readable_thesis_plots/02_risk_return_frontier_readable.png",
+    "results/MM_risk_sweep/readable_thesis_plots/02_risk_return_frontier_readable.pdf",
+    "results/MM_risk_sweep/readable_thesis_plots/03_activity_collapse_readable.png",
+    "results/MM_risk_sweep/readable_thesis_plots/03_activity_collapse_readable.pdf",
+    "results/MM_risk_sweep/readable_thesis_plots/04_action_distribution_by_rho_readable.png",
+    "results/MM_risk_sweep/readable_thesis_plots/04_action_distribution_by_rho_readable.pdf",
+    "results/MM_risk_sweep/readable_thesis_plots/05_final_pv_distribution_readable.png",
+    "results/MM_risk_sweep/readable_thesis_plots/05_final_pv_distribution_readable.pdf",
+    "results/MM_risk_sweep/readable_thesis_plots/06_drawdown_vs_rho_readable.png",
+    "results/MM_risk_sweep/readable_thesis_plots/06_drawdown_vs_rho_readable.pdf"
+  ],
+  "caption_notes": "results/MM_risk_sweep/readable_thesis_plots/caption_suggestions.md",
+  "data_checks": {
+    "summary_rows": 8,
+    "episode_rows": 32768,
+    "rho0_q2_mean": 279.8958854675293,
+    "rho0p25_q2_mean": 146.63407516479492,
+    "rho0p5_no_trade_rate": 0.9585800170898438
+  }
+}

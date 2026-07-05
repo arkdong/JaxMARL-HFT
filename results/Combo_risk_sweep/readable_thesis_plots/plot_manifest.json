@@ -1,0 +1,50 @@
+{
+  "aggregate_episode_csv": "/home/adong/JaxMARL-HFT/runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test/combo_risk_all_test_episode_metrics.csv",
+  "combo": "LL",
+  "dropped_figures": [
+    "final_portfolio_value",
+    "sum_slippage"
+  ],
+  "fixed_color_domains": {
+    "completion_rate": [
+      0.9,
+      1.0
+    ],
+    "no_trade_rate_mm": [
+      0.0,
+      1.0
+    ]
+  },
+  "grid_orientation": "origin lower: rho_MM increases upward, rho_EX to the right",
+  "input_dir": "runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test",
+  "n_episodes_per_cell": 4096,
+  "outputs": [
+    "results/Combo_risk_sweep/readable_thesis_plots/01_mm_q2_heatmap_readable.pdf",
+    "results/Combo_risk_sweep/readable_thesis_plots/01_mm_q2_heatmap_readable.png",
+    "results/Combo_risk_sweep/readable_thesis_plots/02_ex_x2_heatmap_readable.pdf",
+    "results/Combo_risk_sweep/readable_thesis_plots/02_ex_x2_heatmap_readable.png",
+    "results/Combo_risk_sweep/readable_thesis_plots/03_mm_no_trade_heatmap_readable.pdf",
+    "results/Combo_risk_sweep/readable_thesis_plots/03_mm_no_trade_heatmap_readable.png",
+    "results/Combo_risk_sweep/readable_thesis_plots/04_ex_completion_heatmap_readable.pdf",
+    "results/Combo_risk_sweep/readable_thesis_plots/04_ex_completion_heatmap_readable.png",
+    "results/Combo_risk_sweep/readable_thesis_plots/05_interaction_lines_readable.pdf",
+    "results/Combo_risk_sweep/readable_thesis_plots/05_interaction_lines_readable.png",
+    "results/Combo_risk_sweep/readable_thesis_plots/caption_suggestions.md",
+    "results/Combo_risk_sweep/readable_thesis_plots/combo_risk_sweep_summary.csv"
+  ],
+  "purpose": "combo_risk_sweep_readable_thesis_plots",
+  "schema_version": 1,
+  "story_checks": {
+    "ex_x2_range": [
+      62770.45601272583,
+      94713.64149093628
+    ],
+    "ex_x2_strictly_decreasing_rows": 4,
+    "mm_q2_range": [
+      0.19786834716796875,
+      330.76480865478516
+    ],
+    "mm_q2_strictly_decreasing_columns": 3,
+    "n_levels": 4
+  }
+}

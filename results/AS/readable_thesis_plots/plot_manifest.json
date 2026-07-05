@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "purpose": "isolated_as_baseline_readability_plots",
+  "style_intent": [
+    "shared style with MM/EX readable_thesis_plots",
+    "symmetric baseline merged into the gamma=0 point (numerically identical)",
+    "direct point labels instead of rainbow legend",
+    "fill rate on its own sub-1% axis",
+    "day-level 95% t confidence intervals decoded on the figures"
+  ],
+  "inputs": {
+    "daily_csv": "results/AS/as_test_daily_metrics.csv",
+    "summary_json": "results/AS/as_test_summary.json"
+  },
+  "as_risk_order": [
+    "risk0",
+    "risk0p25",
+    "risk0p5",
+    "risk1"
+  ],
+  "gamma_hat": 0.037446853339608885,
+  "generated_files": [
+    "results/AS/readable_thesis_plots/01_as_risk_return_frontier_readable.png",
+    "results/AS/readable_thesis_plots/01_as_risk_return_frontier_readable.pdf",
+    "results/AS/readable_thesis_plots/02_as_activity_fill_readable.png",
+    "results/AS/readable_thesis_plots/02_as_activity_fill_readable.pdf"
+  ],
+  "caption_notes": "results/AS/readable_thesis_plots/caption_suggestions.md",
+  "data_checks": {
+    "days_per_variant": 24,
+    "risk0_q2_mean": 61.36295528385773,
+    "risk1_q2_mean": 47.74964019037848,
+    "risk0_fill_rate": 0.007361402046283592,
+    "symmetric_equals_risk0": true
+  }
+}

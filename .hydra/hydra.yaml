@@ -116,12 +116,12 @@ hydra:
     - ENV_CONFIG=config/env_configs/2_player_mm_risk_sweep_test.json
     - TimePeriod=test
     - EvalTimePeriod=test
-    - RESTORE_PROJECT=Thesis-exec-risk
-    - RESTORE_RUN=rho4
+    - RESTORE_PROJECT=Thesis-combo-risk
+    - RESTORE_RUN=combo_mm1_ex1
     - RESTORE_STEP=1907
-    - CHECKPOINT_DIR=/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-exec-risk/rho4
+    - CHECKPOINT_DIR=/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-combo-risk/combo_mm1_ex1
     - CHECKPOINT_STEP=1907
-    - OUTPUT_DIR=/home/adong/JaxMARL-HFT/runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/per_checkpoint/rho4
+    - OUTPUT_DIR=/home/adong/JaxMARL-HFT/runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test/per_checkpoint/combo_mm1_ex1
     - NUM_ENVS=4096
     - NUM_STEPS=64
     - NUM_STEPS_EVAL=64
@@ -132,14 +132,16 @@ hydra:
     - FC_DIM_SIZE=256
     - WANDB_MODE=online
     - ENTITY=ark-dong-university-of-amsterdam
-    - PROJECT=Thesis-exec-risk-eval
-    - AGENT_CONFIGS.Execution.rho_ex=0.00045992612394331355
+    - PROJECT=Thesis-combo-risk-eval
+    - AGENT_CONFIGS.MarketMaking.inv_penalty=quadratic_rho
+    - AGENT_CONFIGS.MarketMaking.rho_mm=0.027763873217931306
+    - AGENT_CONFIGS.Execution.rho_ex=0.00011498153098582839
     - EVAL_COMBOS='BB,LL,BL,LB'
     - DETERMINISTIC_EVAL=False
   job:
     name: eval_checkpoint_mm_risk_baseline
     chdir: null
-    override_dirname: AGENT_CONFIGS.Execution.rho_ex=0.00045992612394331355,CHECKPOINT_DIR=/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-exec-risk/rho4,CHECKPOINT_STEP=1907,DETERMINISTIC_EVAL=False,ENTITY=ark-dong-university-of-amsterdam,ENV_CONFIG=config/env_configs/2_player_mm_risk_sweep_test.json,EVAL_COMBOS='BB,LL,BL,LB',EvalTimePeriod=test,FC_DIM_SIZE=256,GRU_HIDDEN_DIM=256,NUM_ENVS=4096,NUM_STEPS=64,NUM_STEPS_EVAL=64,NUM_UPDATES=1,N_DEVICES=4,OUTPUT_DIR=/home/adong/JaxMARL-HFT/runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/per_checkpoint/rho4,PROJECT=Thesis-exec-risk-eval,RESTORE_PROJECT=Thesis-exec-risk,RESTORE_RUN=rho4,RESTORE_STEP=1907,SEED=42,TimePeriod=test,WANDB_MODE=online
+    override_dirname: AGENT_CONFIGS.Execution.rho_ex=0.00011498153098582839,AGENT_CONFIGS.MarketMaking.inv_penalty=quadratic_rho,AGENT_CONFIGS.MarketMaking.rho_mm=0.027763873217931306,CHECKPOINT_DIR=/gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-combo-risk/combo_mm1_ex1,CHECKPOINT_STEP=1907,DETERMINISTIC_EVAL=False,ENTITY=ark-dong-university-of-amsterdam,ENV_CONFIG=config/env_configs/2_player_mm_risk_sweep_test.json,EVAL_COMBOS='BB,LL,BL,LB',EvalTimePeriod=test,FC_DIM_SIZE=256,GRU_HIDDEN_DIM=256,NUM_ENVS=4096,NUM_STEPS=64,NUM_STEPS_EVAL=64,NUM_UPDATES=1,N_DEVICES=4,OUTPUT_DIR=/home/adong/JaxMARL-HFT/runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test/per_checkpoint/combo_mm1_ex1,PROJECT=Thesis-combo-risk-eval,RESTORE_PROJECT=Thesis-combo-risk,RESTORE_RUN=combo_mm1_ex1,RESTORE_STEP=1907,SEED=42,TimePeriod=test,WANDB_MODE=online
     id: ???
     num: ???
     config_name: eval_mm_risk_sweep_baseline

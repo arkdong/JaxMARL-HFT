@@ -1,0 +1,43 @@
+{
+  "purpose": "readable execution-risk-sweep thesis figures",
+  "inputs": {
+    "bootstrap_ci_csv": "results/EX_risk_sweep/bootstrap_ci/exec_risk_sweep_bootstrap_ci.csv",
+    "action_csv": "results/EX_risk_sweep/thesis_plots/action_distribution_summary.csv",
+    "episode_csv": "runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/exec_risk_sweep_all_test_episode_metrics.csv",
+    "combo": "LL"
+  },
+  "paired_contrast": {
+    "method": "percentile bootstrap of the mean per-episode slippage difference vs rho0, pairing episodes by env_index; one RNG stream per contrast",
+    "bootstrap_resamples": 10000,
+    "seed": 20240703
+  },
+  "recommended_for_thesis": [
+    "01_rhoex_vs_remaining_risk_readable.pdf",
+    "02_slippage_paired_contrast_readable.pdf",
+    "04_exec_risk_return_frontier_readable.pdf",
+    "05_completion_step_readable.pdf",
+    "06_price_action_mix_readable.pdf"
+  ],
+  "not_recommended": [
+    "03_rhoex_vs_slippage_level_readable.pdf",
+    "07_qty_multiplier_mix_readable.pdf"
+  ],
+  "outputs": [
+    "results/EX_risk_sweep/readable_thesis_plots/slippage_paired_contrasts_vs_rho0.csv",
+    "results/EX_risk_sweep/readable_thesis_plots/01_rhoex_vs_remaining_risk_readable.png",
+    "results/EX_risk_sweep/readable_thesis_plots/01_rhoex_vs_remaining_risk_readable.pdf",
+    "results/EX_risk_sweep/readable_thesis_plots/02_slippage_paired_contrast_readable.png",
+    "results/EX_risk_sweep/readable_thesis_plots/02_slippage_paired_contrast_readable.pdf",
+    "results/EX_risk_sweep/readable_thesis_plots/03_rhoex_vs_slippage_level_readable.png",
+    "results/EX_risk_sweep/readable_thesis_plots/03_rhoex_vs_slippage_level_readable.pdf",
+    "results/EX_risk_sweep/readable_thesis_plots/04_exec_risk_return_frontier_readable.png",
+    "results/EX_risk_sweep/readable_thesis_plots/04_exec_risk_return_frontier_readable.pdf",
+    "results/EX_risk_sweep/readable_thesis_plots/05_completion_step_readable.png",
+    "results/EX_risk_sweep/readable_thesis_plots/05_completion_step_readable.pdf",
+    "results/EX_risk_sweep/readable_thesis_plots/06_price_action_mix_readable.png",
+    "results/EX_risk_sweep/readable_thesis_plots/06_price_action_mix_readable.pdf",
+    "results/EX_risk_sweep/readable_thesis_plots/07_qty_multiplier_mix_readable.png",
+    "results/EX_risk_sweep/readable_thesis_plots/07_qty_multiplier_mix_readable.pdf",
+    "results/EX_risk_sweep/readable_thesis_plots/caption_suggestions.md"
+  ]
+}

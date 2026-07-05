@@ -289,6 +289,63 @@ def _build_fixed_action_states(
     return train_states
 
 
+def _metrics_restore_template(
+    manager: oxcp.CheckpointManager,
+    step: int,
+    num_train_states: int,
+) -> Dict[str, Any]:
+    # Orbax requires the restore item tree to match the stored structure.
+    # Checkpoints trained with CALC_EVAL (e.g. Thesis-combo-risk) store
+    # metrics={train_rewards, eval_rewards}, others only train_rewards, so
+    # mirror whatever the on-disk metrics subtree actually contains.
+    default = {"train_rewards": [np.nan for _ in range(num_train_states)]}
+    try:
+        metadata = manager.item_metadata(step)
+        metrics_metadata = metadata.get("metrics") if hasattr(metadata, "get") else None
+        if not metrics_metadata:
+            return default
+        return jax.tree_util.tree_map(lambda _: np.nan, dict(metrics_metadata))
+    except Exception as exc:  # fall back to the legacy fixed template
+        print(f"[restore] could not read checkpoint metadata ({exc!r}); assuming train_rewards only")
+        return default
+
+
+def _param_shape_index(params: Any) -> List[Tuple[str, Tuple[int, ...]]]:
+    flat = jax.tree_util.tree_flatten_with_path(params)[0]
+    return sorted((jax.tree_util.keystr(path), tuple(leaf.shape)) for path, leaf in flat)
+
+
+def _model_restore_reversed(
+    manager: oxcp.CheckpointManager,
+    step: int,
+    target_train_states: List[TrainState],
+) -> bool:
+    # Older sweep checkpoints (Thesis-mm-risk / Thesis-exec-risk) store the
+    # train-state list reversed relative to env.instance_list, while
+    # Thesis-combo-risk checkpoints store it in instance order. Detect which
+    # by matching per-agent parameter shapes against the on-disk metadata.
+    target_shapes = [_param_shape_index(ts.params) for ts in target_train_states]
+    try:
+        metadata = manager.item_metadata(step)
+        model_metadata = metadata.get("model") if hasattr(metadata, "get") else None
+        if model_metadata is None:
+            raise KeyError("model")
+        disk_shapes = [_param_shape_index(st["params"]) for st in model_metadata]
+    except Exception as exc:
+        print(f"[restore] could not read model metadata ({exc!r}); assuming reversed order")
+        return True
+
+    if disk_shapes == list(reversed(target_shapes)):
+        return True
+    if disk_shapes == target_shapes:
+        return False
+    raise ValueError(
+        "Checkpoint model parameter shapes match neither instance order nor "
+        "reversed order. Check GRU_HIDDEN_DIM/FC_DIM_SIZE and the agent "
+        f"observation/action spaces.\non-disk: {disk_shapes}\ntarget: {target_shapes}"
+    )
+
+
 def _restore_train_states(
     checkpoint_dir: str,
     checkpoint_step: int,
@@ -303,12 +360,14 @@ def _restore_train_states(
         if step is None:
             raise FileNotFoundError(f"No checkpoint steps found in {checkpoint_dir}")
 
-    restore_order_train_states = list(reversed(target_train_states))
+    reverse_model = _model_restore_reversed(manager, step, target_train_states)
+    print(f"[restore] on-disk model order: {'reversed' if reverse_model else 'instance order'}")
+    restore_order_train_states = (
+        list(reversed(target_train_states)) if reverse_model else list(target_train_states)
+    )
     target = {
         "model": restore_order_train_states,
-        "metrics": {
-            "train_rewards": [np.nan for _ in restore_order_train_states],
-        },
+        "metrics": _metrics_restore_template(manager, step, len(restore_order_train_states)),
     }
     try:
         restored = manager.restore(
@@ -326,7 +385,8 @@ def _restore_train_states(
         )
 
     restored_train_states = list(restored["model"])
-    restored_train_states.reverse()
+    if reverse_model:
+        restored_train_states.reverse()
     return restored_train_states, step
 
 

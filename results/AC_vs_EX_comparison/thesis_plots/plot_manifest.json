@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "purpose": "ac_vs_learned_ex_comparison_plots",
+  "combo": "LL",
+  "task_constants": {
+    "task_size": 600,
+    "n_steps": 64,
+    "lot_size": 10
+  },
+  "inputs": {
+    "ac_episodes": "results/AC/ac_for_rl_comparison.csv",
+    "ex_episodes": "runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/exec_risk_sweep_all_test_episode_metrics.csv"
+  },
+  "outputs": [
+    "results/AC_vs_EX_comparison/thesis_plots/01_remaining_quantity_trajectories.png",
+    "results/AC_vs_EX_comparison/thesis_plots/01_remaining_quantity_trajectories.pdf",
+    "results/AC_vs_EX_comparison/thesis_plots/02_front_loading_vs_risk.png",
+    "results/AC_vs_EX_comparison/thesis_plots/02_front_loading_vs_risk.pdf",
+    "results/AC_vs_EX_comparison/thesis_plots/03_risk_cost_frontier.png",
+    "results/AC_vs_EX_comparison/thesis_plots/03_risk_cost_frontier.pdf",
+    "results/AC_vs_EX_comparison/thesis_plots/04_ex_execution_style_decomposition.png",
+    "results/AC_vs_EX_comparison/thesis_plots/04_ex_execution_style_decomposition.pdf",
+    "results/AC_vs_EX_comparison/thesis_plots/05_distribution_comparison.png",
+    "results/AC_vs_EX_comparison/thesis_plots/05_distribution_comparison.pdf"
+  ],
+  "tables": {
+    "policy_summary": "results/AC_vs_EX_comparison/thesis_plots/ac_vs_ex_policy_summary.csv",
+    "remaining_quantity_trajectories": "results/AC_vs_EX_comparison/thesis_plots/remaining_quantity_trajectories.csv"
+  },
+  "policy_count": 11,
+  "trajectory_rows": 715,
+  "effective_kappa_validation": [
+    {
+      "risk_label": "risk0",
+      "kappa_T_nominal": 0.0,
+      "kappa_eff_recovered": 0.708983793359973
+    },
+    {
+      "risk_label": "risk0p25",
+      "kappa_T_nominal": 2.0,
+      "kappa_eff_recovered": 2.0501727480919616
+    },
+    {
+      "risk_label": "risk0p5",
+      "kappa_T_nominal": 4.0,
+      "kappa_eff_recovered": 4.2151290370679
+    },
+    {
+      "risk_label": "risk1",
+      "kappa_T_nominal": 8.0,
+      "kappa_eff_recovered": 8.12068903563059
+    }
+  ],
+  "notes": [
+    "AC remaining-quantity curves are the exact deterministic discrete lot schedule (closed-form Almgren-Chriss holdings + largest-remainder lot rounding); this reproduces the reported avg_sq_remaining and completion_step of every AC risk level.",
+    "Learned-EX per-step remaining-quantity traces are not stored in the sweep artifacts, so each EX curve is an 'effective AC schedule': the kappa_eff whose average squared remaining inventory matches the learned agent's realised episode-mean mean_squared_remaining_qty (exactly the quantity the rho_ex penalty acts on).",
+    "The effective-kappa inversion applied to the AC risk levels recovers their nominal kappa_T within a few percent (mild upward bias near TWAP from lot discreteness and early completion); see effective_kappa_validation.",
+    "Markers on figure 01 show each policy's empirical mean full-liquidation step (completion_step), which is independent of the reconstructed curve shape.",
+    "The cost-risk frontier normalises execution cost within each family versus its own risk-neutral policy: AC cost is slippage in ticks/share, EX cost is the direction-normalised mean slippage, which are not identical absolute definitions.",
+    "The learned EX agent front-loads more than TWAP even at rho_ex=0 (kappa_eff > 0), because the base execution reward already penalises leftover inventory via the terminal doom fill."
+  ]
+}

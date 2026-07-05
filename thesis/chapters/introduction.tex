@@ -12,7 +12,7 @@ Existing reinforcement-learning approaches to high-frequency trading often inclu
 
 This problem is especially relevant in a two-agent setting, because the market-making and order-execution agents share the same replayed limit order book. The execution agent changes order-flow pressure, while the market maker determines part of the liquidity environment faced by the execution agent. In this thesis, interaction is retained by training and evaluating both agents together, but the effect of each risk coefficient is isolated by varying one coefficient at a time while holding the other fixed at zero.
 
-JaxMARL-HFT provides a suitable environment for studying this problem because it supports heterogeneous agents, flexible reward functions, and concurrent training with Independent Proximal Policy Optimization (IPPO) algorithm. Its existing experiments include a two-agent market-making and order-execution setup, as well as a fixed quadratic inventory penalty for the market maker and execution-related completion penalties. However, these risk-related terms are not isolated through a controlled study of separate risk-aversion coefficients for both agents.
+The JaxMARL-HFT framework introduced above provides a suitable environment for studying this problem. Its existing experiments include a two-agent market-making and order-execution setup trained concurrently with the Independent Proximal Policy Optimization (IPPO) algorithm, as well as a fixed quadratic inventory penalty for the market maker and execution-related completion penalties. However, these risk-related terms have not been isolated through a controlled study of separate risk-aversion coefficients for both agents.
 
 The concrete problem this thesis addresses is therefore the absence of controlled empirical evidence on how calibrated quadratic risk-aversion coefficients, applied separately to a market-making agent and an order-execution agent, affect learned behaviour and risk--return outcomes in a two-agent HFT MARL setting.
 
@@ -75,7 +75,7 @@ This thesis focuses on quadratic risk aversion as a single interpretable risk-se
 
 The classical Avellaneda--Stoikov and Almgren--Chriss models are used as reference baselines and conceptual motivations rather than exact optimal benchmarks. They motivate the use of inventory and remaining quantity as risk variables, and they provide interpretable classical risk--return or risk--cost frontiers. However, the learned agents in this thesis operate in a replay-based limit-order-book MARL environment with discrete action spaces and data-driven background order flow. Therefore, the experiments evaluate empirical behavioural and risk--return effects rather than convergence to closed-form classical optima.
 
-Finally, the thesis does not propose a new MARL algorithm or a new simulator. It builds on JaxMARL-HFT and uses IPPO as the training method. The main contribution lies in implementing and evaluating a controlled quadratic-risk experiment pipeline, including calibrated risk coefficients, separate market-maker and execution-agent sweeps, behavioural diagnostics, out-of-sample learned--learned evaluation, and classical AS/AC reference baselines. A full cross-play matrix between policies trained under different risk levels is not part of the reported final analysis.
+Finally, as stated in the contributions above, the thesis builds on JaxMARL-HFT and uses IPPO as the training method rather than proposing a new algorithm or simulator; its contribution is the controlled quadratic-risk experiment pipeline itself. A full cross-play matrix between policies trained under different risk levels is not part of the reported final analysis.
 
 \section{Thesis Structure}
 
@@ -87,6 +87,6 @@ Chapter 3 introduces the technical concepts required for the thesis. It explains
 
 Chapter 4 describes the methodology. It presents the classical AS and AC reference models, explains how they connect to the reinforcement-learning experiments, and defines the two quadratic risk modifications used in the learned agents.
 
-Chapter 5 defines the experiments. It describes the market-maker risk sweep, the execution-agent risk sweep, the coefficient calibration procedures, the train/validation/test split, and the learned--learned evaluation protocol.
+Chapter 5 defines the experiments. It describes the market-maker risk sweep, the execution-agent risk sweep, the train/validation/test split, the evaluation pairings, and the statistical treatment of the reported test metrics.
 
-Chapter 6 reports the results. It first presents the classical AS and AC baselines, then analyses the market-maker risk sweep and the execution-agent risk sweep using risk, performance, and behavioural diagnostics.
+Chapter 6 reports the results. It first presents the classical AS and AC baselines, then analyses the market-maker and execution-agent risk sweeps using risk, performance, and behavioural diagnostics, compares each learned family directly with its classical counterpart, and closes with the combined risk grid in which both coefficients are varied jointly.

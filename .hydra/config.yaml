@@ -43,19 +43,19 @@ ANNEAL_LR:
 - true
 - true
 ENTITY: ark-dong-university-of-amsterdam
-PROJECT: Thesis-exec-risk-eval
+PROJECT: Thesis-combo-risk-eval
 WANDB_MODE: online
 CALC_EVAL: false
 TimePeriod: test
 EvalTimePeriod: test
 Calculate Baseline: false
 Timing: false
-RESTORE_PROJECT: Thesis-exec-risk
-RESTORE_RUN: rho4
+RESTORE_PROJECT: Thesis-combo-risk
+RESTORE_RUN: combo_mm1_ex1
 RESTORE_STEP: 1907
-CHECKPOINT_DIR: /gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-exec-risk/rho4
+CHECKPOINT_DIR: /gpfs/home4/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/Thesis-combo-risk/combo_mm1_ex1
 CHECKPOINT_STEP: 1907
-OUTPUT_DIR: /home/adong/JaxMARL-HFT/runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/per_checkpoint/rho4
+OUTPUT_DIR: /home/adong/JaxMARL-HFT/runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test/per_checkpoint/combo_mm1_ex1
 EVAL_COMBOS: BB,LL,BL,LB
 DETERMINISTIC_EVAL: false
 RHO_STAR_EPS: 1.0e-12
@@ -66,6 +66,8 @@ CHECKPOINT_ROOT: ''
 BATCH_RUNS: ''
 BATCH_DRY_RUN: false
 AGGREGATE_EPISODE_CSV: mm_risk_sweep_all_episode_metrics.csv
+EXPORT_EXEC_TRAJECTORY: false
+EXPORT_EXEC_TRAJECTORY_COMBO: LL
 AGENT_CONFIGS:
   MarketMaking:
     action_space: fixed_quants
@@ -73,7 +75,7 @@ AGENT_CONFIGS:
     reward_function: spooner_asym_damped2
     fixed_quant_value: 10
     inv_penalty: quadratic_rho
-    rho_mm: 0.00277638732
+    rho_mm: 0.027763873217931306
     reward_scaling_quo: 10.0
     reference_price: mid
     unwind_price: mid
@@ -91,7 +93,7 @@ AGENT_CONFIGS:
     reward_scaling_quo: 10.0
     doom_price_penalty: 3
     reference_price: far_touch
-    rho_ex: 0.00045992612394331355
+    rho_ex: 0.00011498153098582839
     zeta_ex: -1.0
 BASELINE_CONFIGS:
   MarketMaking:

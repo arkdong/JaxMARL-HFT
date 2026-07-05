@@ -1,0 +1,38 @@
+{
+  "aggregate_episode_csv": "/home/adong/JaxMARL-HFT/runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test/combo_risk_all_test_episode_metrics.csv",
+  "combo": "LL",
+  "input_dir": "runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test",
+  "n_episodes_per_cell": 4096,
+  "outputs": [
+    "results/Combo_risk_sweep/thesis_plots/01_heatmap_mm_mean_q2.pdf",
+    "results/Combo_risk_sweep/thesis_plots/01_heatmap_mm_mean_q2.png",
+    "results/Combo_risk_sweep/thesis_plots/02_heatmap_mm_final_pv.pdf",
+    "results/Combo_risk_sweep/thesis_plots/02_heatmap_mm_final_pv.png",
+    "results/Combo_risk_sweep/thesis_plots/03_heatmap_ex_mean_x2.pdf",
+    "results/Combo_risk_sweep/thesis_plots/03_heatmap_ex_mean_x2.png",
+    "results/Combo_risk_sweep/thesis_plots/04_heatmap_ex_completion.pdf",
+    "results/Combo_risk_sweep/thesis_plots/04_heatmap_ex_completion.png",
+    "results/Combo_risk_sweep/thesis_plots/05_heatmap_ex_slippage.pdf",
+    "results/Combo_risk_sweep/thesis_plots/05_heatmap_ex_slippage.png",
+    "results/Combo_risk_sweep/thesis_plots/06_heatmap_mm_no_trade.pdf",
+    "results/Combo_risk_sweep/thesis_plots/06_heatmap_mm_no_trade.png",
+    "results/Combo_risk_sweep/thesis_plots/07_interaction_lines.pdf",
+    "results/Combo_risk_sweep/thesis_plots/07_interaction_lines.png",
+    "results/Combo_risk_sweep/thesis_plots/combo_risk_sweep_summary.csv"
+  ],
+  "purpose": "combo_risk_sweep_thesis_plots",
+  "schema_version": 1,
+  "story_checks": {
+    "ex_x2_range": [
+      62770.45601272583,
+      94713.64149093628
+    ],
+    "ex_x2_strictly_decreasing_rows": 4,
+    "mm_q2_range": [
+      0.19786834716796875,
+      330.76480865478516
+    ],
+    "mm_q2_strictly_decreasing_columns": 3,
+    "n_levels": 4
+  }
+}

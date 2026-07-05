@@ -1,4 +1,4 @@
-\chapter{Theoretical background}
+\chapter{Theoretical Background}
 \label{chap:technical_background}
 
 \section{Market Making}
@@ -9,12 +9,12 @@ Market making is a liquidity-provision problem in which an agent posts bid and a
 \section{The Avellaneda--Stoikov Market-Making Model}
 \label{sec:avellaneda_stoikov}
 
-The Avellaneda--Stoikov model formalises inventory-aware quoting in a stylised continuous-time limit-order-book setting \cite{avellaneda_high-frequency_2008}. In the model, the mid-price \(S_t\) follows \(dS_t=\sigma dW_t\), and passive-order arrivals decrease with quote distance, commonly written as \(\lambda(\delta)=Ae^{-k\delta}\). Under exponential utility of terminal marked-to-market wealth, the approximate reservation price is
+The Avellaneda--Stoikov model formalises inventory-aware quoting in a stylised continuous-time limit-order-book setting \cite{avellaneda_high-frequency_2008}. In the model, the mid-price \(m_t\) follows an arithmetic Brownian motion with volatility \(\sigma\), and passive-order arrivals decrease with quote distance, commonly written as \(\lambda(\delta)=Ae^{-k\delta}\). Under exponential utility of terminal marked-to-market wealth, the approximate reservation price is
 \begin{equation}
-    r_t = S_t - Q_t\gamma\sigma^2(T-t),
+    r_t = m_t - Q_t\gamma_{\mathrm{AS}}\sigma^2(T-t),
     \label{eq:as_reservation_price_short}
 \end{equation}
-where \(\gamma\) is the model risk-aversion parameter. A positive inventory lowers the reservation price, making selling relatively more attractive; a negative inventory has the opposite effect. The certainty-equivalent inventory term is proportional to \(-\frac{\gamma}{2}Q_t^2\sigma^2(T-t)\), which gives the theoretical motivation for a squared-inventory penalty. The reinforcement-learning coefficient \(\rho_{\mathrm{MM}}\) used later is not numerically identical to \(\gamma\); it is a discrete reward weight with the same economic role of discouraging excessive inventory exposure.
+where \(\gamma_{\mathrm{AS}}\) is the model risk-aversion parameter. A positive inventory lowers the reservation price, making selling relatively more attractive; a negative inventory has the opposite effect. The certainty-equivalent inventory term is proportional to \(-\frac{\gamma_{\mathrm{AS}}}{2}Q_t^2\sigma^2(T-t)\), which gives the theoretical motivation for a squared-inventory penalty. The reinforcement-learning coefficient \(\rho_{\mathrm{MM}}\) used later is not numerically identical to \(\gamma_{\mathrm{AS}}\); it is a discrete reward weight with the same economic role of discouraging excessive inventory exposure.
 
 \section{Order Execution in High-Frequency Trading}
 \label{sec:order_execution}
@@ -24,12 +24,12 @@ Order execution concerns the liquidation or acquisition of a fixed parent order 
 \section{The Almgren--Chriss Optimal-Execution Model}
 \label{sec:almgren_chriss}
 
-The Almgren--Chriss model provides the classical risk--cost formulation for execution \cite{almgren2000}. For a sell program, let \(x_0=X_0\), \(x_N=0\), and \(n_k=x_{k-1}-x_k\) denote the amount traded in interval \(k\). With linear impact, expected implementation shortfall \(E(x)\) increases with trading speed, while execution risk is
+The Almgren--Chriss model provides the classical risk--cost formulation for execution \cite{almgren2000}. For a sell program over a horizon \(T\) divided into \(N\) intervals of length \(\tau\), let \(x_0=X_0\), \(x_N=0\), and \(n_k=x_{k-1}-x_k\) denote the amount traded in interval \(k\). With linear impact, expected implementation shortfall \(E(x)\) increases with trading speed, while execution risk is
 \begin{equation}
     V(x)=\sigma^2\tau\sum_{k=1}^{N}x_k^2.
     \label{eq:ac_variance_short}
 \end{equation}
-The optimal schedule minimises \(E(x)+\lambda V(x)\), where \(\lambda\geq 0\) is the classical execution risk-aversion parameter. Larger \(\lambda\) or volatility \(\sigma\) produces a more front-loaded schedule; larger temporary impact \(\eta\) favours slower execution, with urgency approximately governed by \(\kappa\approx\sqrt{\lambda\sigma^2/\eta}\). This justifies penalising squared remaining quantity in the learned execution reward. As with market making, \(\rho_{\mathrm{EX}}\) is a discrete RL reward coefficient, not the continuous-time parameter \(\lambda\).
+The optimal schedule minimises \(E(x)+\lambda_{\mathrm{AC}} V(x)\), where \(\lambda_{\mathrm{AC}}\geq 0\) is the classical execution risk-aversion parameter. Larger \(\lambda_{\mathrm{AC}}\) or volatility \(\sigma\) produces a more front-loaded schedule; larger temporary impact \(\eta\) favours slower execution, with urgency approximately governed by \(\kappa\approx\sqrt{\lambda_{\mathrm{AC}}\sigma^2/\eta}\). This justifies penalising squared remaining quantity in the learned execution reward. As with market making, \(\rho_{\mathrm{EX}}\) is a discrete RL reward coefficient, not the continuous-time parameter \(\lambda_{\mathrm{AC}}\).
 
 \section{Reinforcement Learning and Independent PPO}
 \label{sec:ippo}
@@ -43,8 +43,7 @@ JaxMARL-HFT provides the replay-based multi-agent limit-order-book environment u
 \begin{equation}
     r_t^{\mathrm{MM}} = r_{t,\mathrm{base}}^{\mathrm{MM}} - \rho_{\mathrm{MM}}Q_t^2,
     \qquad
-    r_t^{\mathrm{EX}} = r_{t,\mathrm{base}}^{\mathrm{EX}} - \rho_{\mathrm{EX}}X_t^2
-    - \zeta_{\mathrm{EX}}\mathbf{1}_{\{t=T\}}|X_T|.
+    r_t^{\mathrm{EX}} = r_{t,\mathrm{base}}^{\mathrm{EX}} - \rho_{\mathrm{EX}}X_t^2.
     \label{eq:unified_rl_rewards}
 \end{equation}
-Thus, \(Q_t\) and \(X_t\) are the risk variables inherited from classical market-making and execution theory, while \(\rho_{\mathrm{MM}}\) and \(\rho_{\mathrm{EX}}\) are the controlled experimental coefficients.
+For the execution agent, terminal non-completion carries no separate additive penalty term: any quantity remaining at the end of the episode is valued inside \(r_{t,\mathrm{base}}^{\mathrm{EX}}\) through a fictional terminal fill at an unfavourable price. Thus, \(Q_t\) and \(X_t\) are the risk variables inherited from classical market-making and execution theory, while \(\rho_{\mathrm{MM}}\) and \(\rho_{\mathrm{EX}}\) are the controlled experimental coefficients.

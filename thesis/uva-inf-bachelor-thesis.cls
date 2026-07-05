@@ -16,7 +16,6 @@
 
 \RequirePackage{graphicx}
 \RequirePackage[svgnames]{xcolor}
-\RequirePackage[absolute]{textpos}
 \RequirePackage{rotating}
 \RequirePackage[sf]{titlesec}
 \RequirePackage{url}
@@ -35,44 +34,42 @@
 [\vspace{1pc}\titlerule]
 
 \renewcommand{\maketitle}{
+    \begin{titlepage}
     \thispagestyle{empty}
-    \hspace*{1em}
+    \setlength{\parindent}{0pt}
+    \sffamily
 
-	\begin{textblock*}{10cm}(6cm,3cm)
-		\noindent\large\scshape Bachelor Informatica\\[2ex]
-		\includegraphics[height=1cm]{logoUvA_en}
-	\end{textblock*}
+    \noindent
+    \colorbox{LightGray}{%
+        \begin{minipage}[t][0.92\textheight][b]{2cm}
+            \centering
+            \makebox[2cm][c]{%
+                \rotatebox{90}{%
+                    \scshape\Huge\textcolor{DarkGray}{%
+                        Informatica --- Universiteit van Amsterdam}}}
+            \vspace*{1cm}
+        \end{minipage}}%
+    \hspace{1cm}%
+    \begin{minipage}[t][0.92\textheight][t]{0.68\textwidth}
+        \vspace*{1cm}
+        {\large\scshape Bachelor Informatica\par}
+        \vspace{2ex}
+        \includegraphics[height=1cm]{logoUvA_en}
 
-	\begin{textblock*}{10cm}(6cm,12cm)
-		\noindent
-		\sffamily\Huge \@title
-	\end{textblock*}
+        \vspace*{5.5cm}
+        {\Huge \@title\par}
 
-	\begin{textblock*}{10cm}(6cm,18cm)
-		\noindent
-		\sffamily\Large \@author\\[3pc]
-		\@date
-	\end{textblock*}
+        \vspace*{2.5cm}
+        {\Large \@author\\[3pc]\@date\par}
 
-	\begin{textblock*}{10cm}(6cm,26cm)
-		\noindent\sffamily
-		\begin{description}
-		\item[\sffamily Supervisor(s):] \@supervisors
-		\item[\sffamily Signed:] \@signedby
-		\end{description}
-	\end{textblock*}
+        \vfill
+        \begin{description}
+        \item[\sffamily Supervisor(s):] \@supervisors
+        \item[\sffamily Signed:] \@signedby
+        \end{description}
+        \vspace*{1cm}
+    \end{minipage}
+    \end{titlepage}
 
-	\textblockcolor{LightGray}
-	\begin{textblock*}{2cm}(3cm,2cm)
-		\vspace*{25.7cm}\hspace*{1em}
-	\end{textblock*}
-
-	\begin{textblock*}{2cm}(3.7cm,25cm)
-		\begin{rotate}{90}
-			\noindent\scshape\Huge\textcolor{DarkGray}{
-				Informatica --- Universiteit van Amsterdam}
-		\end{rotate}
-	\end{textblock*}
-
-	\cleardoublepage
+    \cleardoublepage
 }

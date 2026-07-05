@@ -4,63 +4,29 @@
 \section{Market-Maker Risk Sweep in JaxMARL-HFT}
 \label{sec:mm_risk_experiment}
 
-This experiment evaluates how the market-maker inventory-risk coefficient \(\rho_{\mathrm{MM}}\) affects learned market-making behaviour. The experiment builds directly on the risk-sensitive reward defined in Section~\ref{sec:mm_risk_methodology}. Only the market-maker risk coefficient is varied. All other components of the market-making task are kept fixed, so that differences in the learned policies can be attributed to the strength of the quadratic inventory penalty.
+This experiment evaluates how the market-maker inventory-risk coefficient \(\rho_{\mathrm{MM}}\) affects learned market-making behaviour. The experiment builds directly on the risk-sensitive reward defined in Section~\ref{sec:mm_risk_methodology}. Only the market-maker risk coefficient is varied. All other components of the market-making task are kept fixed, so that systematic differences between the trained policies can be attributed to the strength of the quadratic inventory penalty, subject to the training-run and co-adaptation caveats made explicit below.
 
 The experiment uses one market-making agent and one execution agent in the two-agent JaxMARL-HFT environment. The execution agent is included because the market maker is trained and evaluated in an interacting trading environment rather than in isolation. However, the execution agent is not the experimental variable in this section: its execution-risk coefficient is kept fixed at
 \[
     \rho_{\mathrm{EX}} = 0 .
 \]
-Thus, this experiment isolates the market-maker risk question: whether increasing \(\rho_{\mathrm{MM}}\) reduces inventory exposure through more risk-aware market-making behaviour, or whether it mainly suppresses trading activity.
+Thus, this experiment targets the market-maker risk question: whether increasing \(\rho_{\mathrm{MM}}\) reduces inventory exposure through more risk-aware market-making behaviour, or whether it mainly suppresses trading activity.
 
-The market maker is trained under the reward
-\[
-    r^{\mathrm{MM}}_t
-    =
-    r^{\mathrm{MM}}_{t,\mathrm{base}}
-    -
-    \rho_{\mathrm{MM}} Q_t^2 ,
-\]
-where \(Q_t\) is the market maker's post-step inventory. The base reward, action space, data period, order size, and execution-agent settings are held fixed across the sweep. The only quantity changed between training runs is \(\rho_{\mathrm{MM}}\).
+Both agents are trained \emph{concurrently} with IPPO: within each training run, the market maker and the execution agent update their policies simultaneously, and each agent is part of the environment experienced by the other. A checkpoint trained at a given \(\rho_{\mathrm{MM}}\) therefore stores a jointly trained \emph{pair} of policies --- the market maker trained at that coefficient and the execution policy that co-adapted to it during the same run. This has a direct consequence for interpretation: changing \(\rho_{\mathrm{MM}}\) changes the learning problem of both agents, so differences between coefficients combine the direct effect of the reward penalty with counterparty co-adaptation during training and with ordinary run-to-run PPO variation (one training seed per coefficient; Section~\ref{sec:exp_statistical_uncertainty}). Statements of the form ``\(\rho_{\mathrm{MM}}\) causes \(X\)'' in this thesis should therefore be read as statements about this combined effect. The evaluation pairings defined below are used to separate at least the \emph{evaluation-time} part of this entanglement.
 
-The reference coefficient \(\rho_{\mathrm{MM}}^\star\) is obtained from the risk-neutral calibration procedure described in Section~\ref{sec:mm_risk_methodology}. Using this reference value, separate market-making policies are trained at
-\begin{equation}
-    \rho_{\mathrm{MM}}
-    \in
-    \left\{
-        0,\,
-        0.1\rho_{\mathrm{MM}}^\star,\,
-        0.25\rho_{\mathrm{MM}}^\star,\,
-        0.5\rho_{\mathrm{MM}}^\star,\,
-        0.75\rho_{\mathrm{MM}}^\star,\,
-        \rho_{\mathrm{MM}}^\star,\,
-        2\rho_{\mathrm{MM}}^\star,\,
-        4\rho_{\mathrm{MM}}^\star
-    \right\}.
-    \label{eq:mm_experiment_sweep}
-\end{equation}
-The calibrated value used in the final sweep is
-\[
-    \rho_{\mathrm{MM}}^\star = 0.027763873217931306.
-\]
-Therefore, the numerical coefficients are
-\[
-\begin{split}
-    \rho_{\mathrm{MM}} \in \{&
-    0,\,
-    0.00277638732,\,
-    0.006940968304482827,\,
-    0.0138819366, \\
-    &0.02082290491,\,
-    0.027763873217931306,\,
-    0.055527746435,\,
-    0.11105549287172523
-    \}.
-\end{split}
-\]
-Each value is trained as a separate policy. This avoids treating the sweep as a single sequential training run and makes each checkpoint correspond to one well-defined level of market-maker risk aversion.
+The market maker is trained under the risk-sensitive reward of Equation~\eqref{eq:mm_risk_reward}, where \(Q_t\) is the market maker's post-step inventory. The base reward, action space, data period, order size, and execution-agent settings are held fixed across the sweep; the only quantity changed between training runs is \(\rho_{\mathrm{MM}}\).
+
+Separate market-making policies are trained at the eight multiples of the reference coefficient listed in Equation~\eqref{eq:rho_mm_sweep}, using the calibrated value \(\rho_{\mathrm{MM}}^\star\) from Equation~\eqref{eq:rho_mm_star_value}. Each value is trained as a separate policy. This avoids treating the sweep as a single sequential training run and makes each checkpoint correspond to one well-defined level of market-maker risk aversion.
 
 The data are split chronologically into training, validation, and test periods. Training episodes are used for PPO updates. Validation episodes are used for implementation checks and for selecting the coefficient scale. The held-out test period is used for the final reported results. After training, each policy is frozen and evaluated without further learning. This ensures that the final comparison measures out-of-sample behaviour rather than continued adaptation.
 
+Each frozen checkpoint is evaluated under four \emph{evaluation pairings}, denoted by two letters: the first letter refers to the market-making seat and the second to the execution seat. The letter \(\mathrm{L}\) denotes the learned policy restored from the checkpoint under evaluation, and \(\mathrm{B}\) denotes a fixed, non-learning baseline policy that is identical for every coefficient. The baseline market maker is an Avellaneda--Stoikov-style quoting rule with fixed risk-aversion and volatility parameters, which posts a two-sided reservation-price quote at every decision step; the baseline execution agent is a TWAP-style schedule that spreads the remaining task quantity evenly over the remaining decision steps and submits it at the far touch. The four pairings are:
+\begin{itemize}
+    \item \(\mathrm{LL}\): learned market maker + learned execution agent, both restored from the \emph{same} training run, i.e.\ the pair that co-adapted during training;
+    \item \(\mathrm{LB}\): learned market maker + fixed baseline execution agent --- a \emph{fixed-counterparty} evaluation of the market maker, since every \(\rho_{\mathrm{MM}}\) checkpoint faces the identical execution schedule;
+    \item \(\mathrm{BL}\): fixed baseline market maker + learned execution agent --- the mirror image, which measures how much the co-trained execution policies differ across runs when confronted with an identical market maker;
+    \item \(\mathrm{BB}\): both baselines --- a policy-free reference of the replay environment, identical across coefficients by construction.
+\end{itemize}
 The primary evaluation setting is the learned--learned pairing,
 \begin{equation}
     \mathrm{LL}
@@ -70,11 +36,13 @@ The primary evaluation setting is the learned--learned pairing,
     \text{learned execution agent}.
     \label{eq:ll_eval}
 \end{equation}
-This pairing is used for the main market-maker risk analysis because it evaluates each trained market maker in the interacting environment produced by learned policies. Baseline pairings are computed only as diagnostic checks and are not the main evidence for the \(\rho_{\mathrm{MM}}\) sweep.
+This pairing is used for the main market-maker risk analysis because it evaluates each trained market maker in the interacting environment produced by learned policies --- the setting the policies were trained for. Its limitation is that the evaluation counterparty also changes across coefficients: each market maker faces the execution policy from its own run. The \(\mathrm{LB}\) pairing removes exactly this channel: because every trained market maker is evaluated against the identical fixed execution baseline, differences across \(\rho_{\mathrm{MM}}\) observed under \(\mathrm{LB}\) cannot be caused by evaluation-time changes in the counterparty. Conversely, \(\mathrm{BL}\) holds the market maker fixed and isolates the variation among the co-trained execution policies. The results chapter reports \(\mathrm{LL}\) as the headline numbers and uses \(\mathrm{LB}\) and \(\mathrm{BL}\) as fixed-counterparty checks (Section~\ref{sec:mm_risk_results}). Note that even \(\mathrm{LB}\) does not remove training-time co-adaptation: each learned policy was still trained jointly with a learning partner, so the fixed-counterparty pairings bound the evaluation-time interaction effects, not the training-time ones.
 
 During training, monitoring plots are used to check that the risk coefficient affects the intended quantities. The most relevant diagnostics are the market maker's portfolio-value proxy, average squared inventory, risk-penalty magnitude, no-trade rate, order-submission rate, and action frequencies. These training plots are not used as final evidence, but they are useful for detecting whether a run is unstable or whether a policy has collapsed into inactivity.
 
 The final evaluation records both risk and behaviour. Inventory risk is measured using average squared inventory, mean absolute inventory, maximum absolute inventory, and portfolio-value drawdown. Performance is measured using final market-maker portfolio value. Behaviour is measured using no-trade frequency, order-submission rate, market share, and action distributions. These diagnostics are necessary because lower inventory risk is not automatically evidence of better market making: a policy can also reduce inventory exposure by trading very little. The results section therefore analyses \(\rho_{\mathrm{MM}}\) through a joint risk--return--activity comparison rather than through reward or portfolio value alone.
+
+The sign conventions of these market-making metrics are as follows. Portfolio value is marked to market as \(PV_t = C_t + Q_t m_t\), where \(C_t\) is cash and \(m_t\) the mid-price, and every episode starts flat (\(C_0 = Q_0 = 0\)). The reported final portfolio value is therefore the episode's mark-to-market profit: positive values are gains and negative values are losses. Portfolio-value drawdown is reported as a positive magnitude --- the largest peak-to-trough decline of \(PV_t\) within the episode --- so larger drawdown values are worse. The inventory diagnostics (\(\overline{Q_t^2}\), mean and maximum \(|Q_t|\)) are nonnegative by construction, and larger values always mean greater inventory exposure. Within the reward, the base term is positive when quoting is profitable, while the risk penalty enters strictly non-positively as \(-\rho_{\mathrm{MM}} Q_t^2\), so holding inventory always reduces reward when \(\rho_{\mathrm{MM}} > 0\). The no-trade rate is the fraction of decision steps on which the policy selects the explicit do-nothing action, and market share is the fraction of total traded volume in the episode attributable to the market maker; both lie in \([0,1]\).
 
 \section{Execution-Agent Risk Sweep in JaxMARL-HFT}
 \label{sec:exp_exec_risk_sweep}
@@ -86,19 +54,17 @@ is varied. The market-maker risk coefficient is fixed at
 \[
     \rho_{\mathrm{MM}} = 0 ,
 \]
-so that the experiment isolates the execution-side question: whether increasing
+so that the experiment targets the execution-side question: whether increasing
 \(\rho_{\mathrm{EX}}\) makes the execution agent complete more quickly and stably, or whether it
-mainly increases execution aggressiveness and worsens execution cost.
+mainly increases execution aggressiveness and worsens execution cost. As in the market-maker
+sweep, the two agents are trained jointly, so each \(\rho_{\mathrm{EX}}\) run produces a
+co-adapted pair --- the execution policy trained at that coefficient and the risk-neutral
+market-making policy that learned alongside it --- and differences across coefficients again
+combine the reward effect with training-time co-adaptation and single-run PPO variation
+(Section~\ref{sec:mm_risk_experiment}).
 
-Each execution policy is trained under the reward
-\[
-    r^{\mathrm{EX}}_t
-    =
-    r^{\mathrm{EX}}_{t,\mathrm{base}}
-    -
-    \rho_{\mathrm{EX}}X_t^2 .
-\]
-The execution task size is \(600\) shares, the base order size is \(10\) shares, the episode length
+Each execution policy is trained under the risk-sensitive reward of
+Equation~\eqref{eq:exec_rl_reward}. The execution task size is \(600\) shares, the base order size is \(10\) shares, the episode length
 is \(64\) decision steps, and the execution action space is the complex fixed-quantity action space.
 The execution agent chooses between no trading and orders at different reference prices with
 quantity multipliers. The base execution reward parameters are held fixed across all runs:
@@ -127,45 +93,28 @@ coefficients are trained:
 \end{split}
 \label{eq:rho_ex_sweep_set}
 \end{equation}
-The corresponding numerical values are
-\[
-\begin{split}
-    \rho_{\mathrm{EX}} \in \{&
-    0,\;
-    0.00002874538274645710,\;
-    0.00005749076549291420,\;
-    0.00008623614823937129,\\
-    &0.00011498153098582839,\;
-    0.00022996306197165678,\;
-    0.00045992612394331356
-    \}.
-\end{split}
-\]
-Each value is trained as a separate policy. This avoids treating the sweep as a sequential
-fine-tuning procedure and makes each checkpoint correspond to one well-defined level of
-execution risk aversion.
+As in the market-maker sweep, each value is trained as a separate policy, so that each checkpoint
+corresponds to one well-defined level of execution risk aversion rather than to a stage of a
+sequential fine-tuning procedure.
 
-The data are split chronologically into training, validation, and test periods. Training episodes
-are used for PPO updates. Validation episodes are used only for implementation checks and for
-the coefficient-scale calibration in Equation~\eqref{eq:rho_ex_star}. The held-out test period is
-used for final reported results. After training, each policy is frozen and evaluated without
-further learning.
+The chronological train/validation/test protocol of Section~\ref{sec:mm_risk_experiment} applies
+unchanged: validation episodes are used only for implementation checks and for the
+coefficient-scale calibration in Equation~\eqref{eq:rho_ex_star}, the held-out test period
+provides the final reported results, and each policy is frozen before evaluation.
 
 The final batch evaluation includes all seven trained checkpoints on the held-out test split. Each
-checkpoint is evaluated with \(4096\) test episodes. The main results in this section use the
-learned--learned pairing,
-\begin{equation}
-    LL
-    =
-    \text{learned market maker}
-    +
-    \text{learned execution agent}.
-    \label{eq:ll_pairing_exec}
-\end{equation}
-This is the most direct evaluation setting for the execution-risk sweep because both agents are
-the policies learned under the corresponding training run. Additional baseline and mixed
-pairings are computed as diagnostics, but the primary evidence for the effect of
-\(\rho_{\mathrm{EX}}\) comes from the \(LL\) comparison.
+checkpoint is evaluated with \(4096\) test episodes, under the four pairings
+\(\mathrm{BB}/\mathrm{LL}/\mathrm{BL}/\mathrm{LB}\) defined in
+Section~\ref{sec:mm_risk_experiment}. The main results again use the learned--learned
+(\(\mathrm{LL}\)) pairing of Equation~\eqref{eq:ll_eval}, which evaluates each execution policy
+together with the market maker learned in the same training run. For this sweep the
+fixed-counterparty check is the \(\mathrm{BL}\) pairing: every learned execution policy is
+evaluated against the identical baseline market maker, so differences across
+\(\rho_{\mathrm{EX}}\) under \(\mathrm{BL}\) cannot stem from evaluation-time changes in the
+market-making counterparty. The mirror pairing \(\mathrm{LB}\) measures how much the co-trained
+market makers differ across runs. The primary evidence for the effect of \(\rho_{\mathrm{EX}}\)
+comes from the \(\mathrm{LL}\) comparison, with \(\mathrm{BL}\) and \(\mathrm{LB}\) reported as
+robustness checks in Section~\ref{sec:results_exec_risk}.
 
 The evaluation records both performance and behavioural quantities. The main execution-risk
 metrics are average squared remaining quantity,
@@ -175,9 +124,61 @@ metrics are average squared remaining quantity,
     \frac{1}{T}\sum_{t=1}^{T}X_t^2 ,
 \]
 unfinished quantity at the terminal step, terminal doom quantity, completion rate, and completion
-step. Execution-cost behaviour is measured with the direction-normalised slippage proxy used by
-the environment. Policy behaviour is measured through the action distribution, separated into
+step. All of these risk metrics are nonnegative by construction; larger \(\overline{X^2}\),
+unfinished quantity, and doom quantity mean greater exposure, a higher completion rate is better,
+and a lower completion step means the task was finished earlier.
+
+Execution-cost behaviour is measured with the direction-normalised slippage proxy recorded by
+the environment, and its sign convention matters for reading the result tables. For each episode
+the proxy sums, over the agent's fills, the difference between the value of the filled quantity at
+the episode's arrival mid-price and the cash actually paid (buy tasks) or received (sell tasks),
+expressed in tick\(\times\)share units, with the sign flipped for buy tasks so that buy and sell
+episodes are directly comparable. Positive values therefore mean the agent executed at prices
+\emph{better} than the arrival mid-price benchmark; negative values mean execution was more costly
+than that benchmark, and \emph{more negative means costlier}. Because completing the task requires
+crossing part of the spread, because the agent's own orders consume book depth, and because any
+unfinished terminal quantity is filled at a punitive doom price, episode sums are typically
+negative; the informative quantity is the difference between coefficients, not the absolute level.
+This convention is opposite in sign to the classical Almgren--Chriss baseline, where slippage is
+reported as a positive cost in ticks per share (larger meaning costlier).
+
+Policy behaviour is measured through the action distribution, separated into
 no-trade actions, passive price actions, near-touch actions, mid-price actions, far-touch actions,
 and quantity multipliers. These diagnostics are necessary because lower remaining quantity alone
 does not imply better execution: it may be obtained by becoming more aggressive and accepting
 higher execution cost.
+
+\section{Statistical Uncertainty of the Reported Test Metrics}
+\label{sec:exp_statistical_uncertainty}
+
+Every headline number in the two sweeps is a mean over the \(4096\) held-out test episodes
+evaluated for one frozen policy. To make clear which differences between coefficients exceed
+sampling noise, the main summary tables report a \(95\%\) confidence interval next to each mean.
+The intervals are computed with a percentile bootstrap: the \(4096\) per-episode metrics of a
+coefficient are resampled with replacement \(10^4\) times, the episode mean is recomputed for each
+resample, and the interval is given by the \(2.5\)th and \(97.5\)th percentiles of the resulting
+distribution. The bootstrap makes no normality assumption, which matters for boundary-shaped
+quantities such as the completion rate; for the remaining metrics it agrees with the standard
+normal approximation \(\bar{x} \pm 1.96\,\mathrm{SE}\) to within about two percent of the interval
+width. The shaded bands in the sweep figures show the same \(95\%\) episode-level intervals.
+
+Claims that compare two coefficients use a sharper, paired construction. Because every coefficient
+is evaluated on the identical set of \(4096\) test-episode windows, episodes can be matched across
+coefficients, and the bootstrap is applied to the mean \emph{per-episode difference} rather than to
+the two means separately. This removes the episode-level variance that both policies share (for
+example, the market conditions of a difficult episode window affect both policies of a pair), and
+it is the appropriate test for statements of the form ``the policy at coefficient \(b\) incurs
+higher cost than at coefficient \(a\).'' The same paired logic is already used for the classical
+Almgren--Chriss slippage comparison in Section~\ref{sec:classical-ac-baseline}.
+
+These intervals must be interpreted with one important restriction. Each coefficient in each sweep
+corresponds to a single training run, so the intervals quantify the \emph{test-set sampling
+uncertainty of one trained policy}: how precisely the reported means characterise that policy's
+behaviour on the test distribution. They do not quantify variability across training seeds, which
+is a separate and typically larger source of uncertainty in deep reinforcement learning. The
+combined-grid experiment in Section~\ref{sec:results_combo_risk}, which was trained with a
+different seed, indicates that seed variation can shift quantitative details such as the exact
+location of the market-maker activity-collapse threshold, while reproducing the qualitative
+two-regime pattern. Multi-seed replication of the full sweeps was outside the computational budget
+of this thesis; all statistical statements in Chapter~\ref{chap:results} are therefore
+episode-level statements about the specific trained policies under study.

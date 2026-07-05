@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "purpose": "mm_risk_sweep_thesis_plots",
+  "combo": "LL",
+  "rho_order": [
+    "rho0",
+    "rho0p1",
+    "rho0p25",
+    "rho0p5",
+    "rho0p75",
+    "rho1",
+    "rho2",
+    "rho4"
+  ],
+  "data_source": {
+    "model_family": "learned_mm_risk_sweep",
+    "time_period": "test",
+    "env_config": "config/env_configs/2_player_mm_risk_sweep_test.json",
+    "aggregate_episode_csv": "/home/adong/JaxMARL-HFT/runs/mm_risk_sweep_all_test_24327065/results/mm_risk_sweep_all_test/mm_risk_sweep_all_test_episode_metrics.csv",
+    "selected_rows": 32768,
+    "source_summary_json_count": 8,
+    "source_episode_csv_count": 8
+  },
+  "source_guard": {
+    "requires_input_dir_marker": "mm_risk_sweep_all_test",
+    "forbids_as_model_sources": true,
+    "requires_combo_episode_csv_marker": "_LL_episodes_"
+  },
+  "input_dir": "runs/mm_risk_sweep_all_test_24327065/results/mm_risk_sweep_all_test",
+  "episode_csv": "runs/mm_risk_sweep_all_test_24327065/results/mm_risk_sweep_all_test/mm_risk_sweep_all_test_episode_metrics.csv",
+  "aggregate_manifest": "runs/mm_risk_sweep_all_test_24327065/results/mm_risk_sweep_all_test/mm_risk_sweep_all_manifest.json",
+  "summary_csv": "results/MM_risk_sweep/thesis_plots/mm_risk_sweep_summary.csv",
+  "action_distribution_summary_csv": "results/MM_risk_sweep/thesis_plots/action_distribution_summary.csv",
+  "generated_files": [
+    "results/MM_risk_sweep/thesis_plots/01_rhomm_vs_mean_q2.png",
+    "results/MM_risk_sweep/thesis_plots/01_rhomm_vs_mean_q2.pdf",
+    "results/MM_risk_sweep/thesis_plots/02_risk_return_frontier.png",
+    "results/MM_risk_sweep/thesis_plots/02_risk_return_frontier.pdf",
+    "results/MM_risk_sweep/thesis_plots/03_activity_collapse.png",
+    "results/MM_risk_sweep/thesis_plots/03_activity_collapse.pdf",
+    "results/MM_risk_sweep/thesis_plots/04_action_distribution_by_rho.png",
+    "results/MM_risk_sweep/thesis_plots/04_action_distribution_by_rho.pdf",
+    "results/MM_risk_sweep/thesis_plots/05_final_pv_distribution.png",
+    "results/MM_risk_sweep/thesis_plots/05_final_pv_distribution.pdf",
+    "results/MM_risk_sweep/thesis_plots/06_drawdown_vs_rho.png",
+    "results/MM_risk_sweep/thesis_plots/06_drawdown_vs_rho.pdf"
+  ],
+  "ci_definition": "1.96 * episode standard error across LL episodes",
+  "story_checks": {
+    "rho0_mean_q2": 279.8958854675293,
+    "rho0p25_mean_q2": 146.63407516479492,
+    "rho0p5_mean_q2": 0.6034164428710938,
+    "rho4_mean_drawdown": 2.134510040283203,
+    "rho0_mean_drawdown": 389.1006148951128,
+    "rho0p5_plus_q2_below_1": true
+  }
+}

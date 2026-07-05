@@ -1,0 +1,69 @@
+{
+  "purpose": "bootstrap_ci_artifacts",
+  "method": "percentile bootstrap of the per-episode mean (LL combo, held-out test)",
+  "interpretation": "Quantifies test-set sampling uncertainty for a single training seed. Does NOT quantify seed-level (training) variability.",
+  "bootstrap_resamples": 10000,
+  "seed": 20240703,
+  "confidence_level": 0.95,
+  "inputs": {
+    "mm_csv": "runs/mm_risk_sweep_all_test_24327065/results/mm_risk_sweep_all_test/mm_risk_sweep_all_test_episode_metrics.csv",
+    "ex_csv": "runs/exec_risk_sweep_all_test_24335903/results/exec_risk_sweep_all_test/exec_risk_sweep_all_test_episode_metrics.csv"
+  },
+  "episodes_per_rho": {
+    "mm": 4096,
+    "ex": 4096
+  },
+  "paired_contrasts": {
+    "method": "percentile bootstrap of the mean per-episode difference, pairing episodes by env_index; NaN pairs dropped (e.g. completion_step for never-completed episodes)",
+    "seed": 20240704,
+    "mm": [
+      [
+        "rho0",
+        "rho0p25"
+      ],
+      [
+        "rho0p25",
+        "rho0p5"
+      ],
+      [
+        "rho0",
+        "rho4"
+      ]
+    ],
+    "ex": [
+      [
+        "rho0",
+        "rho1"
+      ],
+      [
+        "rho0",
+        "rho4"
+      ],
+      [
+        "rho2",
+        "rho4"
+      ]
+    ]
+  },
+  "outputs": {
+    "mm": [
+      "results/MM_risk_sweep/bootstrap_ci/mm_risk_sweep_bootstrap_ci.csv",
+      "results/MM_risk_sweep/bootstrap_ci/mm_risk_test_summary_ci.tex",
+      "results/MM_risk_sweep/bootstrap_ci/mm_q2_vs_rho_ci.png",
+      "results/MM_risk_sweep/bootstrap_ci/mm_q2_vs_rho_ci.pdf",
+      "results/MM_risk_sweep/bootstrap_ci/mm_activity_collapse_ci.png",
+      "results/MM_risk_sweep/bootstrap_ci/mm_activity_collapse_ci.pdf",
+      "results/MM_risk_sweep/bootstrap_ci/mm_paired_contrasts.csv"
+    ],
+    "ex": [
+      "results/EX_risk_sweep/bootstrap_ci/exec_risk_sweep_bootstrap_ci.csv",
+      "results/EX_risk_sweep/bootstrap_ci/exec_risk_sweep_ll_ci.tex",
+      "results/EX_risk_sweep/bootstrap_ci/exec_rhoex_vs_remaining_risk_ci.png",
+      "results/EX_risk_sweep/bootstrap_ci/exec_rhoex_vs_remaining_risk_ci.pdf",
+      "results/EX_risk_sweep/bootstrap_ci/exec_rhoex_vs_slippage_ci.png",
+      "results/EX_risk_sweep/bootstrap_ci/exec_rhoex_vs_slippage_ci.pdf",
+      "results/EX_risk_sweep/bootstrap_ci/exec_paired_contrasts.csv"
+    ]
+  },
+  "additive_guarantee": "Only new files under bootstrap_ci/ are written; no existing thesis plots, thesis_plots summary CSVs, or thesis/figures/* are modified."
+}
