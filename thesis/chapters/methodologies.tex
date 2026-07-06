@@ -25,12 +25,12 @@ The AC reference policy follows the deterministic target trajectory of Equation~
     \max\{0,\, X_{t_k}-x_k\}.
     \label{eq:method_ac_order_mapping}
 \end{equation}
-The order side is determined by the execution task: buy tasks submit buy orders and sell tasks submit sell orders. The price-placement rule is kept modular, because the thesis does not study alternative AC order-placement variants; the AC reference enters the analysis as a schedule benchmark and as motivation for the execution reward design.
+The order side is determined by the execution task: buy tasks submit buy orders and sell tasks submit sell orders. Each child order is submitted as a marketable order: it crosses the spread and is filled against the displayed depth of the current order-book snapshot, walking successive price levels until the order is filled or the displayed liquidity is exhausted; any unfilled remainder stays in the actual remaining quantity \(X_{t_k}\) and is therefore carried into the next child order through Equation~\eqref{eq:method_ac_order_mapping}. The AC reference consequently pays the spread on every fill, a property that matters for the cost comparison in Chapter~\ref{chap:results}; it enters the analysis as a schedule benchmark and as motivation for the execution reward design.
 
 \subsection{Calibration and Evaluation Protocol for the Baselines}
 \label{subsec:classical_baseline_protocol}
 
-Both classical baselines follow the same chronological protocol as the learned agents. The model parameters are estimated on the training period: for AS, the volatility \(\hat{\sigma}\) from historical mid-price changes and the arrival parameters \(\hat{A}\) and \(\hat{k}\) from fill-frequency diagnostics; for AC, the volatility and the price-impact parameters. The free risk-aversion setting is then selected on the validation period --- the AS coefficient \(\gamma_{\mathrm{AS}}\) from a grid of candidate values, and the AC schedule urgency through the parameter \(\kappa T\). The selected configurations are finally evaluated, without further adjustment, on the held-out test period. This mirrors the train/validation/test protocol of the reinforcement-learning experiments (Chapter~\ref{chap:experiments}), so that classical and learned policies are compared on the same held-out data.
+Both classical baselines follow the same chronological protocol as the learned agents. The model parameters are estimated on the training period: for AS, the volatility \(\hat{\sigma}\) from historical mid-price changes and the arrival parameters \(\hat{A}\) and \(\hat{k}\) from fill-frequency diagnostics; for AC, the volatility and the price-impact parameters. The free risk-aversion setting is then selected on the validation period --- the AS coefficient \(\gamma_{\mathrm{AS}}\) from a grid of candidate values, and the AC schedule urgency through the parameter \(\kappa T\). The selected configurations are finally evaluated, without further adjustment, on the held-out test period. On the test period, the neighbouring risk settings are evaluated alongside the selected one, so that each classical risk--return or risk--cost frontier can be traced around it; the validation selection itself is never revised. The exact evaluation grids are specified in Section~\ref{sec:exp_classical_baselines}. This mirrors the train/validation/test protocol of the reinforcement-learning experiments (Chapter~\ref{chap:experiments}), so that classical and learned policies are compared on the same held-out data.
 
 In summary, the AS model motivates the use of squared inventory \(Q_t^2\) as the market-making risk variable, and the AC model motivates the use of squared remaining quantity \(X_t^2\) for execution, since its execution-risk term of Equation~\eqref{eq:ac_variance_short} is quadratic in the remaining quantities. The next section builds these two variables into the rewards of the learned agents.
 
@@ -87,7 +87,20 @@ Let \(Q_t\) denote the market maker's inventory after the trades in step \(t\) h
     \rho_{\mathrm{MM}} Q_t^2 ,
     \label{eq:mm_risk_reward}
 \end{equation}
-where \(r^{\mathrm{MM}}_{t,\mathrm{base}}\) is the original market-making reward of the environment, kept unchanged throughout. Penalising \(Q_t^2\) discourages large inventory magnitudes without assigning a preferred direction to the position, so \(\rho_{\mathrm{MM}}\) is directly interpretable as the strength of market-maker inventory-risk aversion.
+where \(r^{\mathrm{MM}}_{t,\mathrm{base}}\) is the original market-making reward of the environment, kept unchanged throughout. It is an asymmetrically damped profit-and-loss reward in the family of Spooner et al.~\cite{spooner_market_2018}. With all prices measured in ticks and \(m_t\) the mid-price at the end of step \(t\), it consists of a spread-capture term, a maker rebate, and a damped inventory-PnL term:
+\begin{equation}
+    r^{\mathrm{MM}}_{t,\mathrm{base}}
+    =
+    \sum_{i \in \mathrm{buys}_t} (m_t - p_i)\, q_i
+    \;+\;
+    \sum_{i \in \mathrm{sells}_t} (p_i - m_t)\, q_i
+    \;+\;
+    \mathrm{Rebate}_t
+    \;+\;
+    \gamma_{\mathrm{d}}\big(G_t - \max(0,\, \eta_{\mathrm{d}}\, G_t)\big),
+    \label{eq:mm_base_reward}
+\end{equation}
+where \(p_i\) and \(q_i\) are the price and size of the agent's \(i\)-th fill in step \(t\), \(\mathrm{Rebate}_t\) is a maker rebate of \(0.4\) basis points on the notional value of passively received fills, and \(G_t = Q_{t-1}\,(m_t - m_{t-1})\) is the mark-to-market inventory PnL over the step. The damping constants \(\gamma_{\mathrm{d}} = 0.1\) and \(\eta_{\mathrm{d}} = 0.6\) weight inventory losses by \(0.1\) and inventory gains by \(0.04\), so the base reward pays primarily for buying below and selling above the mid, counts speculative inventory gains at a reduced weight, and weighs inventory losses \(2.5\) times more heavily than gains. This mild asymmetric damping is part of the fixed base task inherited from the framework; the quadratic penalty of Equation~\eqref{eq:mm_risk_reward} is the only term varied in the experiments. Penalising \(Q_t^2\) discourages large inventory magnitudes without assigning a preferred direction to the position, so \(\rho_{\mathrm{MM}}\) is directly interpretable as the strength of market-maker inventory-risk aversion.
 
 \subsection{Execution Agent: Remaining-Quantity Penalty}
 \label{sec:method_exec_risk}
@@ -111,5 +124,18 @@ where the base reward is composed of an execution-advantage term and a drift ter
     \label{eq:exec_base_reward}
 \end{equation}
 and is kept fixed across all runs; the configuration values are given in Section~\ref{sec:exp_exec_risk_sweep}.
+
+Both components compare the agent's fills with market prices, in ticks. Let \(d\) denote the task direction (\(+1\) for sell tasks, \(-1\) for buy tasks), let \(p_i\) and \(q_i\) be the price and size of the agent's \(i\)-th fill in step \(t\), let \(n_t = \sum_i q_i\) be the quantity filled in the step, and let \(\bar{p}_t\) be the volume-weighted average price of all other market participants' trades during step \(t\) (the step's average mid-price if there are none). Then
+\begin{equation}
+    \mathrm{Advantage}_t
+    =
+    d \Big( \textstyle\sum_i p_i\, q_i - \bar{p}_t\, n_t \Big),
+    \qquad
+    \mathrm{Drift}_t
+    =
+    d\, n_t \left( \bar{p}_t - m_0 \right),
+    \label{eq:exec_base_components}
+\end{equation}
+where \(m_0\) is the arrival mid-price of the episode. The advantage term rewards filling at prices better than what the rest of the market trades at during the same step; the drift term rewards trading when prices have moved favourably relative to arrival. Together they decompose arrival slippage: for \(\lambda_{\mathrm{drift}} = 1\), the episode sum of the two terms reduces to the slippage proxy used in the evaluation (Equation~\eqref{eq:slippage_proxy}), while the thesis setting \(\lambda_{\mathrm{drift}} = 0.1\) keeps the full advantage signal and only a tenth of the timing signal.
 
 One accounting detail is important. The environment already contains a terminal non-completion mechanism: any quantity that remains unfinished at the end of an episode is valued through a fictional terminal fill at an unfavourable price beyond the far touch. This mechanism is retained, because it represents the cost of failing to complete the parent order, and it is not added a second time as an explicit scalar penalty in Equation~\eqref{eq:exec_rl_reward}. Accordingly, \(X_t\) is measured before this terminal accounting adjustment: the terminal non-completion cost enters through the base reward, while \(\rho_{\mathrm{EX}}\) controls only the running cost of carrying unfinished quantity during the episode.

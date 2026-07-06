@@ -21,7 +21,11 @@
     "results/AC_vs_EX_comparison/thesis_plots/04_ex_execution_style_decomposition.png",
     "results/AC_vs_EX_comparison/thesis_plots/04_ex_execution_style_decomposition.pdf",
     "results/AC_vs_EX_comparison/thesis_plots/05_distribution_comparison.png",
-    "results/AC_vs_EX_comparison/thesis_plots/05_distribution_comparison.pdf"
+    "results/AC_vs_EX_comparison/thesis_plots/05_distribution_comparison.pdf",
+    "results/AC_vs_EX_comparison/thesis_plots/06_schedule_comparison.png",
+    "results/AC_vs_EX_comparison/thesis_plots/06_schedule_comparison.pdf",
+    "results/AC_vs_EX_comparison/thesis_plots/07_cost_of_urgency.png",
+    "results/AC_vs_EX_comparison/thesis_plots/07_cost_of_urgency.pdf"
   ],
   "tables": {
     "policy_summary": "results/AC_vs_EX_comparison/thesis_plots/ac_vs_ex_policy_summary.csv",

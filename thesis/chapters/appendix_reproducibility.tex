@@ -151,19 +151,24 @@ Table~\ref{tab:app_rho_values} lists the exact coefficient values used in the tr
         Restored checkpoint & final saved checkpoint of the run \\
         \midrule
         Baseline market maker & Avellaneda--Stoikov-style quoting rule \\
-        \quad normalised risk aversion & 0.25 \\
+        \quad risk aversion \(\gamma_{\mathrm{AS}}\) & 0.25 (dimensionless, Section~\ref{subsec:exp_pairings}) \\
         \quad arrival parameter \(\hat{k}\) & 0.61 \\
-        \quad variance parameter \(\hat{\sigma}^2\) & 280 (environment price units) \\
+        \quad variance parameter \(\hat{\sigma}^2\) & 280 (squared environment price units) \\
         \quad quote size & 10 shares per side \\
         \quad horizon term & remaining episode fraction \((T-t)/T\), \(T = 64\) \\
         Baseline execution agent & TWAP-style schedule \\
         \quad per-step quantity & \(\lceil X_t / \text{steps remaining} \rceil\) \\
         \quad order placement & far touch \\
         \midrule
-        Execution base-reward constants & \\
+        Market-maker base-reward constants & Equation~\eqref{eq:mm_base_reward} \\
+        \quad spread-PnL reference price & end-of-step mid-price \\
+        \quad maker rebate & 0.4 bp of passively filled notional \\
+        \quad damping constants \((\gamma_{\mathrm{d}},\, \eta_{\mathrm{d}})\) & (0.1, 0.6) \\
+        \midrule
+        Execution base-reward constants & Equation~\eqref{eq:exec_base_components} \\
         \quad drift weight \(\lambda_{\mathrm{drift}}\) & 0.1 \\
         \quad terminal fill placement & 3 ticks beyond the far touch \\
-        \quad advantage reference price & far touch \\
+        \quad benchmark price \(\bar{p}_t\) & step VWAP of other participants' trades \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -171,12 +176,12 @@ Table~\ref{tab:app_rho_values} lists the exact coefficient values used in the tr
 \section{Test Tables with Bootstrap Confidence Intervals}
 \label{app:ci_tables}
 
-Table~\ref{tab:app_mm_risk_ci} repeats the market-maker risk-sweep summary of
-Table~\ref{tab:mm_risk_test_summary} with \(95\%\) percentile-bootstrap confidence intervals over
-the \(4096\) held-out test episodes per coefficient
-(Section~\ref{sec:exp_statistical_uncertainty}), and additionally reports mean absolute
-inventory. The intervals quantify test-set sampling uncertainty for a single training run per
-coefficient; they do not capture seed-level variability.
+Tables~\ref{tab:app_mm_risk_ci} and~\ref{tab:app_exec_risk_ci} repeat the risk-sweep summaries
+of Table~\ref{tab:mm_risk_test_summary} and Table~\ref{tab:exec_risk_sweep_ll} with \(95\%\)
+percentile-bootstrap confidence intervals over the \(4096\) held-out test episodes per
+coefficient (Section~\ref{sec:exp_statistical_uncertainty}); the market-maker table additionally
+reports mean absolute inventory. The intervals quantify test-set sampling uncertainty for a single
+training run per coefficient; they do not capture seed-level variability.
 
 \begin{table}[htbp]
     \centering
@@ -227,6 +232,112 @@ coefficient; they do not capture seed-level variability.
         \(1.00\) & \shortstack{$95.78\%$\\[-1pt]{\scriptsize $[95.72\%,\,95.84\%]$}} & \shortstack{$0.17\%$\\[-1pt]{\scriptsize $[0.16\%,\,0.19\%]$}} \\
         \(2.00\) & \shortstack{$97.23\%$\\[-1pt]{\scriptsize $[97.18\%,\,97.28\%]$}} & \shortstack{$0.10\%$\\[-1pt]{\scriptsize $[0.09\%,\,0.11\%]$}} \\
         \(4.00\) & \shortstack{$97.97\%$\\[-1pt]{\scriptsize $[97.93\%,\,98.02\%]$}} & \shortstack{$0.07\%$\\[-1pt]{\scriptsize $[0.07\%,\,0.08\%]$}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Execution risk sweep, learned--learned test evaluation, with \(95\%\)
+    percentile-bootstrap confidence intervals in brackets. Columns, units, and metric definitions
+    as in Table~\ref{tab:exec_risk_sweep_ll}.}
+    \label{tab:app_exec_risk_ci}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        \(\rho_{\mathrm{EX}}/\rho^\star_{\mathrm{EX}}\) &
+        Mean \(X^2\) &
+        Final \(X_T\) &
+        Completion &
+        Completion step &
+        Sum slippage \\
+        \midrule
+        \(0.00\) & \shortstack{$88505.37$\\[-1pt]{\scriptsize $[87558.82,\,89459.77]$}} & \shortstack{$4.51$\\[-1pt]{\scriptsize $[3.70,\,5.37]$}} & \shortstack{$95.26\%$\\[-1pt]{\scriptsize $[94.58\%,\,95.90\%]$}} & \shortstack{$45.15$\\[-1pt]{\scriptsize $[44.84,\,45.46]$}} & \shortstack{$-881.28$\\[-1pt]{\scriptsize $[-1081.78,\,-688.98]$}} \\
+        \(0.25\) & \shortstack{$69991.15$\\[-1pt]{\scriptsize $[69247.84,\,70755.42]$}} & \shortstack{$2.16$\\[-1pt]{\scriptsize $[1.57,\,2.80]$}} & \shortstack{$97.73\%$\\[-1pt]{\scriptsize $[97.27\%,\,98.17\%]$}} & \shortstack{$42.27$\\[-1pt]{\scriptsize $[41.98,\,42.56]$}} & \shortstack{$-878.03$\\[-1pt]{\scriptsize $[-1056.10,\,-696.95]$}} \\
+        \(0.50\) & \shortstack{$65960.29$\\[-1pt]{\scriptsize $[65233.90,\,66681.04]$}} & \shortstack{$1.46$\\[-1pt]{\scriptsize $[0.98,\,2.02]$}} & \shortstack{$98.36\%$\\[-1pt]{\scriptsize $[97.97\%,\,98.75\%]$}} & \shortstack{$41.47$\\[-1pt]{\scriptsize $[41.18,\,41.76]$}} & \shortstack{$-871.56$\\[-1pt]{\scriptsize $[-1048.45,\,-693.38]$}} \\
+        \(0.75\) & \shortstack{$63332.27$\\[-1pt]{\scriptsize $[62596.94,\,64067.90]$}} & \shortstack{$1.63$\\[-1pt]{\scriptsize $[1.14,\,2.23]$}} & \shortstack{$98.32\%$\\[-1pt]{\scriptsize $[97.92\%,\,98.68\%]$}} & \shortstack{$37.43$\\[-1pt]{\scriptsize $[37.14,\,37.73]$}} & \shortstack{$-895.66$\\[-1pt]{\scriptsize $[-1071.04,\,-716.84]$}} \\
+        \(1.00\) & \shortstack{$62686.15$\\[-1pt]{\scriptsize $[61954.08,\,63414.21]$}} & \shortstack{$1.49$\\[-1pt]{\scriptsize $[1.03,\,2.04]$}} & \shortstack{$98.27\%$\\[-1pt]{\scriptsize $[97.85\%,\,98.66\%]$}} & \shortstack{$39.57$\\[-1pt]{\scriptsize $[39.27,\,39.87]$}} & \shortstack{$-880.40$\\[-1pt]{\scriptsize $[-1053.76,\,-706.26]$}} \\
+        \(2.00\) & \shortstack{$61600.99$\\[-1pt]{\scriptsize $[60883.98,\,62341.84]$}} & \shortstack{$1.31$\\[-1pt]{\scriptsize $[0.84,\,1.86]$}} & \shortstack{$98.63\%$\\[-1pt]{\scriptsize $[98.27\%,\,98.97\%]$}} & \shortstack{$36.16$\\[-1pt]{\scriptsize $[35.86,\,36.45]$}} & \shortstack{$-897.22$\\[-1pt]{\scriptsize $[-1070.37,\,-723.66]$}} \\
+        \(4.00\) & \shortstack{$36593.29$\\[-1pt]{\scriptsize $[36177.51,\,37023.49]$}} & \shortstack{$0.33$\\[-1pt]{\scriptsize $[0.05,\,0.73]$}} & \shortstack{$99.85\%$\\[-1pt]{\scriptsize $[99.73\%,\,99.95\%]$}} & \shortstack{$25.01$\\[-1pt]{\scriptsize $[24.79,\,25.23]$}} & \shortstack{$-917.74$\\[-1pt]{\scriptsize $[-1051.96,\,-783.94]$}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Fixed-Counterparty Check Tables}
+\label{app:pairing_tables}
+
+Tables~\ref{tab:app_mm_lb} and~\ref{tab:app_ex_bl} tabulate the fixed-counterparty checks
+referenced in Sections~\ref{sec:mm_risk_results} and~\ref{sec:results_exec_risk}: each learned
+policy is evaluated against the identical fixed baseline counterparty of
+Section~\ref{subsec:exp_pairings}, on the same seeded test episodes as the learned--learned
+tables. The last row of each table gives the fully fixed \(\mathrm{BB}\) pairing, which contains
+no learned policy and is identical for every coefficient. Sampling uncertainty is comparable to
+that of the corresponding learned--learned tables (Tables~\ref{tab:app_mm_risk_ci}
+and~\ref{tab:app_exec_risk_ci}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Market-maker risk sweep under the \(\mathrm{LB}\) pairing: every learned market
+    maker faces the identical fixed TWAP execution baseline. Means over \(4096\) held-out test
+    episodes; columns and units as in Table~\ref{tab:mm_risk_test_summary}; the horizontal rule
+    marks the regime change of Section~\ref{sec:mm_risk_results}. The last row is the
+    \(\mathrm{BB}\) pairing, with the fixed baseline policy in the market-making seat.}
+    \label{tab:app_mm_lb}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        \(\rho_{\mathrm{MM}}/\rho_{\mathrm{MM}}^\star\) &
+        Final \(PV\) &
+        Mean \(Q^2\) &
+        Max \(|Q|\) &
+        Max drawdown &
+        No-trade rate &
+        Market share \\
+        \midrule
+        \(0.00\) & $67.52$ & $245.05$ & $32.60$ & $339.84$ & $4.23\%$ & $8.04\%$ \\
+        \(0.10\) & $67.26$ & $137.27$ & $25.51$ & $255.94$ & $4.92\%$ & $7.11\%$ \\
+        \(0.25\) & $66.80$ & $122.23$ & $24.43$ & $238.64$ & $4.96\%$ & $6.76\%$ \\
+        \midrule
+        \(0.50\) & $-2.76$ & $0.60$ & $3.11$ & $5.80$ & $95.85\%$ & $0.13\%$ \\
+        \(0.75\) & $-1.80$ & $0.38$ & $2.19$ & $3.69$ & $96.94\%$ & $0.09\%$ \\
+        \(1.00\) & $-2.77$ & $0.58$ & $2.93$ & $5.63$ & $95.76\%$ & $0.12\%$ \\
+        \(2.00\) & $-1.41$ & $0.31$ & $1.83$ & $2.99$ & $97.23\%$ & $0.07\%$ \\
+        \(4.00\) & $-0.93$ & $0.23$ & $1.39$ & $2.15$ & $97.96\%$ & $0.05\%$ \\
+        \midrule
+        \(\mathrm{BB}\) & $106.87$ & $155.69$ & $31.86$ & $269.70$ & $6.96\%$ & $11.26\%$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Execution risk sweep under the \(\mathrm{BL}\) pairing: every learned execution
+    policy faces the identical fixed baseline market maker. Means over \(4096\) held-out test
+    episodes; columns and units as in Table~\ref{tab:exec_risk_sweep_ll}. The last row is the
+    \(\mathrm{BB}\) pairing, with the fixed TWAP schedule in the execution seat.}
+    \label{tab:app_ex_bl}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        \(\rho_{\mathrm{EX}}/\rho^\star_{\mathrm{EX}}\) &
+        Mean \(X^2\) &
+        Final \(X_T\) &
+        Completion &
+        Completion step &
+        Sum slippage \\
+        \midrule
+        \(0.00\) & $88{,}181$ & $3.3$ & $95.8\%$ & $45.0$ & $-971$ \\
+        \(0.25\) & $69{,}649$ & $1.2$ & $98.4\%$ & $42.3$ & $-967$ \\
+        \(0.50\) & $65{,}560$ & $0.8$ & $99.1\%$ & $41.2$ & $-967$ \\
+        \(0.75\) & $63{,}042$ & $1.0$ & $98.7\%$ & $37.3$ & $-985$ \\
+        \(1.00\) & $62{,}515$ & $1.0$ & $98.5\%$ & $39.4$ & $-973$ \\
+        \(2.00\) & $61{,}353$ & $0.8$ & $99.1\%$ & $36.0$ & $-984$ \\
+        \(4.00\) & $36{,}709$ & $0.3$ & $99.9\%$ & $25.0$ & $-981$ \\
+        \midrule
+        \(\mathrm{BB}\) & $113{,}718$ & $0.5$ & $92.4\%$ & $64.0$ & $-758$ \\
         \bottomrule
     \end{tabular}
 \end{table}

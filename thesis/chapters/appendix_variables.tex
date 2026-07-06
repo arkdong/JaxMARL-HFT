@@ -1,0 +1,145 @@
+\chapter{Notation and Variables}
+\label{app:variables}
+
+This appendix lists the main variables, coefficients, metrics, and short labels used throughout the thesis. Where a symbol is overloaded in different contexts, the description states the relevant use.
+
+{\small
+\begin{longtable}{p{0.24\linewidth}p{0.68\linewidth}}
+    \caption{Variables and short descriptions used in the thesis.}
+    \label{tab:app_variables} \\
+    \toprule
+    Short name & Short description \\
+    \midrule
+    \endfirsthead
+
+    \caption[]{Variables and short descriptions used in the thesis (continued).} \\
+    \toprule
+    Short name & Short description \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{2}{r}{\footnotesize Continued on next page} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    \multicolumn{2}{l}{\textit{Limit-order-book and market-making notation}} \\
+    \(t\) & Decision time or time index within an episode. \\
+    \(T\) & Episode or model horizon; in the experiments \(T=64\) decision steps. \\
+    \(b_t\) & Best bid price at time \(t\). \\
+    \(a_t\) & Best ask price at time \(t\). \\
+    \(m_t\) & Mid-price at time \(t\), \(m_t=(a_t+b_t)/2\). \\
+    \(m_0\) & Arrival mid-price; reference price in the slippage proxy and the execution drift term. \\
+    \(C_t\) & Market maker's cash account at time \(t\). \\
+    \(Q_t\) & Market maker's inventory after step \(t\). \\
+    \(Q_t^2\) & Squared inventory, the market maker's quadratic risk variable. \\
+    \(|Q_t|\) & Absolute inventory magnitude. \\
+    \(PV_t\) & Marked-to-market portfolio value, \(PV_t=C_t+Q_t m_t\). \\
+    \(PV_T\) & Final portfolio value at the terminal step. \\
+    \(\overline{Q^2}\) & Episode mean squared inventory, \(\frac{1}{T}\sum_{t=1}^{T}Q_t^2\). \\
+    \(h_t\) & Current half-spread rounded up to a whole tick in the discrete market-maker action set. \\
+    \(k_b\) & Market-maker bid offset, expressed in half-spreads. \\
+    \(k_a\) & Market-maker ask offset, expressed in half-spreads. \\
+    \(p^b_t\) & Bid quote posted by the Avellaneda--Stoikov policy. \\
+    \(p^a_t\) & Ask quote posted by the Avellaneda--Stoikov policy. \\
+    \(r_t\) (AS) & Avellaneda--Stoikov reservation price at time \(t\). \\
+    \(\psi_t\) & Avellaneda--Stoikov total quoted spread. \\
+    \(\gamma_{\mathrm{AS}}\) & Avellaneda--Stoikov risk-aversion parameter. \\
+    \(\hat{\gamma}_{\mathrm{AS}}\) & Validation-selected Avellaneda--Stoikov risk-aversion setting. \\
+    \(\sigma\) & Price volatility parameter in the classical models. \\
+    \(\hat{\sigma}\) & Estimated volatility used by the classical reference policies. \\
+    \(\lambda(\delta)\) & Passive-order arrival intensity at quote distance \(\delta\). \\
+    \(\delta\) & Quote distance from the reference price in the arrival-intensity model. \\
+    \(A\) & Arrival-intensity scale parameter in the Avellaneda--Stoikov model. \\
+    \(\hat{A}\) & Estimated arrival-intensity scale. \\
+    \(k\) (AS) & Arrival-intensity decay parameter in \(\lambda(\delta)=Ae^{-k\delta}\). \\
+    \(\hat{k}\) & Estimated arrival-intensity decay parameter. \\
+
+    \midrule
+    \multicolumn{2}{l}{\textit{Order-execution notation}} \\
+    \(X_t\) & Execution agent's remaining task quantity after step \(t\). \\
+    \(X_t^2\) & Squared remaining quantity, the execution agent's quadratic risk variable. \\
+    \(X_0\) & Initial parent-order quantity; in the experiments \(X_0=600\) shares. \\
+    \(X_T\) & Terminal unfinished quantity before the fictional terminal fill. \\
+    \(\overline{X^2}\) & Episode mean squared remaining quantity, \(\frac{1}{T}\sum_{t=1}^{T}X_t^2\). \\
+    \(x_k\) & Almgren--Chriss target remaining quantity after interval \(k\). \\
+    \(x_0\) & Initial remaining quantity in the Almgren--Chriss schedule. \\
+    \(x_N\) & Terminal remaining quantity in the Almgren--Chriss schedule, set to zero. \\
+    \(n_k\) & Quantity traded in Almgren--Chriss interval \(k\), \(n_k=x_{k-1}-x_k\). \\
+    \(N\) & Number of intervals in the Almgren--Chriss horizon. \\
+    \(\tau\) & Length of one Almgren--Chriss interval. \\
+    \(t_k\) & Time associated with interval \(k\) in the Almgren--Chriss schedule. \\
+    \(E(x)\) & Expected implementation shortfall of an execution trajectory. \\
+    \(V(x)\) & Almgren--Chriss execution-risk term, \(\sigma^2\tau\sum_{k=1}^{N}x_k^2\). \\
+    \(\lambda_{\mathrm{AC}}\) & Almgren--Chriss execution risk-aversion parameter. \\
+    \(\eta\) & Temporary impact parameter in the Almgren--Chriss urgency approximation. \\
+    \(\kappa\) & Almgren--Chriss urgency parameter. \\
+    \(\kappa T\) & Normalised Almgren--Chriss urgency setting used in the baseline sweep. \\
+    \(\hat{\lambda}\) & Normalised Almgren--Chriss risk-aversion setting; \(\kappa T = 8\hat{\lambda}\) in the baseline evaluation. \\
+    \(\kappa_{\mathrm{eff}}\) & Effective urgency of the AC schedule matched to a learned execution policy. \\
+    \(q^{\mathrm{child}}_k\) & Child-order quantity implied by the Almgren--Chriss target at interval \(k\). \\
+    \(q\) & Submitted execution order size in the discrete action set. \\
+    \(m\) & Execution action size tier index for \(\{10,20,50\}\) shares. \\
+    \(p\) & Execution action price-level index for \(\{\mathrm{FT},\mathrm{M},\mathrm{NT},\mathrm{PP}\}\). \\
+    FT & Far-touch price level; the order crosses the spread. \\
+    M & Mid-price price level. \\
+    NT & Near-touch price level on the agent's own side of the book. \\
+    PP & Passive price level, one tick behind the near touch. \\
+
+    \midrule
+    \multicolumn{2}{l}{\textit{Reinforcement-learning rewards and policies}} \\
+    \(o_t\) & Agent observation at time \(t\). \\
+    \(a_t\) (RL) & Action chosen by an agent at time \(t\). \\
+    \(r_t\) (RL) & Reward received at time \(t\). \\
+    \(\pi_\theta(a_t\mid o_t)\) & Policy with parameters \(\theta\), mapping observations to an action distribution. \\
+    \(\theta\) & Parameters of a policy network. \\
+    \(r_{t,\mathrm{base}}\) & Base reward before adding a quadratic risk penalty. \\
+    \(r^{\mathrm{MM}}_t\) & Market-maker risk-sensitive reward at time \(t\). \\
+    \(r^{\mathrm{EX}}_t\) & Execution-agent risk-sensitive reward at time \(t\). \\
+    \(r^{\mathrm{MM}}_{t,\mathrm{base}}\) & Original market-maker base reward, Equation~\eqref{eq:mm_base_reward}. \\
+    \(r^{\mathrm{EX}}_{t,\mathrm{base}}\) & Original execution-agent base reward, Equations~\eqref{eq:exec_base_reward} and~\eqref{eq:exec_base_components}. \\
+    \(G_t\) & Market-maker inventory PnL over step \(t\), \(G_t = Q_{t-1}(m_t - m_{t-1})\), damped in the base reward. \\
+    \(\gamma_{\mathrm{d}}\) & Damping scale of the market-maker inventory-PnL term (\(0.1\)). \\
+    \(\eta_{\mathrm{d}}\) & Asymmetric damping constant of the market-maker inventory-PnL term (\(0.6\)). \\
+    \(\mathrm{Rebate}_t\) & Maker rebate on passively received fills in the market-maker base reward. \\
+    \(\bar{p}_t\) & Volume-weighted average price of other market participants' trades in step \(t\). \\
+    \(n_t\) & Quantity filled by the execution agent in step \(t\). \\
+    \(v_t\) & Generic risk variable in the quadratic reward; \(Q_t\) for market making and \(X_t\) for execution. \\
+    \(\rho\) & Generic scalar risk coefficient multiplying \(v_t^2\). \\
+    \(\rho_{\mathrm{MM}}\) & Market-maker inventory-risk coefficient. \\
+    \(\rho_{\mathrm{EX}}\) & Execution-agent remaining-quantity risk coefficient. \\
+    \(\rho^\star\) & Calibrated reference risk coefficient from validation rollouts. \\
+    \(\rho^\star_{\mathrm{MM}}\) & Calibrated reference coefficient for the market maker. \\
+    \(\rho^\star_{\mathrm{EX}}\) & Calibrated reference coefficient for the execution agent. \\
+    \(\lambda_{\mathrm{drift}}\) & Drift-term weight in the execution base reward. \\
+    \(\mathrm{Advantage}_t\) & Execution base-reward component: fill value relative to the step VWAP \(\bar{p}_t\). \\
+    \(\mathrm{Drift}_t\) & Execution base-reward timing component relative to the arrival mid-price \(m_0\). \\
+    \(e\) & Validation or test episode index. \\
+    \(\mathbb{E}_e[\cdot]\) & Average over episodes. \\
+    \(\varepsilon\) & Small numerical constant in the \(\rho^\star\) calibration denominator. \\
+
+    \midrule
+    \multicolumn{2}{l}{\textit{Evaluation metrics and experimental labels}} \\
+    \(S\) & Direction-normalised execution slippage proxy in tick\(\times\)share units. \\
+    \(p_i\) & Price of the \(i\)-th execution fill. \\
+    \(q_i\) & Quantity of the \(i\)-th execution fill. \\
+    \(d\) & Direction factor in the slippage proxy; \(+1\) for sell tasks and \(-1\) for buy tasks. \\
+    \(i\) & Fill index in the slippage calculation. \\
+    \(M\) & Set of coefficient multipliers used in the combined risk grid. \\
+    \((\rho_{\mathrm{MM}},\rho_{\mathrm{EX}})\) & Joint pair of market-maker and execution-agent risk coefficients. \\
+    \(\rho_{\mathrm{MM}}/\rho^\star_{\mathrm{MM}}\) & Market-maker coefficient expressed as a multiple of its calibrated reference value. \\
+    \(\rho_{\mathrm{EX}}/\rho^\star_{\mathrm{EX}}\) & Execution-agent coefficient expressed as a multiple of its calibrated reference value. \\
+    L & Learned policy in an evaluation pairing. \\
+    B & Fixed baseline policy in an evaluation pairing. \\
+    LL & Learned market maker evaluated with its co-trained learned execution agent. \\
+    LB & Learned market maker evaluated against the fixed baseline execution agent. \\
+    BL & Fixed baseline market maker evaluated against a learned execution agent. \\
+    BB & Fixed baseline market maker evaluated against the fixed baseline execution agent. \\
+    CI & Confidence interval, reported as \(95\%\) percentile-bootstrap intervals unless stated otherwise. \\
+    \(\gamma\) & PPO discount factor. \\
+    \(\lambda\) (GAE) & Generalised Advantage Estimation parameter in PPO. \\
+    \(\epsilon\) (PPO) & PPO clipping parameter. \\
+\end{longtable}
+}

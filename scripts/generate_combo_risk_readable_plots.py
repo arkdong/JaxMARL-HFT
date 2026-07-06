@@ -130,23 +130,23 @@ CMAP_ORANGE = LinearSegmentedColormap.from_list(
     "thesis_orange", ["#FFF7ED", "#FDBA74", "#D97706", "#7C2D12"]
 )
 
-# Sized for the compiled thesis: heatmaps print at ~0.48 * 147mm, the
-# interaction figure at ~0.98 * 147mm, so fonts keep ~80% of their size.
-HEATMAP_SIZE = (3.5, 3.35)
-INTERACTION_SIZE = (7.1, 3.4)
+# Sized for the compiled thesis: heatmaps print at 0.41 * 147mm, the
+# interaction figure at 0.78 * 147mm, so fonts keep ~70-78% of their size.
+HEATMAP_SIZE = (3.05, 2.95)
+INTERACTION_SIZE = (6.5, 2.95)
 
 
 FIGURE_CAPTIONS = {
     "01_mm_q2_heatmap_readable": (
         "MM mean squared inventory over the combo grid (shares^2, log colour "
         "scale). rho_MM increases upward, rho_EX to the right; darker cells "
-        "are larger and every cell is annotated with its mean over 4096 "
-        "learned--learned test episodes."
+        "are larger and every cell is annotated with its mean +/- 95% CI over "
+        "4096 learned--learned test episodes."
     ),
     "02_ex_x2_heatmap_readable": (
         "EX mean squared remaining quantity over the combo grid (x10^3 "
         "shares^2, linear colour scale spanning the observed range). Values "
-        "fall to the right in every row."
+        "fall to the right in every row; annotations show mean +/- 95% CI."
     ),
     "03_mm_no_trade_heatmap_readable": (
         "MM no-trade rate with the colour domain anchored to 0-100%, so the "
@@ -173,6 +173,7 @@ PLOT_ANALYSIS_NOTES = [
     "The completion heatmap normalised colour to the observed min-max although the caption promised a fixed 90-100% domain; the readable version anchors completion to 90-100% and no-trade to 0-100%.",
     "The interaction figure coloured an ordered multiplier (0 -> 1) with categorical hues and showed no uncertainty; the readable version uses light-to-dark single-hue ramps (blue = rho_MM levels, orange = rho_EX levels), distinct markers per level, and 95% CI error bars.",
     "The final-PV and slippage heatmaps are dropped from the figure set: slippage cell means span only -849 to -899 with 95% CIs of +/-173 to +/-203, and final-PV differences in the active rows are similarly dominated by dispersion, so those numbers are better reported in the text and corner table.",
+    "Every heatmap cell now carries its 95% CI as a small second annotation line, so per-cell sampling uncertainty is visible without a separate appendix lookup; panels are sized down (~3in heatmaps, 6.5in interaction) to print at 0.41/0.78 of the text width.",
 ]
 
 
@@ -211,10 +212,7 @@ def configure_style() -> None:
             "ytick.labelsize": 10.2,
             "legend.fontsize": 9.6,
             "legend.title_fontsize": 9.8,
-            "legend.frameon": True,
-            "legend.framealpha": 0.96,
-            "legend.facecolor": "white",
-            "legend.edgecolor": COLORS["grid"],
+            "legend.frameon": False,
             "grid.color": COLORS["grid"],
             "grid.linewidth": 0.8,
             "grid.alpha": 0.9,
@@ -347,6 +345,8 @@ def plot_heatmap(
     log_scale: bool = False,
     vmin: float | None = None,
     vmax: float | None = None,
+    ci_grid: np.ndarray | None = None,
+    fmt_ci: Callable[[float], str] | None = None,
 ) -> list[str]:
     if log_scale:
         norm = LogNorm(vmin=np.nanmin(grid), vmax=np.nanmax(grid))
@@ -377,15 +377,37 @@ def plot_heatmap(
 
     for i in range(grid.shape[0]):
         for j in range(grid.shape[1]):
-            ax.text(
-                j,
-                i,
-                fmt(grid[i, j]),
-                ha="center",
-                va="center",
-                fontsize=11.0,
-                color=annotation_color(cmap, norm, grid[i, j]),
-            )
+            color = annotation_color(cmap, norm, grid[i, j])
+            if ci_grid is not None and fmt_ci is not None:
+                ax.text(
+                    j,
+                    i + 0.12,
+                    fmt(grid[i, j]),
+                    ha="center",
+                    va="center",
+                    fontsize=10.4,
+                    color=color,
+                )
+                ax.text(
+                    j,
+                    i - 0.26,
+                    f"±{fmt_ci(ci_grid[i, j])}",
+                    ha="center",
+                    va="center",
+                    fontsize=7.6,
+                    alpha=0.85,
+                    color=color,
+                )
+            else:
+                ax.text(
+                    j,
+                    i,
+                    fmt(grid[i, j]),
+                    ha="center",
+                    va="center",
+                    fontsize=10.4,
+                    color=color,
+                )
 
     fig.tight_layout(pad=0.4)
     return save_figure(fig, out_dir, stem, formats, dpi)
@@ -414,10 +436,10 @@ def plot_interaction_lines(
             q2[:, j],
             yerr=q2_ci[:, j],
             marker=LEVEL_MARKERS[j],
-            markersize=6.0,
+            markersize=5.5,
             markeredgecolor="white",
             markeredgewidth=0.8,
-            linewidth=2.0,
+            linewidth=1.8,
             capsize=2.5,
             elinewidth=1.0,
             color=RAMP_EX[j],
@@ -436,10 +458,10 @@ def plot_interaction_lines(
             x2[i, :] / 1000.0,
             yerr=x2_ci[i, :] / 1000.0,
             marker=LEVEL_MARKERS[i],
-            markersize=6.0,
+            markersize=5.5,
             markeredgecolor="white",
             markeredgewidth=0.8,
-            linewidth=2.0,
+            linewidth=1.8,
             capsize=2.5,
             elinewidth=1.0,
             color=RAMP_MM[i],
@@ -488,12 +510,29 @@ def fmt_q2(value: float) -> str:
     return f"{value:.2f}"
 
 
+def fmt_q2_ci(value: float) -> str:
+    if value >= 1:
+        return f"{value:.1f}"
+    return f"{value:.2f}"
+
+
 def fmt_thousands(value: float) -> str:
+    return f"{value / 1000.0:.1f}k"
+
+
+def fmt_thousands_ci(value: float) -> str:
     return f"{value / 1000.0:.1f}k"
 
 
 def fmt_pct(value: float) -> str:
     return f"{100.0 * value:.1f}%"
+
+
+def fmt_pct_ci(value: float) -> str:
+    pct = 100.0 * value
+    if pct < 0.1:
+        return f"{pct:.2f}pp"
+    return f"{pct:.1f}pp"
 
 
 def monotonicity_checks(summary: pd.DataFrame) -> dict[str, object]:
@@ -543,6 +582,8 @@ def main() -> None:
         formats=args.formats,
         dpi=args.dpi,
         log_scale=True,
+        ci_grid=cell_grid(summary, "mean_squared_inventory_ci95"),
+        fmt_ci=fmt_q2_ci,
     )
     outputs += plot_heatmap(
         cell_grid(summary, "mean_squared_remaining_qty_mean"),
@@ -552,6 +593,8 @@ def main() -> None:
         stem="02_ex_x2_heatmap_readable",
         formats=args.formats,
         dpi=args.dpi,
+        ci_grid=cell_grid(summary, "mean_squared_remaining_qty_ci95"),
+        fmt_ci=fmt_thousands_ci,
     )
     outputs += plot_heatmap(
         cell_grid(summary, "no_trade_rate_mm_mean"),
@@ -563,6 +606,8 @@ def main() -> None:
         dpi=args.dpi,
         vmin=0.0,
         vmax=1.0,
+        ci_grid=cell_grid(summary, "no_trade_rate_mm_ci95"),
+        fmt_ci=fmt_pct_ci,
     )
     outputs += plot_heatmap(
         cell_grid(summary, "completion_rate_mean"),
@@ -574,6 +619,8 @@ def main() -> None:
         dpi=args.dpi,
         vmin=0.90,
         vmax=1.0,
+        ci_grid=cell_grid(summary, "completion_rate_ci95"),
+        fmt_ci=fmt_pct_ci,
     )
     outputs += plot_interaction_lines(
         summary,
@@ -598,6 +645,7 @@ def main() -> None:
         ),
         "n_episodes_per_cell": int(summary["n_episodes"].iloc[0]),
         "grid_orientation": "origin lower: rho_MM increases upward, rho_EX to the right",
+        "cell_annotations": "mean with 95% CI second line in every heatmap cell",
         "fixed_color_domains": {
             "no_trade_rate_mm": [0.0, 1.0],
             "completion_rate": [0.90, 1.0],

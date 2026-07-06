@@ -19,7 +19,9 @@
     "results/AS_vs_MM_comparison/thesis_plots/04_learned_quote_skew_proxy.png",
     "results/AS_vs_MM_comparison/thesis_plots/04_learned_quote_skew_proxy.pdf",
     "results/AS_vs_MM_comparison/thesis_plots/05_distribution_comparison.png",
-    "results/AS_vs_MM_comparison/thesis_plots/05_distribution_comparison.pdf"
+    "results/AS_vs_MM_comparison/thesis_plots/05_distribution_comparison.pdf",
+    "results/AS_vs_MM_comparison/thesis_plots/06_mechanism_comparison.png",
+    "results/AS_vs_MM_comparison/thesis_plots/06_mechanism_comparison.pdf"
   ],
   "tables": {
     "policy_summary": "results/AS_vs_MM_comparison/thesis_plots/as_vs_mm_policy_summary.csv",

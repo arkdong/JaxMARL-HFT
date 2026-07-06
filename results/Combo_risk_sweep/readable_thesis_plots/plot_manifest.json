@@ -1,5 +1,6 @@
 {
   "aggregate_episode_csv": "/home/adong/JaxMARL-HFT/runs/combo_risk_all_test_24412321/results/combo_risk_sweep_all_test/combo_risk_all_test_episode_metrics.csv",
+  "cell_annotations": "mean with 95% CI second line in every heatmap cell",
   "combo": "LL",
   "dropped_figures": [
     "final_portfolio_value",

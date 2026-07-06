@@ -1,0 +1,35 @@
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+This thesis studied quadratic risk aversion in a two-agent HFT MARL setting. A market maker and an execution agent were trained concurrently with IPPO in JaxMARL-HFT, with risk introduced through two calibrated penalties: a squared-inventory penalty for the market maker (\(\rho_{\mathrm{MM}}\)) and a squared remaining-quantity penalty for the execution agent (\(\rho_{\mathrm{EX}}\)). The coefficients were varied first separately and then jointly, evaluated on a held-out test period, and compared against calibrated Avellaneda--Stoikov and Almgren--Chriss baselines. This chapter answers the research questions of Section~\ref{sec:research_questions} and closes with limitations and future work.
+
+\section{Answers to the Sub-Questions}
+
+\paragraph{Sub-question 1: market-making behaviour.}
+The response to \(\rho_{\mathrm{MM}}\) splits into two regimes (Section~\ref{sec:mm_risk_results}). Up to \(0.25\rho_{\mathrm{MM}}^\star\), the penalty works as intended: inventory risk roughly halves, drawdown falls by more than a quarter, portfolio value improves, and the agent keeps trading. From \(0.5\rho_{\mathrm{MM}}^\star\) onwards, inventory risk almost disappears, but only because the agent stops trading in over \(95\%\) of decision steps. The favourable value and drawdown numbers at large coefficients reflect inactivity, not better market making.
+
+\paragraph{Sub-question 2: execution behaviour.}
+The execution agent responds in the intended direction at every coefficient (Section~\ref{sec:results_exec_risk}). At the strongest setting, remaining-quantity risk falls by \(59\%\), the completion rate rises from \(95\%\) to nearly \(100\%\), and the order completes about \(20\) steps earlier. The agent achieves this through urgency: it replaces passive orders with mid-price and far-touch orders while remaining active throughout. The extra execution cost is small and never statistically distinguishable from zero.
+
+\paragraph{Sub-question 3: classical references.}
+The baselines show what each risk-reduction mechanism should look like. AS reduces inventory risk by \(22\%\) at no cost in return while quoting at every step; the learned market maker matches this only in its active regime, where it skews quotes against its inventory exactly as the AS reservation price prescribes, although it was never given that rule (Section~\ref{sec:as_vs_mm_comparison}). AC shows that front-loading stabilises execution cost but always raises its mean; the learned execution agent reproduces this front-loading but pays far less for it, because it can also choose where to place orders instead of always crossing the spread (Section~\ref{sec:ac_vs_ex_comparison}).
+
+\paragraph{Sub-question 4: behavioural mechanism.}
+The two agents give opposite answers. The execution penalty produces genuine risk control at every tested level: the task is done earlier and more reliably. The market-maker penalty produces genuine risk control only at moderate strength; beyond that, it is satisfied through withdrawal. A practical lesson follows: risk metrics are only meaningful when read together with activity and cost metrics, because both agents can reduce measured risk for the wrong reasons.
+
+\paragraph{Sub-question 5: interaction.}
+The two penalties remain effective and approximately separable when applied jointly (Section~\ref{sec:results_combo_risk}). Each coefficient controls its own risk variable at every level of the other, and the mechanisms are unchanged: inactivity for the market maker, urgency for the execution agent. Cross-effects are second-order and benign; risk is worst when both agents are risk-neutral, so either penalty already removes part of the risk faced by the other.
+
+\section{Answer to the Main Research Question}
+
+The main question asked how quadratic risk-aversion penalties affect the learned behaviour and risk--return trade-offs of the two agents in a shared limit-order-book environment. The answer is that quadratic penalties are effective and interpretable risk-aversion dials, but only within a bounded coefficient range, and that range depends on the task.
+
+For the execution agent, the penalty behaves as classical theory suggests across the whole tested range: it front-loads execution in the Almgren--Chriss sense at nearly no cost. For the market maker, the same functional form is well behaved only at moderate strength; past a threshold, the cheapest way to avoid inventory is to stop trading, and the learned policy finds it. The asymmetry has a simple explanation: the execution task forces activity, since unexecuted quantity is itself penalised, while nothing in the market maker's objective requires participation. Quadratic risk aversion therefore transfers from classical theory to a learned multi-agent setting, but not unconditionally: the coefficient scale must be calibrated, and evaluation must pair risk metrics with activity diagnostics to tell risk management apart from task abandonment. In the shared market, the two risk preferences coexist without interfering.
+
+\section{Limitations}
+
+Four limitations qualify these conclusions (Section~\ref{subsec:exp_interpretation}). First, each coefficient is a single training run, so its effect is bundled with counterparty co-adaptation and run-to-run PPO variation; the differently-seeded joint grid confirms the qualitative patterns, but the market maker's collapse threshold is established as a phenomenon, not a precise location. Second, all experiments use one stock and one period under a replay-based fill model in which agent orders do not move the background order flow, so the results describe this environment rather than live markets. Third, only quadratic penalties were studied; no comparison with other risk-sensitive objectives is made. Fourth, the classical baselines are mechanism references rather than competitors, since they use different information, actions, and replay conventions.
+
+\section{Future Work}
+
+Three extensions follow directly. Multi-seed replication of the market-maker sweep would localise the collapse threshold. Objective designs that make inactivity unattractive, such as quoting obligations or participation constraints, could force strong risk aversion to express itself through quoting rather than exit. Finally, the study could be broadened along the axes held fixed here: other risk objectives, more stocks and periods, environments with market impact, and cross-play between policies trained under different risk preferences.

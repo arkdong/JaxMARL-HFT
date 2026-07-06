@@ -8,18 +8,20 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{caption}
 \captionsetup{
     font=footnotesize,
     labelfont=bf
 }
 \usepackage{subcaption}
+\usepackage{placeins}
 
 % Title Page
 \title{A Controlled Study of Quadratic Risk Aversion in Multi-Agent Reinforcement Learning for Limit-Order-Book Trading}
 \author{Adam Ru Kun Dong}
-\supervisors{Sven Karbach}
-\signedby{Signees}
+\supervisors{Dr. Sven Karbach}
+\signedby{Dr. Dolly Sapra}
 
 \begin{document}
 \maketitle
@@ -27,7 +29,7 @@
 
 \begin{abstract}
 
-This thesis studies quadratic risk aversion in multi-agent reinforcement learning for high-frequency limit-order-book trading. Using JaxMARL-HFT, a market-making agent and an order-execution agent are trained concurrently with the Independent Proximal Policy Optimization (IPPO) algorithm. Risk sensitivity is introduced through configurable quadratic penalties: a squared-inventory penalty for the market maker and a running squared remaining-quantity penalty for the execution agent. The corresponding coefficients, $\rho_{\mathrm{MM}}$ and $\rho_{\mathrm{EX}}$, are calibrated on validation rollouts and varied in controlled sweeps to investigate how risk aversion affects learned behaviour and risk--return outcomes. Trained policies are evaluated out of sample with behavioural diagnostics and contextualised by classical Avellaneda--Stoikov and Almgren--Chriss reference baselines. The goal is to determine whether quadratic penalties lead to genuinely risk-aware trading behaviour, or mainly alter activity levels and execution patterns.
+This thesis studies quadratic risk aversion in multi-agent reinforcement learning for high-frequency limit-order-book trading. Using JaxMARL-HFT, a market-making agent and an order-execution agent are trained together with the Independent Proximal Policy Optimization (IPPO) algorithm. Risk aversion is added through two quadratic reward penalties: one on the market maker's squared inventory ($\rho_{\mathrm{MM}}$) and one on the execution agent's squared remaining quantity ($\rho_{\mathrm{EX}}$). The coefficients are calibrated on validation data and varied first one at a time and then together, and the trained policies are evaluated on a held-out test period alongside the classical Avellaneda--Stoikov and Almgren--Chriss models. The penalties work as risk-aversion dials, but only within a range that depends on the task. The execution agent becomes safer at every tested level: it completes the order earlier and more reliably, at no measurable extra cost. The market maker manages its inventory actively only at moderate coefficients; at stronger settings it avoids inventory by simply not trading. When both agents are risk-averse at the same time, each penalty still controls its own risk and the two barely interact. Risk metrics must therefore be read together with activity and cost measures to tell genuine risk control apart from reduced trading.
 \end{abstract}
 
 \tableofcontents
@@ -40,6 +42,7 @@ This thesis studies quadratic risk aversion in multi-agent reinforcement learnin
 \input{chapters/methodologies}
 \input{chapters/experiments}
 \input{chapters/results}
+\input{chapters/conclusion}
 
 
 \bibliographystyle{plain}
@@ -47,6 +50,7 @@ This thesis studies quadratic risk aversion in multi-agent reinforcement learnin
 
 \appendix
 \input{chapters/appendix_reproducibility}
+\input{chapters/appendix_variables}
 
 
 \end{document}

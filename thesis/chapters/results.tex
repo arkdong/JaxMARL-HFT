@@ -1,14 +1,12 @@
 \chapter{Results}
 \label{chap:results}
 
-This chapter reports the empirical results in three stages. Sections~\ref{sec:results-as-baseline} and~\ref{sec:classical-ac-baseline} first evaluate the two calibrated classical reference models --- Avellaneda--Stoikov for market making and Almgren--Chriss for execution --- on the held-out test period. These baselines come first because they set the yardsticks for the research question of Section~\ref{sec:research_questions}: each implements one well-understood classical risk-reduction mechanism, and the learned policies are subsequently judged against the behaviour of that mechanism. Sections~\ref{sec:mm_risk_results} and~\ref{sec:results_exec_risk} then report the learned risk sweeps for the market maker and the execution agent, with Sections~\ref{sec:as_vs_mm_comparison} and~\ref{sec:ac_vs_ex_comparison} comparing the learned agents directly against the classical baselines. Section~\ref{sec:results_combo_risk} closes the chapter with the joint sweep in which both agents are risk-averse simultaneously.
+This chapter reports the empirical results in three stages. Sections~\ref{sec:results-as-baseline} and~\ref{sec:classical-ac-baseline} first evaluate the two calibrated classical reference models on the held-out test period: Avellaneda--Stoikov for market making and Almgren--Chriss for execution. Each implements one well-understood risk-reduction mechanism, and these mechanisms are the yardsticks for the research question of Section~\ref{sec:research_questions}, which is why the baselines come first. Sections~\ref{sec:mm_risk_results} and~\ref{sec:results_exec_risk} then report the learned risk sweeps for the market maker and the execution agent, and Sections~\ref{sec:as_vs_mm_comparison} and~\ref{sec:ac_vs_ex_comparison} compare each learned agent with its classical counterpart. Section~\ref{sec:results_combo_risk} closes the chapter with the joint sweep in which both agents are risk-averse at the same time.
 
 \section{Classical Avellaneda--Stoikov Baseline}
 \label{sec:results-as-baseline}
 
-The Avellaneda--Stoikov (AS) policy is the classical reference for the market-making side of the research question. It manages inventory risk through a single mechanism: the reservation price of Equation~\eqref{eq:as_reservation_price_short} shifts the quote centre against the current position, while the policy keeps quoting on both sides at every decision step. Volatility and arrival-intensity parameters were fitted on the training period and \(\hat{\gamma}_{\mathrm{AS}}\) was selected on the validation period (Section~\ref{subsec:classical_baseline_protocol}); the multiples \(\{0, 0.25, 0.5, 1\}\times\hat{\gamma}_{\mathrm{AS}}\) were then evaluated on the 24 held-out AMZN test days. The \(\gamma_{\mathrm{AS}}=0\) case has no reservation-price shift and is identical to symmetric quoting.
-
-Quote skewing reduces inventory risk roughly in proportion to \(\gamma_{\mathrm{AS}}\). At the selected \(\hat{\gamma}_{\mathrm{AS}}\), mean squared inventory is \(22\%\) lower than under symmetric quoting (\(47.7\) versus \(61.4\)~shares\(^2\)). The paired day-level comparison in Figure~\ref{fig:as-paired-delta} shows the intermediate multiples in between (\(4\%\) and \(11\%\)) and that the reduction holds on 21--24 of the 24 test days, so it is not driven by a few favourable days. Average profitability is unaffected: mean final portfolio value stays at about \(-0.18\)~USD per episode at every multiple, and the paired difference at \(\hat{\gamma}_{\mathrm{AS}}\) is indistinguishable from zero (\(+0.001\), \(95\%\) CI \([-0.007, +0.009]\)). The policy also remains fully active throughout; only about \(0.7\%\) of its quotes are filled, but this is a property of the replay fill model, not of the policy.
+The Avellaneda--Stoikov (AS) policy is the classical reference for the market-making side of the research question. It manages inventory risk through a single mechanism: the reservation price of Equation~\eqref{eq:as_reservation_price_short} shifts the quote centre against the current position, while the policy keeps quoting on both sides at every decision step. Following the evaluation setup of Section~\ref{sec:exp_classical_baselines}, the multiples \(\{0, 0.25, 0.5, 1\}\times\hat{\gamma}_{\mathrm{AS}}\) of the validation-selected risk aversion are evaluated on the 24 held-out AMZN test days, with day-level paired comparisons. The \(\gamma_{\mathrm{AS}}=0\) case has no reservation-price shift and is identical to symmetric quoting.
 
 \begin{figure}[htbp]
     \centering
@@ -17,14 +15,18 @@ Quote skewing reduces inventory risk roughly in proportion to \(\gamma_{\mathrm{
     \label{fig:as-paired-delta}
 \end{figure}
 
-The AS baseline therefore shows what risk reduction through active inventory management looks like: lower inventory risk at no measurable cost in return, without giving up participation. Lower inventory alone is consequently not evidence of better market making. The question for the learned market makers of Section~\ref{sec:mm_risk_results} is whether they achieve the same while continuing to trade, or instead withdraw from the market; Section~\ref{sec:as_vs_mm_comparison} makes that comparison directly.
+Quote skewing reduces inventory risk roughly in proportion to \(\gamma_{\mathrm{AS}}\). At the selected \(\hat{\gamma}_{\mathrm{AS}}\), mean squared inventory is \(22\%\) lower than under symmetric quoting (\(47.7\) versus \(61.4\)~shares\(^2\)). The paired day-level comparison in Figure~\ref{fig:as-paired-delta} adds the intermediate multiples (reductions of \(4\%\) and \(11\%\)) and shows that the reduction holds on 21--24 of the 24 test days, so it is not driven by a few favourable days. Average profitability is unaffected: mean final portfolio value stays at about \(-0.18\)~USD per episode at every multiple, and the paired difference at \(\hat{\gamma}_{\mathrm{AS}}\) is indistinguishable from zero (\(+0.001\), \(95\%\) CI \([-0.007, +0.009]\)). The policy also remains fully active throughout; only about \(0.7\%\) of its quotes are filled, but this is a property of the replay fill model, not of AS itself.
+
+
+
+The AS baseline thus shows what risk reduction through active inventory management looks like: lower inventory risk at no measurable cost in return, and no loss of participation. By the same token, lower inventory alone is not evidence of better market making. The question for the learned market makers of Section~\ref{sec:mm_risk_results} is whether they reduce inventory the same way, by changing how they quote, or instead by withdrawing from the market; Section~\ref{sec:as_vs_mm_comparison} makes that comparison directly.
 
 \section{Classical Almgren--Chriss Baseline}
 \label{sec:classical-ac-baseline}
 
-This section establishes the classical execution yardstick: it measures what deterministic schedule front-loading \emph{alone} achieves in the replay environment, before any learning is involved. The Almgren--Chriss (AC) benchmark follows the target trajectory of Equation~\eqref{eq:method_ac_trajectory} for the remaining parent order, and its risk-neutral limiting case is a linear TWAP schedule. Its risk variable is the squared remaining quantity \(X_t^2\) --- exactly the quantity that the learned execution agent's penalty \(-\rho_{\mathrm{EX}} X_t^2\) targets (Section~\ref{sec:risk_reward_design}). Sweeping the schedule urgency therefore traces the classical answer to the execution-side research question: how much earlier completion does risk aversion buy, and at what cost in realised slippage? Like the AS baseline, the AC schedule is a mechanism reference rather than a competitor: it is derived under stylised price-impact assumptions, ignores the state of the book, and is evaluated in its own replay engine with its own slippage definition. Two findings emerge, and Section~\ref{sec:ac_vs_ex_comparison} builds on both when interpreting the learned execution policies: the classical risk knob works exactly as designed --- stronger risk aversion completes the order earlier and makes the realised cost markedly more stable --- but the risk-neutral TWAP schedule remains the cheapest on average, so classical risk reduction is paid for in expected cost, never rewarded.
+The Almgren--Chriss (AC) schedule is the classical reference for the execution side of the research question. Its risk variable is the squared remaining quantity \(X_t^2\), the same quantity the learned agent's penalty \(-\rho_{\mathrm{EX}} X_t^2\) targets (Section~\ref{sec:risk_reward_design}). Stronger risk aversion front-loads the deterministic trajectory of Equation~\eqref{eq:method_ac_trajectory}; its risk-neutral limit is a linear TWAP schedule. The validation period selected TWAP as the cheapest schedule, and, following the evaluation setup of Section~\ref{sec:exp_classical_baselines}, the test evaluation traces the full risk--cost frontier over the four urgency levels \(\kappa T \in \{0, 2, 4, 8\}\) on the 8{,}419 held-out AMZN test episodes. These are schedule parameters, not values of \(\rho_{\mathrm{EX}}\), and every schedule completes the order in full.
 
-Following the protocol of Section~\ref{subsec:classical_baseline_protocol}, the volatility and price-impact parameters were calibrated on the training period, and the schedule urgency was selected on the validation period, where the risk-neutral TWAP schedule achieved the lowest mean slippage. Because the object of interest here is the whole risk--cost frontier rather than the single selected schedule, the test evaluation nevertheless sweeps all four normalised risk-aversion levels \(\{0, 0.25, 0.5, 1\}\), which map to the schedule parameters \(\kappa T \in \{0, 2, 4, 8\}\), on the 8{,}419 held-out AMZN test execution episodes (600 shares, 64 decision steps). These are classical schedule parameters, not values of the reinforcement-learning coefficient \(\rho_{\mathrm{EX}}\). Every schedule completes the parent order in full, so the sweep varies only \emph{when} quantity is executed, never \emph{whether}: unfinished quantity and completion rate carry no information in this benchmark, and the risk axis is purely the time for which quantity remains outstanding. Table~\ref{tab:ac_test_summary} summarises the sweep. Two anchors help read its magnitudes: squared remaining quantities are best expressed relative to the squared parent order \(X_0^2 = 600^2 = 360{,}000\)~shares\(^2\), and one tick is one cent per share (Appendix~\ref{app:data_constants}).
+Like the AS baseline, the AC benchmark is a mechanism reference rather than a competitor: it ignores the state of the book and uses its own replay engine and slippage definition (ticks per share; one tick is one cent, Appendix~\ref{app:data_constants}).
 
 \begin{figure}[htbp]
     \centering
@@ -32,71 +34,64 @@ Following the protocol of Section~\ref{subsec:classical_baseline_protocol}, the 
     \begin{subfigure}{0.49\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/AC/readable_thesis_plots/01_ac_risk_cost_frontier_readable.pdf}
-        \caption{Risk--cost frontier: mean squared remaining quantity versus mean slippage (ticks per share), with \(95\%\) bootstrap confidence intervals over episodes}
+        \caption{Risk--cost frontier: mean squared remaining quantity versus mean slippage}
         \label{fig:ac-risk-cost-frontier}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.49\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/AC/readable_thesis_plots/02_ac_remaining_trajectory_readable.pdf}
-        \caption{Deterministic remaining-quantity schedules per \(\kappa T\) level; the marker on each curve shows where the analytic schedule crosses half of the parent order}
+        \caption{Remaining-quantity schedules; markers show half-completion}
         \label{fig:ac-remaining-trajectory}
     \end{subfigure}
 
-    \caption{Diagnostics for the AC benchmark on the held-out AMZN test episodes. In panel~(a), each marker is one schedule, labelled with its normalised risk level and \(\kappa T\); TWAP is the square marker, and the risk axis carries no interval because the schedules are deterministic. Panel~(b) shows how larger \(\kappa T\) front-loads the \(\sinh\) schedule.}
+    \caption{AC benchmark on the held-out test episodes. Each marker in panel~(a) is one schedule (TWAP: square); slippage carries \(95\%\) bootstrap confidence intervals, while the risk axis is deterministic. Panel~(b) shows how larger \(\kappa T\) front-loads the schedule.}
     \label{fig:ac-baseline}
 \end{figure}
 
 \begin{table}[htbp]
     \centering
-    \caption{Test results for the AC benchmark on the 8{,}419 held-out AMZN execution episodes. Completion step and mean squared remaining quantity \(\overline{X_t^2}\) are deterministic properties of each schedule; the normalised column expresses \(\overline{X_t^2}\) as a fraction of the squared parent order \(X_0^2 = 360{,}000\)~shares\(^2\). Brackets under mean slippage give \(95\%\) bootstrap confidence intervals over episodes; the slippage standard deviation is taken across the same episodes.}
+    \caption{Test results for the AC benchmark on the 8{,}419 held-out AMZN test episodes. Completion step and \(\overline{X_t^2}/X_0^2\), the mean squared remaining quantity as a fraction of the squared parent order, are deterministic properties of each schedule; brackets give \(95\%\) bootstrap confidence intervals over episodes.}
     \label{tab:ac_test_summary}
     \small
     \setlength{\tabcolsep}{5pt}
-    \begin{tabular}{llrrrrr}
+    \begin{tabular}{lrrrr}
         \toprule
-        Risk level & \(\kappa T\) & Completion step & \(\overline{X_t^2}\) (shares\(^2\)) & \(\overline{X_t^2}/X_0^2\) & Slippage (ticks/share) & Slippage std \\
+        \(\kappa T\) & Completion step & \(\overline{X_t^2}/X_0^2\) & Slippage (ticks/share) & Slippage std \\
         \midrule
-        \(0\) (TWAP) & \(0\) & \(60\) & \(109{,}703\) & \(30.5\%\) & \shortstack{$1.37$\\[-1pt]{\scriptsize $[1.12,\,1.62]$}} & \(12.15\) \\
-        \(0.25\) & \(2\) & \(52\) & \(75{,}641\) & \(21.0\%\) & \shortstack{$1.39$\\[-1pt]{\scriptsize $[1.18,\,1.60]$}} & \(10.08\) \\
-        \(0.5\) & \(4\) & \(36\) & \(39{,}814\) & \(11.1\%\) & \shortstack{$1.46$\\[-1pt]{\scriptsize $[1.31,\,1.62]$}} & \(7.36\) \\
-        \(1\) & \(8\) & \(24\) & \(19{,}472\) & \(5.4\%\) & \shortstack{$1.59$\\[-1pt]{\scriptsize $[1.49,\,1.71]$}} & \(5.21\) \\
+        \(0\) (TWAP) & \(60\) & \(30.5\%\) & \shortstack{$1.37$\\[-1pt]{\scriptsize $[1.12,\,1.62]$}} & \(12.15\) \\
+        \(2\) & \(52\) & \(21.0\%\) & \shortstack{$1.39$\\[-1pt]{\scriptsize $[1.18,\,1.60]$}} & \(10.08\) \\
+        \(4\) & \(36\) & \(11.1\%\) & \shortstack{$1.46$\\[-1pt]{\scriptsize $[1.31,\,1.62]$}} & \(7.36\) \\
+        \(8\) & \(24\) & \(5.4\%\) & \shortstack{$1.59$\\[-1pt]{\scriptsize $[1.49,\,1.71]$}} & \(5.21\) \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-The classical risk knob works exactly as intended. A more urgent schedule executes more of the parent order in the early steps, so less quantity remains outstanding at every later point: the half-completion marker in Figure~\ref{fig:ac-remaining-trajectory} moves from step 32 under TWAP to about step 6 at \(\kappa T=8\), completion moves from step 60 to step 24, and the episode-average squared remaining quantity falls by a factor of \(5.6\) --- from roughly \(30\%\) to \(5\%\) of the squared parent order (Table~\ref{tab:ac_test_summary}). Stronger classical risk aversion therefore delivers exactly what it is designed to deliver: earlier execution and far less exposure to an unfinished order.
-
-The clearest payoff of this risk reduction lies in the dispersion of outcomes rather than in the mean. Slippage in this benchmark is dominated by episode-to-episode variation: under TWAP its standard deviation across episodes, \(12.15\) ticks per share, is roughly nine times the mean of \(1.37\), so whether an episode ends cheap or expensive is decided mostly by where the price happens to drift while part of the order is still open. Front-loading shrinks exactly that exposure window. The standard deviation falls monotonically with urgency and more than halves at \(\kappa T=8\), to \(5.21\) ticks per share (Table~\ref{tab:ac_test_summary}): with little quantity outstanding late in the episode, late price moves have little cost left to move. This stabilisation of realised cost is the concrete good that classical execution-risk aversion buys --- and it is precisely the trade-off that the quadratic penalty \(-\rho_{\mathrm{EX}} X_t^2\) asks the learned execution agent to negotiate.
-
-The stability is paid for in expected cost, but only the most aggressive schedule pays a statistically detectable price. Executing the same \(600\) shares in fewer steps demands more quantity per step, which consumes more order-book depth at each fill and therefore transacts at worse average prices: mean slippage rises with urgency from \(1.37\) ticks per share under TWAP to \(1.59\) at \(\kappa T=8\), an increase of about \(16\%\). The paired comparison against TWAP on the same episodes (Figure~\ref{fig:ac-paired-delta}) attributes essentially all of this cost to the strongest setting: the increases at \(\kappa T=2\) and \(\kappa T=4\) (\(0.019\) and \(0.093\) ticks per share) have confidence intervals containing zero, while \(\kappa T=8\) is significantly costlier at \(0.220\) ticks per share (\(95\%\) CI \([0.031, 0.410]\)).
+The sweep traces a single trade-off. Front-loading cuts exposure: from TWAP to \(\kappa T=8\), completion moves from step 60 to 24 and the mean squared remaining quantity falls from \(30\%\) to \(5\%\) of the squared parent order (Table~\ref{tab:ac_test_summary}, Figure~\ref{fig:ac-remaining-trajectory}). This in turn stabilises the realised cost. An episode's slippage is determined mostly by where the price drifts while part of the order is still open; under TWAP its standard deviation across episodes is nine times its mean. Shrinking that exposure more than halves the standard deviation at \(\kappa T=8\), from \(12.15\) to \(5.21\) ticks per share. In exchange, mean slippage is higher, since faster execution consumes more book depth per fill, but only the most aggressive schedule pays a statistically detectable premium. In the paired comparison on the same episodes (Figure~\ref{fig:ac-paired-delta}), \(\kappa T=8\) is costlier than TWAP by \(0.22\) ticks per share (\(95\%\) CI \([0.03,\,0.41]\)), while the milder schedules are indistinguishable from it.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.62\linewidth]{results/AC/readable_thesis_plots/03_ac_paired_delta_readable.pdf}
-    \caption{Paired slippage difference of each front-loaded AC schedule against TWAP on the same 8{,}419 held-out test episodes; positive values mean costlier execution than TWAP. Whiskers are \(95\%\) paired bootstrap confidence intervals. Only the most aggressive schedule (\(\kappa T=8\)) is significantly costlier than TWAP (filled marker); the two milder schedules have intervals containing zero (open markers).}
+    \caption{Paired slippage difference of each AC schedule against TWAP on the same test episodes; positive means costlier. Whiskers are \(95\%\) paired bootstrap confidence intervals; the filled marker is significantly different from zero.}
     \label{fig:ac-paired-delta}
 \end{figure}
 
-Overall, the AC baseline fixes the two facts previewed at the start of this section. First, a classical quadratic execution-risk formulation produces the intended behavioural effect: larger risk aversion shortens the time for which a large remaining order is carried and, above all, stabilises the realised cost. Second, faster completion is not automatically better execution: on pure average slippage the risk-neutral TWAP schedule remains the strongest classical baseline --- consistent with its selection on the validation period --- and each step toward earlier completion costs something in expectation, materially so at \(\kappa T=8\). The learned execution policies of Section~\ref{sec:results_exec_risk} should therefore not be judged by completion speed or remaining quantity alone: the question, taken up directly in Section~\ref{sec:ac_vs_ex_comparison}, is whether learned risk aversion reproduces this frontier while avoiding an excessive shift of non-completion risk into slippage.
+Classical execution risk aversion therefore buys stability in realised cost, never a lower average. TWAP remains the cheapest schedule, consistent with its selection on the validation period, so earlier completion alone is not evidence of better execution. Section~\ref{sec:ac_vs_ex_comparison} asks whether the learned penalty reproduces this frontier.
 
 \section{Market-Maker Risk Aversion and Learned Behaviour}
 \label{sec:mm_risk_results}
 
-This section reports the held-out test results for the market-maker risk sweep, addressing the market-making sub-question of Section~\ref{sec:research_questions} and, for the market-making side, the behavioural-mechanism sub-question: does risk aversion work through active risk control or through reduced participation? The main evaluation uses the learned--learned (\(\mathrm{LL}\)) pairing of Section~\ref{subsec:exp_pairings}: each trained market maker is evaluated together with the execution policy from the \emph{same} training run, with the execution agent risk-neutral throughout (\(\rho_{\mathrm{EX}}=0\)). Coefficients are reported as multiples of the calibrated reference \(\rho_{\mathrm{MM}}^\star\) of Equation~\eqref{eq:rho_star_calibration} --- the scale at which the inventory penalty is of the same order as the base reward --- so \(0.25\rho_{\mathrm{MM}}^\star\) reads as ``a quarter of the natural penalty scale''.
+The market-maker risk sweep addresses sub-questions~1 and~4 of Section~\ref{sec:research_questions}: does a larger inventory penalty lead to more risk-aware quoting, or mainly to less trading? Each market maker is evaluated on the held-out test period in the learned--learned (\(\mathrm{LL}\)) pairing of Section~\ref{subsec:exp_pairings}, together with the execution policy from its own training run (\(\rho_{\mathrm{EX}}=0\) throughout). Coefficients are stated as multiples of the calibrated reference \(\rho_{\mathrm{MM}}^\star\) of Equation~\eqref{eq:rho_star_calibration}.
 
-The results show a clear two-regime pattern, and the two regimes answer the behavioural-mechanism question in opposite ways. Up to \(0.25\rho_{\mathrm{MM}}^\star\), the market maker stays in the market and reduces inventory exposure through changed quoting --- active risk control. From \(0.5\rho_{\mathrm{MM}}^\star\) onwards, inventory risk is almost eliminated, but mainly because the policy stops participating. Table~\ref{tab:mm_risk_test_summary} reports the test-set means behind this pattern; the same table with \(95\%\) bootstrap confidence intervals is given in Appendix~\ref{app:ci_tables} (Table~\ref{tab:app_mm_risk_ci}), and those intervals are narrow relative to every difference discussed below, so the discussion works with the means.
+Table~\ref{tab:mm_risk_test_summary} contains the central finding: the response to \(\rho_{\mathrm{MM}}\) splits into two regimes. Up to \(0.25\rho_{\mathrm{MM}}^\star\) the market maker stays active and reduces inventory exposure through changed quoting; from \(0.5\rho_{\mathrm{MM}}^\star\) onwards it avoids inventory by no longer trading. The confidence intervals in Table~\ref{tab:app_mm_risk_ci} (Appendix~\ref{app:ci_tables}) are narrow relative to all differences discussed here. The uniformly negative portfolio value reflects the \(\mathrm{LL}\) pairing rather than the quoting policies themselves: against the fixed TWAP execution baseline, the active-regime market makers earn clearly positive value, about \(+67\) per episode (Table~\ref{tab:app_mm_lb}). The \(PV\) column should therefore be read for its ordering across coefficients, not its sign.
 
 \begin{table}[htbp]
     \centering
-    \caption{Learned--learned test results for the market-maker risk sweep. Each entry is a mean
-    over the \(4096\) held-out test episodes of one training run per coefficient; Max \(|Q|\) and
-    max drawdown are per-episode extrema averaged over episodes. Units: final portfolio value
-    \(PV\) and drawdown in mark-to-market portfolio-value units, inventory \(Q\) in shares,
-    no-trade rate as the share of decision steps without an order, market share as the share of
-    episode traded volume (metric definitions in Table~\ref{tab:mm_metrics}). The horizontal rule
-    marks the regime change discussed in the text. Table~\ref{tab:app_mm_risk_ci} in
-    Appendix~\ref{app:ci_tables} repeats this table with \(95\%\) bootstrap confidence intervals.}
+    \caption{Learned--learned test results for the market-maker risk sweep: means over \(4096\)
+    held-out test episodes, one training run per coefficient. \(PV\) and drawdown are in
+    portfolio-value units, inventory \(Q\) in shares; metric definitions in
+    Table~\ref{tab:mm_metrics}. The horizontal rule marks the regime change;
+    Table~\ref{tab:app_mm_risk_ci} adds \(95\%\) bootstrap confidence intervals.}
     \label{tab:mm_risk_test_summary}
     \small
     \setlength{\tabcolsep}{5pt}
@@ -123,11 +118,6 @@ The results show a clear two-regime pattern, and the two regimes answer the beha
     \end{tabular}
 \end{table}
 
-One feature of Table~\ref{tab:mm_risk_test_summary} should be read correctly before the coefficients are compared: final portfolio value is negative at every coefficient. The fixed-counterparty comparison at the end of this section shows that this is a property of the \(\mathrm{LL}\) pairing rather than of the policies --- against the fixed TWAP execution baseline, the same active-regime policies earn \emph{positive} value --- so the informative content of the \(PV\) column is the ordering and spacing across coefficients, not the absolute sign.
-
-Up to \(0.25\rho_{\mathrm{MM}}^\star\), the penalty buys a large risk reduction at essentially no cost in participation --- exactly what one would want from an inventory penalty. Mean squared inventory roughly halves (from \(279.90\) to \(146.63\) shares\(^2\)) and mean maximum drawdown falls by more than a quarter (from \(389.10\) to \(281.41\) portfolio-value units), while the no-trade rate stays near \(6\%\) of decision steps and the market maker still executes over \(7\%\) of traded volume (panels~(a)--(c) of Figure~\ref{fig:mm_main_diagnostics}). Profitability improves at the same time: the paired episode-level comparison of Section~\ref{sec:exp_statistical_uncertainty} between \(\rho_{\mathrm{MM}}=0\) and \(0.25\rho_{\mathrm{MM}}^\star\) gives a mean squared-inventory reduction of \(133.26\) (\(95\%\) interval \([130.08,\,136.42]\)) together with a mean final-\(PV\) improvement of \(17.48\) (\([11.18,\,23.94]\)), both far outside sampling noise. This is the \emph{active risk-control} regime: the penalty changes how the policy quotes, not whether it quotes --- the same mechanism the AS baseline implements by construction, taken up directly in Section~\ref{sec:as_vs_mm_comparison}.
-
-Between \(0.25\rho_{\mathrm{MM}}^\star\) and \(0.5\rho_{\mathrm{MM}}^\star\) the behaviour changes qualitatively rather than gradually. Mean squared inventory falls from \(146.63\) to \(0.60\), but the no-trade rate jumps from \(6.50\%\) to \(95.86\%\) and market share collapses from \(7.64\%\) to \(0.18\%\): from \(0.5\rho_{\mathrm{MM}}^\star\) onwards, the policies avoid inventory by not making markets. Panel~(d) of Figure~\ref{fig:mm_main_diagnostics} shows the mechanism at the action level --- two-sided and directional quoting (actions 0, 5--6) is replaced almost entirely by the hold/no-trade action (9). For the behavioural-mechanism question this regime is the negative answer: here the penalty reduces risk through reduced participation, not through better inventory management. The regime change itself is far outside sampling noise --- the confidence intervals of the coefficients on either side of the transition are separated by two orders of magnitude relative to their width (Table~\ref{tab:app_mm_risk_ci}) --- but its exact location is less certain than its existence, since each coefficient is a single training run: the different-seed replication of the combined grid (Section~\ref{sec:results_combo_risk}) reproduces the two-regime pattern with a shifted collapse threshold.
 
 \begin{figure}[!htb]
     \centering
@@ -162,667 +152,395 @@ Between \(0.25\rho_{\mathrm{MM}}^\star\) and \(0.5\rho_{\mathrm{MM}}^\star\) the
         \label{fig:mm_action_distribution}
     \end{subfigure}
 
-    \caption{Market-maker risk sweep on the held-out AMZN test period (learned--learned pairing, \(4096\) episodes per coefficient; horizontal axes show \(\rho_{\mathrm{MM}}/\rho_{\mathrm{MM}}^\star\), shading marks the low-activity regime, and bands in panel~(a) are \(95\%\) bootstrap confidence intervals, Section~\ref{sec:exp_statistical_uncertainty}). Between \(0.25\rho_{\mathrm{MM}}^\star\) and \(0.5\rho_{\mathrm{MM}}^\star\) the action mix flips from quoting (actions 0, 5--6) to hold/no-trade (action 9): high risk aversion reduces inventory mainly by suppressing activity.}
+    \caption{Market-maker risk sweep on the held-out test period (learned--learned pairing, \(4096\) episodes per coefficient). Horizontal axes show \(\rho_{\mathrm{MM}}/\rho_{\mathrm{MM}}^\star\); shading marks the low-activity regime; bands in panel~(a) are \(95\%\) bootstrap confidence intervals.}
     \label{fig:mm_main_diagnostics}
 \end{figure}
 
-Risk aversion also compresses the distribution of outcomes, not only their means. Figure~\ref{fig:mm_outcome_dispersion} shows the per-episode final portfolio value: dispersion shrinks as \(\rho_{\mathrm{MM}}\) increases, and for \(\rho_{\mathrm{MM}} \geq 0.5\rho_{\mathrm{MM}}^\star\) the interquartile range collapses onto zero because most episodes contain no trades at all. The drawdown column of Table~\ref{tab:mm_risk_test_summary} follows the same two-regime pattern, dropping below \(6\) portfolio-value units everywhere in the low-activity regime. Neither improvement makes the large coefficients better market makers: value and drawdown stabilise because the policy has stopped doing the job being evaluated.
+In the active regime, the penalty buys a large risk reduction at no cost in participation. From \(\rho_{\mathrm{MM}}=0\) to \(0.25\rho_{\mathrm{MM}}^\star\), mean squared inventory roughly halves and mean maximum drawdown falls by more than a quarter, while the no-trade rate stays near \(6\%\) and the market maker still executes over \(7\%\) of traded volume (panels~(a)--(c) of Figure~\ref{fig:mm_main_diagnostics}). Value improves at the same time: the paired episode-level comparison of Section~\ref{sec:exp_statistical_uncertainty} puts the final-\(PV\) gain of this move at \(17.5\) (\(95\%\) CI \([11.2,\,23.9]\)). The penalty changes how the policy quotes, not whether it quotes; this is the mechanism the AS baseline implements by construction (Section~\ref{sec:as_vs_mm_comparison}).
+
+
+
+Between \(0.25\rho_{\mathrm{MM}}^\star\) and \(0.5\rho_{\mathrm{MM}}^\star\) the behaviour changes abruptly: mean squared inventory falls from \(146.6\) to \(0.6\)~shares\(^2\), but only because the no-trade rate jumps from \(6.5\%\) to \(95.9\%\) and market share collapses to \(0.2\%\). Panel~(d) of Figure~\ref{fig:mm_main_diagnostics} shows the same shift at the action level, where quoting is replaced almost entirely by the hold action. Figure~\ref{fig:mm_outcome_dispersion} shows the consequence for outcomes: because most episodes contain no trades, the interquartile range of final portfolio value collapses onto zero. For sub-question~4 this regime is the negative answer: risk falls through withdrawal, and the stable value and low drawdown at large coefficients reflect inactivity rather than better market making. Since each coefficient is a single training run, the exact transition point is less certain than its existence; the different-seed replication in the joint sweep (Section~\ref{sec:results_combo_risk}) reproduces the pattern with a shifted threshold.
+
+
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.62\linewidth]{results/MM_risk_sweep/readable_thesis_plots/05_final_pv_distribution_readable.pdf}
-    \caption{Per-episode final portfolio value by \(\rho_{\mathrm{MM}}\) (same test episodes as Figure~\ref{fig:mm_main_diagnostics}; symmetric-log axis, linear within \(\pm 1\); box conventions decoded in the legend). For \(\rho_{\mathrm{MM}} \geq 0.5\rho_{\mathrm{MM}}^\star\) the interquartile range collapses onto zero because the policy stops trading in most episodes.}
+    \caption{Per-episode final portfolio value by \(\rho_{\mathrm{MM}}\) on the same test episodes as Figure~\ref{fig:mm_main_diagnostics} (symmetric-log axis, linear within \(\pm 1\); box conventions in the legend).}
     \label{fig:mm_outcome_dispersion}
 \end{figure}
 
-Because the \(\mathrm{LL}\) pairing changes the evaluation counterparty together with the
-coefficient (each market maker faces the execution policy from its own run), the two-regime
-pattern must be checked against a fixed counterparty. The \(\mathrm{LB}\) pairing, in which every
-trained market maker faces the identical TWAP execution baseline
-(Section~\ref{subsec:exp_pairings}), reproduces both regimes with the same transition point:
-mean squared inventory falls from \(245.05\) at \(\rho_{\mathrm{MM}}=0\) to \(122.23\) at
-\(0.25\rho_{\mathrm{MM}}^\star\) with the no-trade rate near \(5\%\), then collapses to \(0.60\)
-at \(0.5\rho_{\mathrm{MM}}^\star\) with no-trade rates of \(95.9\%\)--\(98.0\%\) beyond. The
-mirror \(\mathrm{BL}\) pairing adds that the co-trained execution counterparties are nearly
-interchangeable in the first place: against all eight of them, the fixed baseline market maker's
-mean squared inventory varies only between \(173.6\) and \(174.8\) and its no-trade rate between
-\(9.5\%\) and \(9.7\%\).
+Two counterparty checks confirm that this pattern belongs to the market-making policies rather
+than to the \(\mathrm{LL}\) evaluation setup. In the \(\mathrm{LB}\) pairing, where every market
+maker faces the identical TWAP execution baseline (Section~\ref{subsec:exp_pairings}), both
+regimes reappear at the same transition point, with inventory and activity values close to their
+learned--learned counterparts (Table~\ref{tab:app_mm_lb} in Appendix~\ref{app:pairing_tables});
+the mirror \(\mathrm{BL}\) pairing shows that the co-trained execution counterparties are nearly
+interchangeable. The fully fixed \(\mathrm{BB}\) pairing provides the coefficient-independent
+reference: the baseline market maker holds a mean squared inventory of \(156\)~shares\(^2\) at a
+no-trade rate of \(7\%\), so both learned regimes bracket it from opposite sides. What these
+checks cannot remove is training-time entanglement with a learning partner, and each coefficient
+remains a single run (Section~\ref{subsec:exp_interpretation}).
 
-Counterparty choice does move outcome \emph{levels} --- as noted above, the learned market maker
-earns positive portfolio value against the TWAP baseline in its active regime --- but the
-two-regime response to \(\rho_{\mathrm{MM}}\) is the same under every pairing, so the pattern in
-Table~\ref{tab:mm_risk_test_summary} is attributable to the market-making policies themselves
-rather than to evaluation-time differences in the counterparty. What these checks cannot remove
-is training-time entanglement: each policy was still trained jointly with a learning partner, and
-each coefficient is a single run (Section~\ref{subsec:exp_interpretation}).
-
-Overall, the sweep answers the market-making research question in two parts. First, quadratic inventory risk aversion is effective: larger \(\rho_{\mathrm{MM}}\) systematically lowers squared, absolute, and maximum inventory as well as drawdown, and the fixed-counterparty check confirms that this ordering is a property of the market-making policies themselves. Second, the effect is desirable only up to a point. Moderate coefficients (\(\leq 0.25\rho_{\mathrm{MM}}^\star\)) deliver genuine risk control --- lower inventory risk with preserved activity and improved value --- while large coefficients (\(\geq 0.5\rho_{\mathrm{MM}}^\star\)) reduce risk by abandoning liquidity provision. The practical implication follows directly: final portfolio value and drawdown look best exactly where the agent has stopped trading, so they can only be interpreted jointly with activity diagnostics such as the no-trade rate and market share.
+Moderate coefficients (\(\leq 0.25\rho_{\mathrm{MM}}^\star\)) thus deliver genuine risk control, lowering inventory risk while preserving activity and improving value, whereas large coefficients (\(\geq 0.5\rho_{\mathrm{MM}}^\star\)) reduce risk by abandoning liquidity provision. As a result, value and drawdown look best exactly where the agent has stopped trading, and both must be read together with activity measures such as the no-trade rate.
 
 \section{Direct Comparison of the AS Baseline and the Learned Market Maker}
 \label{sec:as_vs_mm_comparison}
 
-The AS baseline in Section~\ref{sec:results-as-baseline} and the market-maker risk sweep in
-Section~\ref{sec:mm_risk_results} each answer part of the research question, but they are reported on
-separate axes. This section places the classical and the learned policies on the same axes and asks
-the central mechanism question directly: when a market maker becomes more risk averse, does inventory
-fall because the policy actively skews quotes against its position, as in the AS reservation-price
-rule, or merely because the policy participates less? The AS side uses the held-out test sweep from
-Section~\ref{sec:results-as-baseline}; the learned side uses the same learned--learned test episodes
-as Section~\ref{sec:mm_risk_results}, so both families are evaluated on the identical AMZN test period
-and accounting. Throughout this section, the AS family shows what pure inventory-skewing looks like
-when participation never varies: the two families differ in information, action space, and realised
-fill behaviour, so small level differences between them carry little meaning, while the shape of each
-family's response to its own risk parameter is the object of interest.
+This section compares the learned market maker of Section~\ref{sec:mm_risk_results} directly with
+the AS baseline of Section~\ref{sec:results-as-baseline}, both on the held-out AMZN test period,
+and asks whether the learned inventory reduction works the way the classical mechanism does: by
+skewing quotes against the position (Equation~\eqref{eq:as_reservation_price_short}) while
+remaining in the market. Because the two families differ in information, action space, and fill
+behaviour, levels are not comparable; each family is therefore measured relative to its own
+risk-neutral variant, over multiples of its own calibrated risk parameter
+(Figure~\ref{fig:as_vs_mm_mechanism}).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.82\linewidth]{results/AS_vs_MM_comparison/thesis_plots/01_as_vs_rl_activity_frontier.pdf}
-    \caption{Risk--return--activity frontier for the AS and learned-MM families on the held-out test
-    period. The horizontal axis is mean average squared inventory and the vertical axis is mean final
-    portfolio value; marker size encodes activity, so large markers are active quoters and small
-    markers are low-activity policies. The AS variants and the symmetric baseline form a tight,
-    fully active cluster at moderate inventory and near-zero portfolio value, whereas the learned MM
-    traces a long path from the high-inventory, active point at \(\rho_{\mathrm{MM}}=0\) down to a
-    near-zero-inventory corner that it reaches only by becoming inactive.}
-    \label{fig:as_vs_mm_frontier}
+    \includegraphics[width=\linewidth]{results/AS_vs_MM_comparison/thesis_plots/06_mechanism_comparison.pdf}
+    \caption{AS baseline versus learned market maker on the held-out test period.
+    (a)~Mean squared inventory and participation rate, relative to each family's own risk-neutral
+    variant. (b)~Correlation between episode-mean quote skew and inventory for the learned MM;
+    shading marks its low-activity regime.}
+    \label{fig:as_vs_mm_mechanism}
 \end{figure}
 
-Figure~\ref{fig:as_vs_mm_frontier} shows that the two families occupy different parts of the frontier.
-All active AS variants and the symmetric baseline cluster at mean average squared inventory between
-\(47.75\) and \(61.36\) with mean final portfolio value close to zero, and they remain full-time
-quoters. The learned market maker instead spans a much wider range. At \(\rho_{\mathrm{MM}}=0\) it
-carries far more inventory (\(279.90\)) than any AS variant, and its low-inventory points at
-\(\rho_{\mathrm{MM}}\geq0.5\rho^\star_{\mathrm{MM}}\) fall below the entire AS cluster. The learned
-policy can therefore attain lower inventory than the classical model, but the small markers in that
-region already indicate that this is achieved with very little quoting activity rather than with more
-effective inventory-aware quoting.
+Panel~(a) separates the two mechanisms. AS reduces relative inventory smoothly to \(78\%\) while
+quoting at every step, so all of its risk reduction comes from skewing. The learned market maker
+matches this behaviour only up to \(0.25\rho^\star_{\mathrm{MM}}\), where inventory falls to
+\(52\%\) (a larger proportional reduction than AS achieves) while participation stays above
+\(93\%\). From \(0.5\rho^\star_{\mathrm{MM}}\) onwards participation collapses below \(5\%\) and
+inventory disappears with it; only in this withdrawn regime does the learned policy hold less
+inventory than the classical one (\(0.6\) versus \(48\)~shares\(^2\)).
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth]{results/AS_vs_MM_comparison/thesis_plots/02_normalized_inventory_response.pdf}
-    \caption{Inventory-risk response normalised within each policy family, on the held-out AMZN test
-    period. Each panel divides mean squared inventory by the family's own risk-neutral value, so both
-    curves start at \(100\%\); in the learned-MM panel (right) the swept \(\rho_{\mathrm{MM}}\) levels
-    are placed at equal (ordinal) spacing on the horizontal axis rather than to scale. AS
-    (left) reduces relative inventory smoothly to about \(78\%\) while its unfilled/no-fill rate stays
-    flat near \(98.5\%\): it manages inventory purely by skewing quotes and never by withdrawing. The
-    learned MM (right) reduces relative inventory to about \(52\%\) at \(0.25\rho^\star_{\mathrm{MM}}\)
-    with a no-trade rate near \(6\%\), then collapses to about \(0.2\%\) exactly as the explicit
-    no-trade rate jumps to roughly \(96\%\).}
-    \label{fig:as_vs_mm_normalized}
-\end{figure}
+Panel~(b) confirms that the active-regime reduction uses the classical mechanism. Up to
+\(0.25\rho^\star_{\mathrm{MM}}\) the correlation between episode-mean quote skew and inventory is
+about \(-0.87\): positive inventory pushes quotes down and negative inventory pushes them up,
+exactly as the AS reservation price prescribes, although the learned agent was never given this
+rule. In the withdrawn regime the correlation (about \(0.15\)) is uninformative, since it is
+computed from the few remaining quotes. The correlation is an episode-level proxy; per-step traces
+are not retained in the evaluation output.
 
-To compare the mechanisms on a common scale, Figure~\ref{fig:as_vs_mm_normalized} normalises each
-family's mean squared inventory by its own risk-neutral value. The AS panel shows a single, smooth
-regime: relative inventory declines gently to about \(78\%\) at the largest \(\gamma_{\mathrm{AS}}\),
-while the AS unfilled/no-fill rate stays essentially flat near \(98.5\%\). The classical model reduces
-inventory entirely through quote skewing, because it submits quotes at every decision step regardless
-of its risk-aversion level. The learned MM panel instead shows two regimes. Up to
-\(0.25\rho^\star_{\mathrm{MM}}\) the learned policy reduces relative inventory to about \(52\%\)—a
-larger proportional reduction than AS achieves over its calibrated range—while its explicit no-trade
-rate barely moves from about \(6\%\). Beyond \(0.5\rho^\star_{\mathrm{MM}}\) relative inventory
-collapses to near zero, but this coincides exactly with the no-trade rate jumping to roughly
-\(96\%\). The active regime resembles the AS mechanism; the inactive regime has no classical analogue.
+Whether the learned market maker manages inventory the classical way therefore depends on the
+regime. Moderate risk aversion (\(\leq0.25\rho^\star_{\mathrm{MM}}\)) reproduces AS-style
+inventory management; strong risk aversion (\(\geq0.5\rho^\star_{\mathrm{MM}}\)) abandons market
+making altogether and is no longer comparable to a classical quoting policy.
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.72\linewidth]{results/AS_vs_MM_comparison/thesis_plots/04_learned_quote_skew_proxy.pdf}
-    \caption{Learned-MM quote-skew inventory proxy on the held-out AMZN test period, shown as two
-    stacked panels over the swept \(\rho_{\mathrm{MM}}\) levels (placed at equal spacing). The top
-    panel plots, for each \(\rho_{\mathrm{MM}}\), the regression slope of episode-level mean quote
-    skew on episode-level mean inventory; the slope is negative when quotes are skewed against
-    inventory, as in the AS reservation price. In the active regime
-    (\(\rho_{\mathrm{MM}}\leq0.25\rho^\star_{\mathrm{MM}}\)) the slope is strongly negative
-    (\(-12.3\) to \(-19.6\), correlation \(\approx-0.87\)), matching the sign of the AS rule. Beyond
-    \(0.5\rho^\star_{\mathrm{MM}}\) the slope flips positive and the correlation collapses to about
-    \(0.15\), but the bottom panel shows the explicit no-trade rate reaching roughly \(96\%\) there,
-    so the proxy is degenerate in that inactive regime.}
-    \label{fig:as_vs_mm_quote_skew}
-\end{figure}
-
-Figure~\ref{fig:as_vs_mm_quote_skew} tests whether the active-regime inventory reduction is genuine
-inventory-aware quoting. It regresses episode mean quote skew on episode mean inventory within each
-risk level, so a negative slope means the learned policy shifts its quotes against its inventory in
-the same direction as the AS reservation-price rule of Equation~\eqref{eq:as_reservation_price_short}.
-In the active regime the slope is strongly negative, from \(-12.28\) at \(\rho_{\mathrm{MM}}=0\) to
-\(-19.64\) at \(0.25\rho^\star_{\mathrm{MM}}\), with correlations near \(-0.87\). The learned market
-maker therefore reproduces the classical inventory-skewing mechanism without being told to: positive
-inventory pushes its quotes down and negative inventory pushes them up. Beyond
-\(0.5\rho^\star_{\mathrm{MM}}\) the slope turns positive and the correlation falls to about \(0.15\),
-but this is the inactive regime in which the agent almost never quotes and inventory is pinned near
-zero, so the slope no longer measures a quoting response. This figure is an episode-level proxy for a
-per-step, inventory-conditioned skew; a fully step-conditioned version would require per-step action
-and inventory traces that are not retained in the current evaluation CSVs.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\linewidth]{results/AS_vs_MM_comparison/thesis_plots/03_activity_mechanism_decomposition.pdf}
-    \caption{Activity-mechanism decomposition of the per-step behaviour of selected policies into a
-    realised fill/share proxy, submitted-but-unfilled quotes, and explicit no-trade actions. The AS
-    variants and the symmetric baseline are almost entirely submitted-but-unfilled: they quote at
-    every step but are rarely executed under the replay fill model, and never choose to be inactive.
-    The learned MM at \(\rho_{\mathrm{MM}}\in\{0,\,0.25\rho^\star_{\mathrm{MM}}\}\) is likewise a
-    dominant quoter with only about \(6\%\) explicit no-trade, whereas at
-    \(0.5\rho^\star_{\mathrm{MM}}\) and above it becomes almost entirely explicit no-trade, like the
-    no-trade baseline.}
-    \label{fig:as_vs_mm_activity}
-\end{figure}
-
-Figure~\ref{fig:as_vs_mm_activity} confirms this reading by decomposing each policy's per-step
-behaviour. For the AS variants and the symmetric baseline the bars are almost entirely
-submitted-but-unfilled quotes, with only a thin realised-fill sliver and no explicit inactivity; this
-is consistent with the AS activity discussion in Section~\ref{sec:results-as-baseline}, where the
-classical policy remains an active quoter that is infrequently executed. The learned market maker at
-\(\rho_{\mathrm{MM}}=0\) and \(0.25\rho^\star_{\mathrm{MM}}\) is also dominated by submitted quotes,
-with a slightly larger realised share and only about \(6\%\) explicit no-trade. At
-\(0.5\rho^\star_{\mathrm{MM}}\) and above the bars flip almost entirely to the explicit no-trade
-category, becoming visually indistinguishable from the no-trade baseline.
-
-Taken together, the direct comparison answers the mechanism question. In its active regime
-(\(\rho_{\mathrm{MM}}\leq0.25\rho^\star_{\mathrm{MM}}\)) the learned market maker behaves like the
-classical AS policy: it skews quotes against inventory in the same direction, remains an active
-participant, and in fact reduces inventory proportionally more than AS does over its calibrated range.
-This validates the moderate-\(\rho_{\mathrm{MM}}\) behaviour as genuine, AS-consistent inventory
-management rather than an accounting artefact. For strong risk aversion
-(\(\rho_{\mathrm{MM}}\geq0.5\rho^\star_{\mathrm{MM}}\)) the learned policy leaves the classical regime
-entirely: it reaches lower inventory than any AS variant, but only by withdrawing from the market, a
-behaviour the AS quoter never exhibits. The classical baseline therefore serves two purposes at once.
-It confirms that the moderate learned risk aversion recovers the textbook inventory-management
-mechanism, and it marks the point beyond which the learned policy stops being comparable to a
-classical market maker at all.
-
-\section{Execution Risk Aversion and Learned Execution Behaviour}
+\section{Execution Risk Aversion and Learned Behaviour}
 \label{sec:results_exec_risk}
 
-This section reports the held-out test results for the execution-risk sweep. The main evaluation
-uses the learned--learned pairing of Section~\ref{subsec:exp_pairings}, in which each
-execution policy is evaluated together with the market-making policy from the same training run;
-the market maker is risk-neutral throughout (\(\rho_{\mathrm{MM}}=0\)). The interpretive caveat of
-Section~\ref{sec:mm_risk_results} applies unchanged, and the fixed-counterparty check reported
-below shows that the dose--response pattern survives when the market-making counterparty is held
-fixed at evaluation time.
+The execution-risk sweep addresses sub-questions~2 and~4 of Section~\ref{sec:research_questions}: does a larger remaining-position penalty change how the order is executed, and at what cost? Each execution policy is evaluated on the held-out test period in the learned--learned (\(\mathrm{LL}\)) pairing of Section~\ref{subsec:exp_pairings}, together with the market-making policy from its own training run (\(\rho_{\mathrm{MM}}=0\) throughout). Coefficients are stated as multiples of the calibrated reference \(\rho^\star_{\mathrm{EX}}\).
 
-The results show a clear behavioural effect. Increasing \(\rho_{\mathrm{EX}}\) reduces the intended risk
-variable, namely the remaining execution quantity. Table~\ref{tab:exec_risk_sweep_ll} gives the
-main learned--learned test metrics. Mean episode-average squared remaining quantity falls from
-\(88505.37\) at \(\rho_{\mathrm{EX}}=0\) to \(62686.15\) at \(\rho^\star_{\mathrm{EX}}\), and to
-\(36593.29\) at \(4\rho^\star_{\mathrm{EX}}\). Terminal unfinished quantity also falls, from
-\(4.51\) shares at \(\rho_{\mathrm{EX}}=0\) to \(1.49\) shares at \(\rho^\star_{\mathrm{EX}}\), and to only
-\(0.33\) shares at \(4\rho^\star_{\mathrm{EX}}\). The completion rate increases from \(95.26\%\) to
-\(99.85\%\) over the same range. These risk reductions are strongly significant at the episode
-level: the paired comparison of Section~\ref{sec:exp_statistical_uncertainty} between
-\(4\rho^\star_{\mathrm{EX}}\) and \(\rho_{\mathrm{EX}}=0\) gives a mean squared-remaining-quantity
-reduction of \(51912\) with \(95\%\) interval \([51089,\,52737]\) and an earlier mean completion by
-\(20.44\) steps with interval \([20.14,\,20.73]\).
+Table~\ref{tab:exec_risk_sweep_ll} shows a monotone response in the intended risk variable. Relative to \(\rho_{\mathrm{EX}}=0\), mean squared remaining quantity falls by \(29\%\) at \(\rho^\star_{\mathrm{EX}}\) and by \(59\%\) at \(4\rho^\star_{\mathrm{EX}}\), terminal unfinished quantity drops from \(4.5\) to \(0.3\) shares, and the completion rate rises from \(95.3\%\) to \(99.9\%\). These differences are far larger than the sampling uncertainty: in the paired episode-level comparison of Section~\ref{sec:exp_statistical_uncertainty}, moving from \(\rho_{\mathrm{EX}}=0\) to \(4\rho^\star_{\mathrm{EX}}\) lowers mean squared remaining quantity by \(51{,}912\) (\(95\%\) CI \([51{,}089,\,52{,}737]\)) and completes the order on average \(20.4\) steps earlier (CI \([20.1,\,20.7]\)).
 
-\begin{table}[ht]
+\begin{table}[htbp]
     \centering
-    \small
-    \caption{Learned--learned test results for the execution-risk sweep. The multiplier column reports
-    \(\rho_{\mathrm{EX}}/\rho^\star_{\mathrm{EX}}\). Slippage is the direction-normalised execution-cost proxy
-    recorded by the environment (episode sum in tick\(\times\)share units relative to the arrival
-    mid-price; more negative means costlier execution, Section~\ref{sec:exp_exec_risk_sweep}).
-    Brackets give \(95\%\) percentile-bootstrap confidence intervals over the \(4096\) held-out
-    test episodes per coefficient, constructed as in Table~\ref{tab:app_mm_risk_ci}
-    (Section~\ref{sec:exp_statistical_uncertainty}).}
+    \caption{Learned--learned test results for the execution-risk sweep: means over \(4096\)
+    held-out test episodes, one training run per coefficient. \(X^2\) is in shares\(^2\), \(X_T\)
+    in shares, slippage in tick\(\times\)share units (more negative means costlier); metric
+    definitions in Table~\ref{tab:ex_metrics}. Table~\ref{tab:app_exec_risk_ci} adds \(95\%\)
+    bootstrap confidence intervals.}
     \label{tab:exec_risk_sweep_ll}
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{rrrrrr}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lrrrrr}
         \toprule
-        Multiplier
-        & Mean \(X^2\)
-        & Final \(X_T\)
-        & Completion
-        & Completion step
-        & Sum slippage \\
+        \(\rho_{\mathrm{EX}}/\rho^\star_{\mathrm{EX}}\) &
+        Mean \(X^2\) &
+        Final \(X_T\) &
+        Completion &
+        Completion step &
+        Sum slippage \\
         \midrule
-        \(0.00\) & \shortstack{$88505.37$\\[-1pt]{\scriptsize $[87558.82,\,89459.77]$}} & \shortstack{$4.51$\\[-1pt]{\scriptsize $[3.70,\,5.37]$}} & \shortstack{$95.26\%$\\[-1pt]{\scriptsize $[94.58\%,\,95.90\%]$}} & \shortstack{$45.15$\\[-1pt]{\scriptsize $[44.84,\,45.46]$}} & \shortstack{$-881.28$\\[-1pt]{\scriptsize $[-1081.78,\,-688.98]$}} \\
-        \(0.25\) & \shortstack{$69991.15$\\[-1pt]{\scriptsize $[69247.84,\,70755.42]$}} & \shortstack{$2.16$\\[-1pt]{\scriptsize $[1.57,\,2.80]$}} & \shortstack{$97.73\%$\\[-1pt]{\scriptsize $[97.27\%,\,98.17\%]$}} & \shortstack{$42.27$\\[-1pt]{\scriptsize $[41.98,\,42.56]$}} & \shortstack{$-878.03$\\[-1pt]{\scriptsize $[-1056.10,\,-696.95]$}} \\
-        \(0.50\) & \shortstack{$65960.29$\\[-1pt]{\scriptsize $[65233.90,\,66681.04]$}} & \shortstack{$1.46$\\[-1pt]{\scriptsize $[0.98,\,2.02]$}} & \shortstack{$98.36\%$\\[-1pt]{\scriptsize $[97.97\%,\,98.75\%]$}} & \shortstack{$41.47$\\[-1pt]{\scriptsize $[41.18,\,41.76]$}} & \shortstack{$-871.56$\\[-1pt]{\scriptsize $[-1048.45,\,-693.38]$}} \\
-        \(0.75\) & \shortstack{$63332.27$\\[-1pt]{\scriptsize $[62596.94,\,64067.90]$}} & \shortstack{$1.63$\\[-1pt]{\scriptsize $[1.14,\,2.23]$}} & \shortstack{$98.32\%$\\[-1pt]{\scriptsize $[97.92\%,\,98.68\%]$}} & \shortstack{$37.43$\\[-1pt]{\scriptsize $[37.14,\,37.73]$}} & \shortstack{$-895.66$\\[-1pt]{\scriptsize $[-1071.04,\,-716.84]$}} \\
-        \(1.00\) & \shortstack{$62686.15$\\[-1pt]{\scriptsize $[61954.08,\,63414.21]$}} & \shortstack{$1.49$\\[-1pt]{\scriptsize $[1.03,\,2.04]$}} & \shortstack{$98.27\%$\\[-1pt]{\scriptsize $[97.85\%,\,98.66\%]$}} & \shortstack{$39.57$\\[-1pt]{\scriptsize $[39.27,\,39.87]$}} & \shortstack{$-880.40$\\[-1pt]{\scriptsize $[-1053.76,\,-706.26]$}} \\
-        \(2.00\) & \shortstack{$61600.99$\\[-1pt]{\scriptsize $[60883.98,\,62341.84]$}} & \shortstack{$1.31$\\[-1pt]{\scriptsize $[0.84,\,1.86]$}} & \shortstack{$98.63\%$\\[-1pt]{\scriptsize $[98.27\%,\,98.97\%]$}} & \shortstack{$36.16$\\[-1pt]{\scriptsize $[35.86,\,36.45]$}} & \shortstack{$-897.22$\\[-1pt]{\scriptsize $[-1070.37,\,-723.66]$}} \\
-        \(4.00\) & \shortstack{$36593.29$\\[-1pt]{\scriptsize $[36177.51,\,37023.49]$}} & \shortstack{$0.33$\\[-1pt]{\scriptsize $[0.05,\,0.73]$}} & \shortstack{$99.85\%$\\[-1pt]{\scriptsize $[99.73\%,\,99.95\%]$}} & \shortstack{$25.01$\\[-1pt]{\scriptsize $[24.79,\,25.23]$}} & \shortstack{$-917.74$\\[-1pt]{\scriptsize $[-1051.96,\,-783.94]$}} \\
+        \(0.00\) & $88{,}505$ & $4.5$ & $95.3\%$ & $45.2$ & $-881$ \\
+        \(0.25\) & $69{,}991$ & $2.2$ & $97.7\%$ & $42.3$ & $-878$ \\
+        \(0.50\) & $65{,}960$ & $1.5$ & $98.4\%$ & $41.5$ & $-872$ \\
+        \(0.75\) & $63{,}332$ & $1.6$ & $98.3\%$ & $37.4$ & $-896$ \\
+        \(1.00\) & $62{,}686$ & $1.5$ & $98.3\%$ & $39.6$ & $-880$ \\
+        \(2.00\) & $61{,}601$ & $1.3$ & $98.6\%$ & $36.2$ & $-897$ \\
+        \(4.00\) & $36{,}593$ & $0.3$ & $99.9\%$ & $25.0$ & $-918$ \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Figure~\ref{fig:exec_risk_return_frontier} summarises the risk--cost trade-off. Moving from
-\(\rho_{\mathrm{EX}}=0\) to \(0.25\rho^\star_{\mathrm{EX}}\) and \(\rho^\star_{\mathrm{EX}}\) already reduces
-remaining-quantity exposure substantially. The largest coefficient, \(4\rho^\star_{\mathrm{EX}}\), produces
-the strongest reduction in \(X_t^2\), and its mean slippage proxy is directionally the most
-negative. The cost side of this trade-off, however, is small relative to episode-level slippage
-dispersion: the paired episode-level comparison between \(4\rho^\star_{\mathrm{EX}}\) and
-\(\rho_{\mathrm{EX}}=0\) gives a mean slippage change of \(-36.46\) with \(95\%\) interval
-\([-139.40,\,64.98]\), which contains zero. Thus, the execution penalty is clearly effective at
-controlling remaining-position risk, while the apparent shift toward a more costly execution style
-at the highest risk-aversion level is a directional pattern that cannot be statistically separated
-from zero on the test episodes.
+The cost side of the trade-off is much weaker than the risk side. Panel~(a) of
+Figure~\ref{fig:exec_risk_components} shows the decline in squared remaining quantity, with
+bootstrap bands barely wider than the line itself. Panel~(b) shows the mean paired per-episode
+slippage change of each coefficient relative to \(\rho_{\mathrm{EX}}=0\). The point estimates
+drift toward costlier execution at the largest coefficients, but every \(95\%\) interval contains
+zero; at \(4\rho^\star_{\mathrm{EX}}\) the change is \(-36.5\) with interval \([-139.4,\,65.0]\).
+Larger \(\rho_{\mathrm{EX}}\) buys a statistically unambiguous risk reduction at a
+slippage cost that is at most modest and cannot be separated from zero on these test episodes.
 
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.78\linewidth]{results/EX_risk_sweep/readable_thesis_plots/04_exec_risk_return_frontier_readable.pdf}
-    \caption{Execution risk--cost frontier on the held-out AMZN test period (learned--learned
-    pairing, \(4096\) test episodes per coefficient). Points are labelled with the multiplier
-    \(\rho_{\mathrm{EX}}/\rho^\star_{\mathrm{EX}}\); whiskers are \(95\%\) bootstrap confidence
-    intervals (Section~\ref{sec:exp_statistical_uncertainty}). Stronger risk aversion cuts
-    remaining-position risk by about \(59\%\), while the slippage differences stay well inside the
-    whiskers.}
-    \label{fig:exec_risk_return_frontier}
-\end{figure}
-
-The same pattern is visible when the two dimensions are plotted separately. Panel~(a) of
-Figure~\ref{fig:exec_risk_components} shows that average squared remaining quantity declines as
-\(\rho_{\mathrm{EX}}\) increases, with a bootstrap confidence band that is barely wider than the
-line itself. The decline is especially large at \(4\rho^\star_{\mathrm{EX}}\), where the policy
-carries much less unfinished quantity throughout the episode. Panel~(b) shows the cost side at the
-episode level: for each coefficient it plots the mean paired per-episode slippage change relative
-to \(\rho_{\mathrm{EX}}=0\), with \(95\%\) paired-bootstrap intervals. The point estimates drift
-toward costlier execution at the largest coefficients, but every interval contains zero. This is
-the main execution-side risk--return trade-off: larger \(\rho_{\mathrm{EX}}\) buys a large,
-statistically unambiguous reduction in remaining-position risk by encouraging earlier and less
-passive execution, at a cost in slippage that is at most modest and cannot be separated from zero
-on the test episodes.
-
-\begin{figure}[ht]
+\begin{figure}[!htb]
     \centering
     \begin{subfigure}{0.48\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/EX_risk_sweep/readable_thesis_plots/01_rhoex_vs_remaining_risk_readable.pdf}
-        \caption{Mean squared remaining quantity \(\overline{X_t^2}\)}
+        \caption{Mean squared remaining quantity}
         \label{fig:exec_remaining_risk}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.48\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/EX_risk_sweep/readable_thesis_plots/02_slippage_paired_contrast_readable.pdf}
-        \caption{Paired per-episode slippage change relative to \(\rho_{\mathrm{EX}}=0\)}
+        \caption{Paired slippage change vs \(\rho_{\mathrm{EX}}=0\)}
         \label{fig:exec_slippage}
     \end{subfigure}
-    \caption{Execution-risk and execution-cost diagnostics for the \(\rho_{\mathrm{EX}}\) sweep on
-    the held-out AMZN test period (learned--learned pairing, \(4096\) episodes per coefficient).
-    The confidence band in panel~(a) is barely wider than the line, so the decline is not sampling
-    noise. In panel~(b) pairing removes the slippage dispersion shared by all coefficients
-    (Section~\ref{sec:exp_statistical_uncertainty}), yet every interval contains zero: the
-    execution-cost change is not statistically significant.}
+    \caption{Risk and cost across the \(\rho_{\mathrm{EX}}\) sweep on the held-out test period
+    (learned--learned pairing, \(4096\) episodes per coefficient). Bands and whiskers are \(95\%\)
+    bootstrap confidence intervals.}
     \label{fig:exec_risk_components}
 \end{figure}
 
-The completion metrics show that the lower remaining-quantity risk is not only an accounting
-effect of the reward. The execution agent actually completes the task earlier. The mean completion
-step falls from \(45.15\) at \(\rho_{\mathrm{EX}}=0\) to \(39.57\) at \(\rho^\star_{\mathrm{EX}}\), and to
-\(25.01\) at \(4\rho^\star_{\mathrm{EX}}\). Figure~\ref{fig:exec_completion_action}
-therefore shows that stronger execution risk aversion directly reduces both time spent carrying
-a large remaining order and the probability of ending the episode unfinished.
+The mechanism behind the risk reduction is greater urgency, not reduced activity.
+Figure~\ref{fig:exec_completion_action} shows that stronger risk aversion completes the order
+earlier and more reliably, with the median completion step falling from \(46\) at
+\(\rho_{\mathrm{EX}}=0\) to \(24\) at \(4\rho^\star_{\mathrm{EX}}\). Order placement shifts in the
+same direction: passive prices account for \(51\%\) of execution actions at
+\(\rho_{\mathrm{EX}}=0\) but only \(26\%\) at \(4\rho^\star_{\mathrm{EX}}\), while mid-price and
+far-touch actions rise from \(12\%\) to \(50\%\), and the no-trade rate stays below \(5\%\)
+throughout. The two sweeps therefore give opposite answers to sub-question~4: the market maker at
+large \(\rho_{\mathrm{MM}}\) reduces risk by withdrawing from trading
+(Section~\ref{sec:mm_risk_results}), whereas the execution agent reduces risk by performing its
+task earlier and more aggressively.
 
-\begin{figure}[ht]
+\begin{figure}[!htb]
     \centering
     \begin{subfigure}{0.48\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/EX_risk_sweep/readable_thesis_plots/05_completion_step_readable.pdf}
-        \caption{Completion-step distribution over completed episodes; percentages give completion
-        rates}
+        \caption{Completion step over completed episodes; top labels give completion rates}
         \label{fig:exec_completion_terminal}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.48\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/EX_risk_sweep/readable_thesis_plots/06_price_action_mix_readable.pdf}
-        \caption{Price-placement mix of execution actions (darker = more aggressive)}
+        \caption{Price placement of execution actions}
         \label{fig:exec_action_dist}
     \end{subfigure}
-    \caption{Behavioural diagnostics for the \(\rho_{\mathrm{EX}}\) sweep on the held-out AMZN test
-    period (learned--learned pairing, \(4096\) episodes per coefficient). Stronger risk aversion
-    completes the order earlier and more reliably (panel~(a): median step \(46 \to 24\), completion
-    rate \(95.3\% \to 99.9\%\)), and panel~(b) shows the mechanism: order placement shifts away from
-    passive prices toward the mid-price and far touch, with the no-trade share staying below
-    \(5\%\).}
+    \caption{Behavioural response to \(\rho_{\mathrm{EX}}\) on the held-out test period
+    (learned--learned pairing, \(4096\) episodes per coefficient).}
     \label{fig:exec_completion_action}
 \end{figure}
 
-The action distribution explains how the risk reduction is achieved. At \(\rho_{\mathrm{EX}}=0\),
-passive-price actions account for \(51.15\%\) of execution actions, while far-touch and mid-price
-actions together account for only \(12.39\%\). At \(4\rho^\star_{\mathrm{EX}}\), passive-price actions
-fall to \(25.56\%\), while far-touch and mid-price actions together rise to \(49.84\%\). The
-no-trade rate remains low throughout the sweep, increasing only from \(2.19\%\) to \(4.25\%\).
-Thus, unlike the high-\(\rho_{\mathrm{MM}}\) market-maker policies, the high-\(\rho_{\mathrm{EX}}\) execution
-policies do not reduce risk by becoming inactive. They reduce remaining-position risk mainly by
-executing earlier and by choosing less passive prices.
+The fixed-counterparty pairings of Section~\ref{subsec:exp_pairings} confirm that this response
+belongs to the execution policies rather than to changes in the learned counterparty. When every
+execution policy instead faces the identical baseline market maker (\(\mathrm{BL}\)), the risk and
+completion metrics match the learned--learned values within about one percent at every
+coefficient (Table~\ref{tab:app_ex_bl} in Appendix~\ref{app:pairing_tables}). The mirror check
+(\(\mathrm{LB}\)) shows that the co-trained market makers are nearly interchangeable across the
+sweep. Slippage levels shift with the counterparty, as expected when the liquidity environment
+changes, but remain flat across coefficients in both pairings. The coefficient-independent
+\(\mathrm{BB}\) reference is weaker on both dimensions than every learned policy: the fixed TWAP
+schedule completes only \(92\%\) of episodes and carries a mean squared remaining quantity of
+\(113{,}718\)~shares\(^2\). As in the market-maker sweep, training-time co-adaptation and
+single-seed variation remain bundled with each coefficient
+(Section~\ref{subsec:exp_interpretation}).
 
-As in the market-maker sweep, the learned--learned results pair each execution policy with the
-market maker from its own run, so the fixed-counterparty pairings are used to check that the
-dose--response is not driven by evaluation-time changes in the counterparty. Under the
-\(\mathrm{BL}\) pairing, in which every learned execution policy faces the identical
-Avellaneda--Stoikov-style baseline market maker (Section~\ref{subsec:exp_pairings}), the
-response is reproduced almost exactly: mean squared remaining quantity falls from \(88{,}181\) at
-\(\rho_{\mathrm{EX}}=0\) to \(36{,}709\) at \(4\rho^\star_{\mathrm{EX}}\), the mean completion
-step from \(45.0\) to \(25.0\), and the completion rate rises from \(95.8\%\) to \(99.9\%\) ---
-within about one percent of the corresponding \(\mathrm{LL}\) values in
-Table~\ref{tab:exec_risk_sweep_ll} at every coefficient. The slippage \emph{level} does shift with
-the counterparty, as expected when the liquidity environment changes, but its pattern across
-coefficients remains flat relative to its dispersion in both pairings. The mirror pairing
-\(\mathrm{LB}\), in which each run's learned market maker faces the identical TWAP execution
-baseline, confirms that the co-trained market makers barely differ across the sweep: the fixed
-execution baseline's mean squared remaining quantity varies by less than \(0.1\%\)
-(\(114{,}105\)--\(114{,}156\)) over the seven runs. The execution-side dose--response is therefore
-a property of the trained execution policies themselves; as before, training-time co-adaptation
-and single-seed variation remain bundled with the coefficient.
-
-This distinction is important for the research question. The market-maker sweep showed that a
-large quadratic inventory penalty can produce very low inventory risk by suppressing liquidity
-provision. The execution sweep shows a different mechanism. Increasing \(\rho_{\mathrm{EX}}\) does not make
-the execution agent avoid trading; instead, it makes the policy more urgent. The strongest
-coefficient produces very high completion reliability and much lower \(X_t^2\), with a
-directionally worse but statistically unresolved execution-cost proxy. This is consistent with the
-Almgren--Chriss intuition that stronger execution risk aversion front-loads execution: risk
-exposure falls, but immediacy costs may rise.
-
-Overall, the execution-risk sweep answers the execution research question as follows. Quadratic
-remaining-position risk aversion is effective at controlling the intended risk variable: policies
-trained with larger \(\rho_{\mathrm{EX}}\) carry less average squared remaining quantity, leave
-less terminal unfinished quantity, and complete more reliably. These effects are statistically
-unambiguous at the episode level and are robust to holding the evaluation counterparty fixed. The behavioural mechanism is earlier and less passive
-execution rather than inactivity. However, the highest risk-aversion setting does not dominate
-the lower settings: it achieves the most stable completion while shifting toward more aggressive
-execution, whose directional cost increase remains within the episode-level confidence interval.
-Therefore, \(\rho_{\mathrm{EX}}\) controls a genuine execution risk--cost trade-off rather than
-simply improving the policy in all dimensions, although on these test episodes the risk side of the
-trade-off is measured far more sharply than the cost side.
+Across the sweep, quadratic remaining-position risk aversion controls its intended risk variable through
+urgency: larger \(\rho_{\mathrm{EX}}\) produces earlier, more reliable, and less passive execution,
+cutting remaining-quantity risk by more than half at the strongest setting. This matches the
+Almgren--Chriss intuition that stronger execution risk aversion front-loads the order at the price
+of higher immediacy costs. On these test episodes, however, only the risk side of that trade-off
+is sharply measured; the associated cost increase stays within the paired confidence intervals.
 
 \section{Direct Comparison of the AC Baseline and the Learned Execution Agent}
 \label{sec:ac_vs_ex_comparison}
 
-The AC baseline in Section~\ref{sec:classical-ac-baseline} and the execution-risk sweep in
-Section~\ref{sec:results_exec_risk} each answer part of the execution research question, but they are
-reported on separate axes. This section places the classical schedule and the learned policies on the
-same axes and asks the execution-side mechanism question directly: when the execution agent becomes
-more risk averse, does it reduce remaining-quantity exposure by front-loading its schedule, as the
-Almgren--Chriss solution prescribes, and at what execution cost? Both families are evaluated on the
-same held-out AMZN test period and the same task (600 shares, 64 decision steps, lot size 10),
-although the AC baseline runs in its own book-walk replay engine and the learned agent in the
-reinforcement-learning exchange, so their absolute slippage definitions differ and cost comparisons
-below are made within each family relative to its own risk-neutral policy. As in the market-making
-comparison, the questions below are whether the learned agent reproduces the classical comparative
-statics and on which margins it deviates, not which family achieves the lower absolute cost.
+This section compares the learned execution agent of Section~\ref{sec:results_exec_risk} directly
+with the AC baseline of Section~\ref{sec:classical-ac-baseline}, both on the held-out AMZN test
+task, and asks whether \(\rho_{\mathrm{EX}}\) acts like classical execution risk aversion: earlier,
+more front-loaded liquidation bought at a higher execution cost. The two families run in different
+replay engines with different absolute slippage definitions, so each is measured relative to its
+own risk-neutral variant.
+
+Because the evaluation output does not retain per-step traces, each learned policy is summarised
+by an effective AC schedule: the schedule whose mean squared remaining quantity, the quantity
+\(\rho_{\mathrm{EX}}\) penalises, matches the realised episode mean. The urgency of that matched
+schedule, denoted \(\kappa_{\mathrm{eff}}\), plays the role of \(\kappa T\) in
+Section~\ref{sec:classical-ac-baseline}. Applied to the AC policies themselves, this inversion
+recovers their nominal schedule parameters within a few percent.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=\linewidth]{results/AC_vs_EX_comparison/thesis_plots/01_remaining_quantity_trajectories.pdf}
-    \caption{Remaining quantity (shares, vertical axis) against decision step for the AC schedules
-    (left) and the learned execution agent (right) on the held-out test task (600 shares, 64
-    decision steps); the solid violet line is the TWAP reference and the down-triangle markers on
-    the horizontal axis show each policy's mean full-liquidation step. The AC curves are the exact
-    deterministic discrete lot schedules, which reproduce the reported average squared remaining
-    quantity and completion step of every AC risk level exactly. Per-step traces are not retained in
-    the sweep artifacts for the learned agent, so each learned curve is an \emph{effective} AC
-    schedule: the \(\kappa_{\mathrm{eff}}\) whose average squared remaining quantity matches the
-    realised episode mean of the sweep---exactly the quantity that \(\rho_{\mathrm{EX}}\) penalises.
-    Applied to the AC risk levels themselves, this inversion recovers their nominal schedule
-    parameters within a few percent (\(2.05\), \(4.22\), and \(8.12\) for nominal \(\kappa T\) of
-    \(2\), \(4\), and \(8\)), which validates the reconstruction.}
+    \includegraphics[width=\linewidth]{results/AC_vs_EX_comparison/thesis_plots/06_schedule_comparison.pdf}
+    \caption{Remaining-quantity schedules on the held-out test task. (a)~Exact AC schedules.
+    (b)~Effective schedules of the learned agent; the shaded band covers the five policies between
+    \(0.25\rho^\star_{\mathrm{EX}}\) and \(2\rho^\star_{\mathrm{EX}}\). The dotted line is the TWAP
+    reference; markers show mean completion steps.}
     \label{fig:ac_vs_ex_trajectories}
 \end{figure}
 
-Figure~\ref{fig:ac_vs_ex_trajectories} shows the central comparison. The learned agent's effective
-schedules reproduce the qualitative AC response: as \(\rho_{\mathrm{EX}}\) increases, the
-remaining-quantity path bends away from TWAP toward earlier liquidation, with
-\(\kappa_{\mathrm{eff}}\) rising from \(1.56\) at \(\rho_{\mathrm{EX}}=0\) to \(2.63\) at
-\(\rho^\star_{\mathrm{EX}}\) and \(4.57\) at \(4\rho^\star_{\mathrm{EX}}\). Two differences from the
-classical family stand out. First, the learned agent is already front-loaded at
-\(\rho_{\mathrm{EX}}=0\): its risk-neutral effective schedule (\(\kappa_{\mathrm{eff}}=1.56\)) lies
-clearly below TWAP, because the base execution reward already penalises unfinished quantity through
-the terminal valuation of leftover shares. The quadratic penalty therefore strengthens an existing
-urgency preference rather than creating one. Second, the learned response saturates in the middle of
-the sweep: between \(0.25\rho^\star_{\mathrm{EX}}\) and \(2\rho^\star_{\mathrm{EX}}\) the effective
-schedule barely moves (\(\kappa_{\mathrm{eff}}\) between \(2.29\) and \(2.68\)), and only the largest
-coefficient produces a schedule as front-loaded as the middle of the AC grid. The classical family,
-in contrast, moves smoothly through this range by construction.
+Figure~\ref{fig:ac_vs_ex_trajectories} shows that the learned agent reproduces the classical
+comparative static. As \(\rho_{\mathrm{EX}}\) increases, the schedule bends away from TWAP toward
+earlier liquidation: \(\kappa_{\mathrm{eff}}\) rises monotonically from \(1.6\) to \(4.6\) and the
+mean completion step falls from \(45\) to \(25\). The correspondence is inexact in two ways.
+The learned agent is already front-loaded at \(\rho_{\mathrm{EX}}=0\), because the base
+reward penalises unfinished quantity through the terminal valuation of leftover shares; the penalty
+strengthens an existing urgency preference rather than creating one. The response also saturates
+over the middle of the sweep: the five policies between \(0.25\rho^\star_{\mathrm{EX}}\) and
+\(2\rho^\star_{\mathrm{EX}}\) are nearly indistinguishable, and only the largest coefficient moves
+the schedule further.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=\linewidth]{results/AC_vs_EX_comparison/thesis_plots/02_front_loading_vs_risk.pdf}
-    \caption{Front-loading against risk aversion on the held-out test episodes, shown as a
-    \(2 \times 2\) grid of small multiples: columns are the AC family (left, against the schedule
-    parameter \(\kappa T\)) and the learned execution agent (right, against \(\rho_{\mathrm{EX}}\));
-    the top row shows the mean completion step and the bottom row the mean squared remaining
-    quantity (shares\(^2\)). Both families show the same qualitative response: completion moves
-    earlier and squared remaining quantity falls as risk aversion increases. The AC completion step
-    is deterministic and falls from \(60\) to \(24\) across its grid; the learned mean completion
-    step falls from \(45.15\) at \(\rho_{\mathrm{EX}}=0\) to \(25.01\) at
-    \(4\rho^\star_{\mathrm{EX}}\), starting well below the TWAP value of \(60\) and flattening in
-    the mid-range of the sweep.}
-    \label{fig:ac_vs_ex_frontloading}
-\end{figure}
-
-Figure~\ref{fig:ac_vs_ex_frontloading} shows the same response on the risk-aversion axis. The
-learned agent matches the direction of the classical comparative static everywhere: more risk
-aversion means earlier completion and less time spent carrying a large remaining order. At the top
-of the sweep the two families nearly coincide---the learned policy at \(4\rho^\star_{\mathrm{EX}}\)
-completes on average at step \(25.01\) with mean squared remaining quantity \(36{,}593\), close to
-the AC schedule at \(\kappa T=4\) (completion step \(36\), squared remaining \(39{,}814\)) and
-approaching \(\kappa T=8\) (step \(24\), squared remaining \(19{,}472\)).
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.8\linewidth]{results/AC_vs_EX_comparison/thesis_plots/03_risk_cost_frontier.pdf}
-    \caption{Execution cost--inventory-risk frontier. The horizontal axis is mean squared remaining
-    quantity (inverted, so more aggressive execution lies to the right); the vertical axis is each
-    policy's mean execution cost relative to its own family's risk-neutral policy. The AC family pays
-    a steep, monotone price for front-loading, rising to \(+16.1\%\) at its largest risk setting. The
-    learned family stays within about \(\pm 2\%\) of its risk-neutral cost up to
-    \(2\rho^\star_{\mathrm{EX}}\) and pays only \(+4.1\%\) at \(4\rho^\star_{\mathrm{EX}}\). Costs are
-    normalised within each family because the AC replay and the RL exchange use different absolute
-    slippage definitions.}
+    \includegraphics[width=0.72\linewidth]{results/AC_vs_EX_comparison/thesis_plots/07_cost_of_urgency.pdf}
+    \caption{Execution cost against schedule urgency. Cost is measured relative to each family's
+    own risk-neutral policy; absolute costs are not comparable across families.}
     \label{fig:ac_vs_ex_frontier}
 \end{figure}
 
-Figure~\ref{fig:ac_vs_ex_frontier} adds the cost dimension, and here the two families separate. The
-classical schedule buys risk reduction at a steep and monotone price: relative to TWAP, its mean
-slippage rises by \(1.4\%\), \(6.8\%\), and \(16.1\%\) across the three positive risk settings. The
-learned agent obtains comparable front-loading far more cheaply. Its relative cost stays within about
-\(\pm 2\%\) of the risk-neutral level over the whole plateau up to \(2\rho^\star_{\mathrm{EX}}\), and
-even the strongly front-loaded \(4\rho^\star_{\mathrm{EX}}\) policy pays only \(+4.1\%\)---an
-increase that is itself within the paired episode-level confidence interval of
-Section~\ref{sec:results_exec_risk}, whereas the slippage increase of the most aggressive AC
-schedule is statistically clear. At a
-similar level of remaining-quantity risk (squared remaining near \(37{,}000\)--\(40{,}000\)), the AC
-schedule at \(\kappa T=4\) pays \(+6.8\%\) while the learned policy pays \(+4.1\%\) within its own
-family. The comparison is within-family by construction, but the pattern is consistent with the
-obvious structural difference: the AC schedule must cross the spread on a fixed timetable regardless
-of the state of the book, whereas the learned policy can choose when and at which price level to
-demand liquidity.
+The families separate on cost (Figure~\ref{fig:ac_vs_ex_frontier}). The classical schedule pays a
+steep, monotone price for urgency: relative to TWAP, its mean slippage rises by \(1.4\%\),
+\(6.8\%\), and \(16.1\%\) across its three positive risk settings. The learned response is nearly
+costless. Its cost stays within \(2\%\) of the risk-neutral level over the whole plateau, and the
+\(4.1\%\) increase at \(4\rho^\star_{\mathrm{EX}}\) is not statistically distinguishable from zero
+(Figure~\ref{fig:exec_slippage}). At a comparable degree of front-loading
+(\(\kappa_{\mathrm{eff}} \approx 4.5\)), the classical schedule pays \(6.8\%\).
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\linewidth]{results/AC_vs_EX_comparison/thesis_plots/04_ex_execution_style_decomposition.pdf}
-    \caption{Order-placement mix of the learned execution agent across the \(\rho_{\mathrm{EX}}\)
-    sweep, decomposed into near-touch (marketable), mid-price, far-touch, passive, and explicit
-    no-trade actions. The AC benchmark has no counterpart to this figure: its schedule is entirely
-    marketable (aggressive ratio \(1.0\)) and only the timing parameter \(\kappa T\) varies. The
-    learned agent instead adjusts both timing and placement: passive placements fall from \(51.2\%\)
-    at \(\rho_{\mathrm{EX}}=0\) to \(25.6\%\) at \(4\rho^\star_{\mathrm{EX}}\), near-touch placements
-    rise from \(34.3\%\) to \(54.8\%\) up to \(2\rho^\star_{\mathrm{EX}}\), and at
-    \(4\rho^\star_{\mathrm{EX}}\) the policy shifts toward mid-price placements (\(37.1\%\)). The
-    no-trade rate stays low throughout (\(2.2\%\) to \(4.3\%\)).}
-    \label{fig:ac_vs_ex_style}
-\end{figure}
-
-Figure~\ref{fig:ac_vs_ex_style} explains where the cost advantage comes from. The AC model has a
-single degree of freedom: it always executes with marketable orders and risk aversion only changes
-when the quantity is demanded. The learned agent spreads the adjustment over two margins. As
-\(\rho_{\mathrm{EX}}\) increases it first substitutes passive placements for near-touch placements,
-accelerating fills while still frequently supplying rather than demanding liquidity; at the largest
-coefficient it additionally moves toward mid-price placements. Because part of the added urgency is
-absorbed by placement choice rather than pure immediacy, the learned policy front-loads its schedule
-without paying the full spread-crossing cost that the classical schedule incurs. Consistent with
-Section~\ref{sec:results_exec_risk}, the explicit no-trade rate never rises above \(4.3\%\): unlike
-the high-\(\rho_{\mathrm{MM}}\) market maker, the risk-averse execution agent does not withdraw from
-the market.
-
-Taken together, the direct comparison answers the execution mechanism question. The learned
-execution agent reproduces the classical Almgren--Chriss comparative static: higher risk aversion
-front-loads the remaining-quantity trajectory, and the effective schedule parameter increases
-monotonically in \(\rho_{\mathrm{EX}}\). The correspondence is genuine but not one-to-one. The
-learned agent starts from an already front-loaded risk-neutral schedule because its base reward
-penalises non-completion, its response saturates over the mid-range of the sweep, and it implements
-urgency through order placement as well as timing. This last difference is economically meaningful:
-within each family's own cost scale, the learned policy reaches AC-comparable levels of
-remaining-quantity risk at roughly \(60\%\) of the relative cost increase of the nearest classical
-schedule (\(+4.1\%\) versus \(+6.8\%\)). The classical baseline
-therefore plays the same dual role on the execution side as the AS baseline does for market making:
-it confirms that \(\rho_{\mathrm{EX}}\) acts as a genuine execution risk-aversion dial in the
-textbook sense, and it highlights the margin---state-dependent order placement---on which a learned
-policy can improve on a deterministic schedule.
+The structural reason is that the AC schedule can only vary its timetable and crosses the spread on
+every fill, so extra urgency is paid in full. The learned agent also adjusts where it places
+orders: as \(\rho_{\mathrm{EX}}\) increases it substitutes near-touch and mid-price placements for
+passive ones while its no-trade rate stays below \(5\%\) (Figure~\ref{fig:exec_action_dist}), so
+part of the added urgency is absorbed without additional spread crossing. On the execution side,
+then, \(\rho_{\mathrm{EX}}\) behaves as a genuine risk-aversion dial in the Almgren--Chriss sense,
+and state-dependent order placement is the margin on which the learned policy improves on a
+deterministic schedule.
 
 \section{Joint Market-Maker and Execution Risk Aversion}
 \label{sec:results_combo_risk}
 
-The two sweeps above vary one risk coefficient while the other agent remains risk-neutral. This
-section reports the held-out test results for the combined \(4 \times 4\) grid of
-Section~\ref{sec:exp_combo_grid}, in which both coefficients are varied jointly, with one
-independently trained agent pair per cell and \(4096\) learned--learned test episodes each.
-Per-cell differences again bundle the reward effect with co-adaptation and single-run PPO
-variation (Section~\ref{subsec:exp_interpretation}). The grid answers two questions. First, does each penalty still
-control its intended risk variable when the other agent is also risk-averse? Second, do the two
-agents' risk preferences interact, or do they act on their respective risk variables independently?
+The sweeps above vary one risk coefficient while the other agent remains risk-neutral. The
+\(4 \times 4\) grid of Section~\ref{sec:exp_combo_grid} varies both coefficients jointly and
+addresses sub-question~5 of Section~\ref{sec:research_questions}: does each penalty still control
+its intended risk variable when the other agent is also risk-averse, and do the two risk
+preferences interact? Each cell is one independently trained agent pair, evaluated on \(4096\)
+held-out learned--learned test episodes; per-cell differences again bundle the reward effect with
+co-adaptation and single-run PPO variation (Section~\ref{subsec:exp_interpretation}).
 
 \begin{table}[htbp]
     \centering
     \small
-    \caption{Learned--learned test results at the four corners of the combo grid. Multipliers are
-    relative to the calibrated references \(\rho_{\mathrm{MM}}^\star\) and \(\rho^\star_{\mathrm{EX}}\).}
+    \caption{Learned--learned test results at the four corners of the combo grid: means over
+    \(4096\) held-out test episodes per cell. Multipliers are relative to the calibrated
+    references; \(Q^2\) and \(X^2\) in shares\(^2\), slippage in tick\(\times\)share units.}
     \label{tab:combo_grid_corners}
     \begin{tabular}{rrrrrrr}
         \toprule
         \(\rho_{\mathrm{MM}}\) & \(\rho_{\mathrm{EX}}\) &
         Mean \(Q^2\) & No-trade rate & Mean \(X^2\) & Completion & Sum slippage \\
         \midrule
-        \(0\) & \(0\) & \(330.76\) & \(6.08\%\)  & \(94713.64\) & \(94.26\%\) & \(-879.20\) \\
-        \(0\) & \(1\) & \(123.85\) & \(7.70\%\)  & \(62770.46\) & \(98.34\%\) & \(-898.85\) \\
-        \(1\) & \(0\) & \(0.28\)   & \(97.73\%\) & \(75407.58\) & \(97.22\%\) & \(-866.91\) \\
-        \(1\) & \(1\) & \(0.24\)   & \(98.04\%\) & \(63372.44\) & \(98.68\%\) & \(-866.84\) \\
+        \(0\) & \(0\) & \(330.8\) & \(6.1\%\)  & \(94{,}714\) & \(94.3\%\) & \(-879\) \\
+        \(0\) & \(1\) & \(123.9\) & \(7.7\%\)  & \(62{,}770\) & \(98.3\%\) & \(-899\) \\
+        \(1\) & \(0\) & \(0.28\)  & \(97.7\%\) & \(75{,}408\) & \(97.2\%\) & \(-867\) \\
+        \(1\) & \(1\) & \(0.24\)  & \(98.0\%\) & \(63{,}372\) & \(98.7\%\) & \(-867\) \\
         \bottomrule
     \end{tabular}
 \end{table}
+\FloatBarrier
 
-The answer to the first question is positive for both agents. Figure~\ref{fig:combo_risk_heatmaps}
-shows the two risk variables over the full grid. Within every \(\rho_{\mathrm{EX}}\) column, mean squared
-inventory falls by roughly three orders of magnitude between \(\rho_{\mathrm{MM}}=0\) and
-\(\rho_{\mathrm{MM}}=\rho_{\mathrm{MM}}^\star\); in the risk-neutral execution column the sequence is
-\(330.76 \rightarrow 103.42 \rightarrow 68.38 \rightarrow 0.28\). The decrease is strictly monotone in
-three of the four columns, with one small inversion at \(\rho_{\mathrm{EX}}=\rho^\star_{\mathrm{EX}}\)
-(\(123.85 \rightarrow 129.11\) between the \(0\) and \(0.25\) rows). Symmetrically, mean squared
-remaining quantity decreases strictly monotonically along every \(\rho_{\mathrm{MM}}\) row, from
-\(94713.64\) to \(62770.46\) in the \(\rho_{\mathrm{MM}}=0\) row and from \(75407.58\) to \(63372.44\) in the
-\(\rho_{\mathrm{MM}}=\rho_{\mathrm{MM}}^\star\) row. Each penalty therefore continues to control its own risk
-variable at every level of the other agent's risk aversion.
+Each penalty continues to control its own risk variable at every level of the other agent's risk
+aversion (Table~\ref{tab:combo_grid_corners}, Figure~\ref{fig:combo_risk_heatmaps}). Within every
+\(\rho_{\mathrm{EX}}\) column, raising \(\rho_{\mathrm{MM}}\) from \(0\) to \(\rho_{\mathrm{MM}}^\star\) collapses
+mean squared inventory by about three orders of magnitude, to below \(0.3\)~shares\(^2\).
+Along every \(\rho_{\mathrm{MM}}\) row, raising \(\rho_{\mathrm{EX}}\) from \(0\) to \(\rho^\star_{\mathrm{EX}}\)
+lowers mean squared remaining quantity, by \(34\%\) in the risk-neutral row and by
+\(16\%\) in the \(\rho_{\mathrm{MM}}^\star\) row. Apart from one small inversion between the two lowest
+\(\rho_{\mathrm{MM}}\) levels in a single column, both responses are monotone throughout the grid.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
     \centering
-    \begin{subfigure}{0.48\linewidth}
+    \captionsetup{font=scriptsize}
+    \begin{subfigure}{0.41\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/Combo_risk_sweep/readable_thesis_plots/01_mm_q2_heatmap_readable.pdf}
         \caption{MM mean squared inventory \(\overline{Q_t^2}\) (shares\(^2\); logarithmic colour scale)}
         \label{fig:combo_mm_q2}
     \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.48\linewidth}
+    \hspace{0.05\linewidth}
+    \begin{subfigure}{0.41\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/Combo_risk_sweep/readable_thesis_plots/02_ex_x2_heatmap_readable.pdf}
         \caption{EX mean squared remaining quantity \(\overline{X_t^2}\) (\(\times 10^3\) shares\(^2\))}
         \label{fig:combo_ex_x2}
     \end{subfigure}
     \caption{Risk variables over the \(4 \times 4\) combo grid (learned--learned pairing,
-    held-out AMZN test period, \(4096\) episodes per cell). \(\rho_{\mathrm{MM}}\) increases
-    upward and \(\rho_{\mathrm{EX}}\) to the right; darker cells indicate larger values and each
-    cell is annotated with its mean. Mean squared inventory collapses toward the top of every
-    column and mean squared remaining quantity falls toward the right of every row: each penalty
-    controls its intended risk variable at all levels of the other agent's risk aversion.}
+    held-out test period, \(4096\) episodes per cell). \(\rho_{\mathrm{MM}}\) increases upward,
+    \(\rho_{\mathrm{EX}}\) to the right; each cell is annotated with its mean \(\pm\) \(95\%\) CI.}
     \label{fig:combo_risk_heatmaps}
 \end{figure}
+\FloatBarrier
 
-The behavioural mechanisms found in the single-coefficient sweeps also carry over, as shown in
-Figure~\ref{fig:combo_mechanism}. On the market-making side, the two-regime structure reappears:
-the entire \(\rho_{\mathrm{MM}}=\rho_{\mathrm{MM}}^\star\) row is in the inactive regime, with no-trade rates
-between \(97.13\%\) and \(98.28\%\) and market share below \(0.1\%\), independently of
-\(\rho_{\mathrm{EX}}\). The \(0.5\rho_{\mathrm{MM}}^\star\) row, in contrast, remains active (no-trade rates
-between \(14.53\%\) and \(24.57\%\)) while still reducing mean squared inventory to \(46.16\)--\(78.19\).
-This differs from the single-agent sweep, in which activity had already collapsed at
-\(0.5\rho_{\mathrm{MM}}^\star\). Since the grid runs were trained with a different seed, this discrepancy
-indicates that the exact location of the collapse threshold is run-dependent, somewhere between
-\(0.25\rho_{\mathrm{MM}}^\star\) and \(\rho_{\mathrm{MM}}^\star\); the qualitative two-regime pattern itself is
-reproduced in every column of the grid. On the execution side, higher \(\rho_{\mathrm{EX}}\) again
-produces urgency rather than inactivity: within every row, the completion rate increases (from
-\(94.26\%\) to \(98.34\%\) in the \(\rho_{\mathrm{MM}}=0\) row) and the mean completion step falls (from
-\(47.25\) to \(36.67\) in the same row).
+The behavioural mechanisms of the single-coefficient sweeps also carry over
+(Figure~\ref{fig:combo_mechanism}). The entire \(\rho_{\mathrm{MM}}^\star\) row lies in the inactive
+regime, with no-trade rates around \(98\%\) and market share below \(0.1\%\) at every
+\(\rho_{\mathrm{EX}}\). The \(0.5\rho_{\mathrm{MM}}^\star\) row, which was already inactive in the
+single-agent sweep, here remains active (no-trade rates of \(15\)--\(25\%\)) while still cutting
+mean squared inventory substantially. Since the grid was trained with a different seed, the exact
+collapse threshold is evidently run-dependent, but the two-regime pattern itself appears in every
+column. On the execution side, higher \(\rho_{\mathrm{EX}}\) again produces urgency rather than
+inactivity: within every row the completion rate rises (from \(94.3\%\) to \(98.3\%\) at
+\(\rho_{\mathrm{MM}}=0\)) and the order completes about ten decision steps earlier.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
     \centering
-    \begin{subfigure}{0.48\linewidth}
+    \captionsetup{font=scriptsize}
+    \begin{subfigure}{0.41\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/Combo_risk_sweep/readable_thesis_plots/03_mm_no_trade_heatmap_readable.pdf}
         \caption{MM no-trade rate (colour scale anchored to \(0\)--\(100\%\))}
         \label{fig:combo_mm_no_trade}
     \end{subfigure}
-    \hfill
-    \begin{subfigure}{0.48\linewidth}
+    \hspace{0.05\linewidth}
+    \begin{subfigure}{0.41\linewidth}
         \centering
         \includegraphics[width=\linewidth]{results/Combo_risk_sweep/readable_thesis_plots/04_ex_completion_heatmap_readable.pdf}
         \caption{EX completion rate (colour scale anchored to \(90\)--\(100\%\))}
         \label{fig:combo_ex_completion}
     \end{subfigure}
-    \caption{Behavioural mechanisms over the combo grid (same pairing, test period, and episode
-    counts as Figure~\ref{fig:combo_risk_heatmaps}). The market-maker activity collapse fills the
-    entire \(\rho_{\mathrm{MM}}=\rho_{\mathrm{MM}}^\star\) row---the top row of each panel---at
-    all execution risk-aversion levels, while higher \(\rho_{\mathrm{EX}}\) raises completion
-    reliability within every row.}
+    \caption{Behavioural mechanisms over the combo grid (same setup as
+    Figure~\ref{fig:combo_risk_heatmaps}): market-maker inactivity fills the top row of each
+    panel, while completion reliability rises with \(\rho_{\mathrm{EX}}\) in every row.}
     \label{fig:combo_mechanism}
 \end{figure}
+\FloatBarrier
 
-The answer to the second question is that cross-agent interaction effects exist but are
-second-order, and they are concentrated at the risk-neutral edges of the grid. Both risk variables
-attain their worst value in the fully risk-neutral cell. At \(\rho_{\mathrm{MM}}=0\), execution risk
-aversion alone reduces the market maker's mean squared inventory from \(330.76\) to between
-\(123.85\) and \(210.61\), even though the market maker's own penalty is unchanged. Conversely, at
-\(\rho_{\mathrm{EX}}=0\), market-maker risk aversion alone reduces mean squared remaining quantity from
-\(94713.64\) to between \(75407.58\) and \(87484.15\). Neither cross-effect is monotone in the
-partner's coefficient, so these values should be read as level shifts rather than as a second
-dose--response relationship. Once an agent's own coefficient reaches its reference value, the
-partner's setting barely matters: the \(\rho_{\mathrm{MM}}^\star\) row spans mean squared inventories of
-only \(0.20\)--\(0.28\), and the \(\rho^\star_{\mathrm{EX}}\) column spans mean squared remaining quantities
-of \(62770.46\)--\(63420.18\), a spread of about one percent. Figure~\ref{fig:combo_interaction}
-summarises this pattern: the four curves in each panel are close to parallel, which is the
-signature of approximately additive effects.
+Cross-agent interaction exists but is second-order and concentrated at the risk-neutral edges of
+the grid. Both risk variables take their worst value in the fully risk-neutral cell, and the
+partner's penalty alone already improves them: at \(\rho_{\mathrm{MM}}=0\), execution risk aversion
+reduces the market maker's mean squared inventory by \(36\)--\(63\%\), and at \(\rho_{\mathrm{EX}}=0\),
+market-maker risk aversion reduces mean squared remaining quantity by \(8\)--\(20\%\). These
+cross-effects are level shifts rather than a second dose--response relationship: they are not
+monotone in the partner's coefficient. Once an agent's own coefficient reaches its reference
+value, the partner's setting barely matters; mean squared inventory stays below \(0.3\)~shares\(^2\)
+across the \(\rho_{\mathrm{MM}}^\star\) row, and mean squared remaining quantity varies by about
+\(1\%\) across the \(\rho^\star_{\mathrm{EX}}\) column. The near-parallel curves in
+Figure~\ref{fig:combo_interaction} show the same pattern: the two penalties act approximately
+additively.
 
-\begin{figure}[htbp]
+\begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.98\linewidth]{results/Combo_risk_sweep/readable_thesis_plots/05_interaction_lines_readable.pdf}
-    \caption{Interaction view of the combo grid (same pairing and test episodes as
-    Figure~\ref{fig:combo_risk_heatmaps}). Each panel plots one agent's risk variable against its
-    own multiplier, with one curve per level of the partner's multiplier (light to dark); error
-    bars show \(95\%\) confidence intervals and are mostly smaller than the markers. The
-    near-parallel curves indicate approximately additive effects, with the largest partner
-    effects at the risk-neutral edge.}
+    \captionsetup{font=scriptsize}
+    \includegraphics[width=0.78\linewidth]{results/Combo_risk_sweep/readable_thesis_plots/05_interaction_lines_readable.pdf}
+    \caption{Each agent's risk variable against its own multiplier, with one curve per level of
+    the partner's multiplier (light to dark); error bars are \(95\%\) confidence intervals (same
+    setup as Figure~\ref{fig:combo_risk_heatmaps}).}
     \label{fig:combo_interaction}
 \end{figure}
+\FloatBarrier
 
-Cost and outcome metrics complete the picture. The execution
-risk--cost trade-off identified in the single-coefficient sweep is visible only while the market
-maker is active: in the \(\rho_{\mathrm{MM}} \in \{0, 0.25\rho_{\mathrm{MM}}^\star\}\) rows, the slippage proxy
-worsens from \(-879.20\) and \(-878.70\) at \(\rho_{\mathrm{EX}}=0\) to \(-898.85\) and \(-889.84\) at
-\(\rho^\star_{\mathrm{EX}}\), whereas in the inactive \(\rho_{\mathrm{MM}}=\rho_{\mathrm{MM}}^\star\) row it stays in a
-narrow band between \(-863.05\) and \(-868.73\). Market-maker portfolio outcomes behave as in the
-single-agent sweep: final portfolio value is close to zero in the inactive row (between \(-0.78\)
-and \(-1.12\)) and dispersed in the active rows, where it must again be read together with the
-activity diagnostics rather than as a stand-alone quality measure. Because these cell-level
-differences are small relative to the per-episode dispersion (the \(95\%\) confidence intervals
-on the mean slippage sums span roughly \(\pm 175\)), they are reported here and in
-Table~\ref{tab:combo_grid_corners} rather than as an additional figure.
+Cost metrics add little beyond the single-coefficient sweeps. The slippage increase associated
+with execution risk aversion appears only in the rows where the market maker is still active, and
+all per-cell slippage differences are small relative to the sampling uncertainty (the \(95\%\)
+confidence intervals on mean sum slippage span roughly \(\pm 175\)).
 
-Overall, the combined grid shows that the two quadratic penalties remain effective and largely
-separable under joint risk aversion. Each coefficient controls its intended risk variable at every
-level of the other coefficient, the behavioural mechanisms (inactivity for the market maker,
-urgency for the execution agent) are unchanged, and there is no evidence of destructive
-interference between the two penalties. The clearest interaction effect is benign: each agent's
-risk exposure is largest when both agents are risk-neutral, so introducing risk aversion in either
-agent already removes part of the risk faced by the other.
+In summary, the two quadratic penalties remain effective and approximately separable under joint
+risk aversion: each coefficient controls its intended risk variable at every level of the other,
+and the behavioural mechanisms (inactivity for the market maker, urgency for the execution agent)
+are unchanged. The clearest interaction is benign: risk exposure is largest when both agents are
+risk-neutral, so making either agent risk-averse already removes part of the risk faced by the
+other.
