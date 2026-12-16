@@ -4,7 +4,7 @@
 #   bash snellius_scripts/submit_eval.sh snellius_scripts/experiments/h100x4_4096_8388608_val.env
 set -euo pipefail
 
-cd /home/adong/JaxMARL-HFT
+cd "${REPO_ROOT:-/home/adong/JaxMARL-HFT}"
 source snellius_scripts/00_cluster.sh
 
 EXP_FILE="${1:-}"

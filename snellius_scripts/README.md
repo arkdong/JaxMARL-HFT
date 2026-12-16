@@ -114,3 +114,20 @@ Continue an undecided run from update 250 to 500 by adding `STOP_AFTER_UPDATES=5
 and `RESTORE_CHECKPOINT_DIR=<its checkpoint folder>` to the same command. A warm
 start uses a new `RUN_NAME`, `RESTORE_MODE=weights` and the checkpoint folder of
 the run it starts from.
+
+### Running from a second checkout
+
+The submit scripts and job bodies change into `REPO_ROOT` (default
+`/home/adong/JaxMARL-HFT`). To run a branch from another folder without touching
+the main checkout, set three variables before submitting:
+
+```bash
+export REPO_ROOT=/home/adong/JaxMARL-HFT-stopquoting   # the code that runs
+export DATA_ROOT=/home/adong/JaxMARL-HFT/data          # existing data
+export VENV_DIR=/home/adong/JaxMARL-HFT/.venv          # existing environment
+cd "${REPO_ROOT}"
+```
+
+Logs and `runs/` snapshots then go to the second checkout. Checkpoints and the
+preprocessed data cache still go to the folder named by `alphatradePath` in the
+environment JSON, which is `/gpfs/home4/adong/JaxMARL-HFT`.

@@ -2,7 +2,7 @@
 # Generic JaxMARL-HFT training job. Submit through snellius_scripts/submit_train.sh.
 set -euo pipefail
 
-cd /home/adong/JaxMARL-HFT
+cd "${REPO_ROOT:-/home/adong/JaxMARL-HFT}"
 
 source snellius_scripts/00_cluster.sh
 if [[ -z "${EXP_FILE:-}" ]]; then
