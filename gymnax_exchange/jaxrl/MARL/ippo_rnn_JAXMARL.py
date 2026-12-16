@@ -11,6 +11,11 @@ import wandb.sdk
 from gymnax_exchange.jaxrl.MARL.risk_neutral_export import (
     export_risk_neutral_train_summary,
 )
+from gymnax_exchange.jaxrl.MARL.train_control import (
+    resolve_final_update,
+    resolve_keep_period,
+    restore_for_training,
+)
 
 from gymnax_exchange.jaxob.config_io import load_config_from_file, save_config_to_file
 os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.95")
@@ -563,6 +568,21 @@ def make_train(config):
             train_states.append(train_state)
             num_agents_of_instance_list.append(env.multi_agent_config.number_of_agents_per_type[i])
             init_dones_agents.append(jnp.zeros((config["NUM_ACTORS_PERTYPE"][i]), dtype=bool))
+
+        # Optional restore (see train_control.py). Without RESTORE_CHECKPOINT_DIR
+        # this returns the fresh train states and start_update == 0.
+        train_states, start_update = restore_for_training(config, train_states)
+        final_update = resolve_final_update(
+            config["NUM_UPDATES"], config.get("STOP_AFTER_UPDATES")
+        )
+        if start_update >= final_update:
+            raise ValueError(
+                f"Restored checkpoint is at update {start_update}, but training ends "
+                f"after update {final_update}. Nothing to do."
+            )
+        if start_update > 0:
+            # A continued run must not replay the episodes of the first updates.
+            rng = jax.random.fold_in(rng, start_update)
 
         # Multi-device setup
         devices = jax.devices()
@@ -1133,9 +1153,21 @@ def make_train(config):
         jitted_update_step = jax.jit(_update_step)
 
 
-        checkpoint_dir=f'{config["world_config"]["alphatradePath"]}/checkpoints/MARLCheckpoints/{config["PROJECT"]}/{(run.name if run.name else run.id) if run else "GENERIC_RUN"}'
+        # A configured RUN_NAME names the checkpoint folder. With W&B online this
+        # equals run.name; with W&B disabled run.name is a random "dummy-..." id,
+        # which a later restore could not find.
+        checkpoint_run_name = config.get("RUN_NAME") or (
+            (run.name if run.name else run.id) if run else "GENERIC_RUN"
+        )
+        checkpoint_dir=f'{config["world_config"]["alphatradePath"]}/checkpoints/MARLCheckpoints/{config["PROJECT"]}/{checkpoint_run_name}'
         orbax_checkpointer = oxcp.PyTreeCheckpointer()
-        options = oxcp.CheckpointManagerOptions(max_to_keep=2, create=True,keep_period=config["NUM_UPDATES"]//2)
+        options = oxcp.CheckpointManagerOptions(
+            max_to_keep=2,
+            create=True,
+            keep_period=resolve_keep_period(
+                config["NUM_UPDATES"], config.get("CHECKPOINT_KEEP_PERIOD")
+            ),
+        )
         checkpoint_manager = oxcp.CheckpointManager(
              checkpoint_dir, orbax_checkpointer, options
                 )
@@ -1143,8 +1175,13 @@ def make_train(config):
 
 
 
-        updates=0
-        for i in range(config["NUM_UPDATES"]):
+        updates=start_update
+        if start_update > 0 or final_update != config["NUM_UPDATES"]:
+            print(
+                f"Training updates {start_update + 1} to {final_update} "
+                f"of a {config['NUM_UPDATES']}-update schedule"
+            )
+        for i in range(start_update, final_update):
             print(f"Starting Update step {i+1}/{config['NUM_UPDATES']}")
             # Run the update step:
             #if i>2 and i<4:
@@ -1185,7 +1222,7 @@ def make_train(config):
                 "MarketMaking" in agent_configs
                 and agent_configs["MarketMaking"].inv_penalty == "quadratic_rho"
                 and float(agent_configs["MarketMaking"].rho_mm) == 0.0
-                and i == config["NUM_UPDATES"] - 1
+                and i == final_update - 1
             ):
                 export_risk_neutral_train_summary(
                     config=config,
@@ -1207,7 +1244,7 @@ def make_train(config):
         # )
 
 
-        return {"runner_state": runner_state}
+        return {"runner_state": runner_state, "updates_run": final_update - start_update}
 
     return train
 
@@ -1321,7 +1358,11 @@ def main(config):
         if config["Timing"]:
             end_time = time.time()
             elapsed = end_time - start_time
-            total_steps = run_config["TOTAL_TIMESTEPS"]
+            # Count the steps that were run, which is less than TOTAL_TIMESTEPS
+            # for a run that stopped early or continued from a checkpoint.
+            total_steps = (
+                out["updates_run"] * run_config["NUM_ENVS"] * run_config["NUM_STEPS"]
+            )
             agents_per_type = run_config["NUM_AGENTS_PER_TYPE"]
             num_data_msgs = run_config.get("n_data_msg_per_step", None)
             num_envs = run_config["NUM_ENVS"]

@@ -70,3 +70,47 @@ Design:
 - `jobs/run_train.sbatch`: generic training body, not experiment-specific.
 - `jobs/run_as_baseline.sbatch`: AS calibration, validation gamma selection, and test evaluation body.
 - `runs/<experiment>_<jobid>/`: copied experiment file, git commit, pip freeze, manifest.
+
+## Stop-quoting study: short runs, continued runs, warm starts
+
+`experiments/stop_quoting_short.env` serves every run of the study. Penalty, seed
+and run name come from the caller's environment. The training script takes
+three optional settings for this (see `gymnax_exchange/jaxrl/MARL/train_control.py`):
+
+- `STOP_AFTER_UPDATES`: end after this many PPO updates. The learning-rate
+  schedule still spans the full 1,907 updates.
+- `RESTORE_CHECKPOINT_DIR`, `RESTORE_STEP`, `RESTORE_MODE`: `full` continues a
+  run (parameters, optimizer state, update counter); `weights` starts a new run
+  from the parameters only.
+- `CHECKPOINT_KEEP_PERIOD`: checkpoints at multiples of this are never deleted.
+
+Check on the cluster first (two jobs of about ten minutes; no W&B):
+
+```bash
+export RHO_MULT_LABEL=0p5 RHO_MM=0.013881936608965653 SEED=42
+export RUN_NAME=sq_smoke WANDB_MODE=disabled WANDB_PROJECT=StopQuoting-smoke WALLTIME=00:30:00
+export CHECKPOINT_KEEP_PERIOD=2
+
+# 1. Four updates, then stop.
+STOP_AFTER_UPDATES=4 bash snellius_scripts/submit_train.sh snellius_scripts/experiments/stop_quoting_short.env
+
+# 2. After job 1 has finished: continue the same run to update 6.
+STOP_AFTER_UPDATES=6 \
+RESTORE_CHECKPOINT_DIR=/home/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/StopQuoting-smoke/sq_smoke \
+  bash snellius_scripts/submit_train.sh snellius_scripts/experiments/stop_quoting_short.env
+```
+
+Job 2 must print `[restore] mode=full, continuing after update 4` and
+`Training updates 5 to 6 of a 1907-update schedule`.
+
+One short run of the sweep (250 updates, about 1.8 hours on one H100):
+
+```bash
+RHO_MULT_LABEL=1 RHO_MM=0.027763873217931306 SEED=42 \
+  bash snellius_scripts/submit_train.sh snellius_scripts/experiments/stop_quoting_short.env
+```
+
+Continue an undecided run from update 250 to 500 by adding `STOP_AFTER_UPDATES=500`
+and `RESTORE_CHECKPOINT_DIR=<its checkpoint folder>` to the same command. A warm
+start uses a new `RUN_NAME`, `RESTORE_MODE=weights` and the checkpoint folder of
+the run it starts from.
