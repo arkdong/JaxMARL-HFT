@@ -208,6 +208,7 @@ def test_restore_handles_reversed_on_disk_order(tmp_path):
     assert start == 2
     for restored, saved in zip(states, trained):
         _assert_trees_equal(restored.params, saved.params)
+        _assert_trees_equal(restored.opt_state, saved.opt_state)
 
 
 def test_restore_reads_checkpoints_that_also_store_eval_rewards(tmp_path):
@@ -263,3 +264,131 @@ def test_restore_does_not_delete_or_write_in_the_source_directory(tmp_path):
     before = sorted(p.name for p in tmp_path.iterdir())
     tc.restore_for_training({"RESTORE_CHECKPOINT_DIR": str(tmp_path)}, _fresh_train_states(7))
     assert sorted(p.name for p in tmp_path.iterdir()) == before
+
+
+# --- guards against silent failures ------------------------------------------
+
+
+def _manager(directory, keep_period, always_keep):
+    return oxcp.CheckpointManager(
+        str(directory),
+        oxcp.PyTreeCheckpointer(),
+        oxcp.CheckpointManagerOptions(
+            max_to_keep=2,
+            create=True,
+            should_keep_fn=tc.make_should_keep_fn(keep_period, always_keep),
+        ),
+    )
+
+
+def _save_steps(manager, steps):
+    results = []
+    for step in steps:
+        ckpt = {"model": [{"w": np.full((2,), step, dtype=np.float32)}]}
+        results.append(
+            manager.save(step, ckpt, save_kwargs={"save_args": orbax_utils.save_args_from_target(ckpt)})
+        )
+    manager.wait_until_finished()
+    return results
+
+
+def test_orbax_skips_saves_at_or_below_an_existing_step(tmp_path):
+    """The behaviour the guards exist for. If Orbax changes it, this test says so."""
+    manager = _manager(tmp_path, None, ())
+    assert all(_save_steps(manager, [1, 2, 3]))
+    assert _save_steps(manager, [2, 3]) == [False, False]
+    manager.close()
+
+
+def test_retention_keeps_period_stop_and_restored_steps(tmp_path):
+    # A run that stops at update 7 with keep period 4.
+    manager = _manager(tmp_path, 4, always_keep=(7, 0))
+    assert all(_save_steps(manager, range(1, 8)))
+    manager.close()
+    assert sorted(oxcp.CheckpointManager(str(tmp_path), oxcp.PyTreeCheckpointer()).all_steps()) == [4, 6, 7]
+
+    # Continued from 7 to 11: step 7 must survive although it is no multiple of 4.
+    manager = _manager(tmp_path, 4, always_keep=(11, 7))
+    assert all(_save_steps(manager, range(8, 12)))
+    manager.close()
+    kept = sorted(oxcp.CheckpointManager(str(tmp_path), oxcp.PyTreeCheckpointer()).all_steps())
+    assert kept == [4, 7, 8, 10, 11]
+
+
+def test_default_retention_matches_the_old_keep_period():
+    keep = tc.make_should_keep_fn(tc.resolve_keep_period(1907, None), always_keep=(1907, 0))
+    assert [step for step in range(1, 1908) if keep(step)] == [953, 1906, 1907]
+
+
+def test_check_checkpoint_dir(tmp_path):
+    folder = str(tmp_path / "run")
+    other = str(tmp_path / "other")
+    # Empty folder: any run may start.
+    tc.check_checkpoint_dir(folder, [], 0)
+    tc.check_checkpoint_dir(folder, [], 250, restore_dir=other)
+    # Continuing a run in its own folder from its newest checkpoint.
+    tc.check_checkpoint_dir(folder, [249, 250], 250, restore_dir=folder)
+    # Everything else would lose saves.
+    with pytest.raises(RuntimeError):  # fresh run reusing a name
+        tc.check_checkpoint_dir(folder, [249, 250], 0)
+    with pytest.raises(RuntimeError):  # warm start into the source folder
+        tc.check_checkpoint_dir(folder, [249, 250], 0, restore_dir=folder)
+    with pytest.raises(RuntimeError):  # continuing from an older step
+        tc.check_checkpoint_dir(folder, [250, 499, 500], 250, restore_dir=folder)
+    with pytest.raises(RuntimeError):  # continuing into another run's folder
+        tc.check_checkpoint_dir(folder, [100], 250, restore_dir=other)
+
+
+class _AgentConfig:
+    def __init__(self, **fields):
+        self.__dict__.update(fields)
+
+
+def _signature(seed=42, rho_mm=0.0138819366, num_updates=1907):
+    config = {
+        "SEED": seed, "NUM_UPDATES": num_updates, "NUM_ENVS": 4096, "NUM_STEPS": 64,
+        "NUM_MINIBATCHES": 4, "UPDATE_EPOCHS": 4, "LR": [0.00025, 0.00025],
+        "ANNEAL_LR": [True, True], "NUM_AGENTS_PER_TYPE": [1, 1],
+    }
+    agents = {
+        "MarketMaking": _AgentConfig(inv_penalty="quadratic_rho", rho_mm=rho_mm),
+        "Execution": _AgentConfig(rho_ex=0.0, zeta_ex=-1.0),
+    }
+    return tc.run_signature(config, agents)
+
+
+def test_run_signature_round_trip_and_mismatch(tmp_path):
+    tc.write_run_signature(str(tmp_path), _signature())
+    tc.check_run_signature(str(tmp_path), _signature())
+    for other in (_signature(seed=44), _signature(rho_mm=0.0277), _signature(num_updates=500)):
+        with pytest.raises(RuntimeError):
+            tc.check_run_signature(str(tmp_path), other)
+
+
+def test_full_restore_needs_a_signature_unless_allowed(tmp_path):
+    trained = _train(_fresh_train_states(0), n_updates=1)
+    _save(tmp_path, 1, trained)
+    config = {"RESTORE_CHECKPOINT_DIR": str(tmp_path), "RESTORE_MODE": "full"}
+
+    with pytest.raises(RuntimeError):
+        tc.restore_for_training(config, _fresh_train_states(7), _signature())
+
+    allowed = dict(config, RESTORE_ALLOW_UNVERIFIED=True)
+    _, start = tc.restore_for_training(allowed, _fresh_train_states(7), _signature())
+    assert start == 1
+
+    tc.write_run_signature(str(tmp_path), _signature())
+    _, start = tc.restore_for_training(config, _fresh_train_states(7), _signature())
+    assert start == 1
+    with pytest.raises(RuntimeError):
+        tc.restore_for_training(config, _fresh_train_states(7), _signature(seed=44))
+
+
+def test_weights_restore_ignores_the_signature(tmp_path):
+    """A warm start changes the penalty on purpose."""
+    trained = _train(_fresh_train_states(0), n_updates=1)
+    _save(tmp_path, 1, trained)
+    tc.write_run_signature(str(tmp_path), _signature(rho_mm=0.0138819366))
+    config = {"RESTORE_CHECKPOINT_DIR": str(tmp_path), "RESTORE_MODE": "weights"}
+    _, start = tc.restore_for_training(config, _fresh_train_states(7), _signature(rho_mm=0.0))
+    assert start == 0

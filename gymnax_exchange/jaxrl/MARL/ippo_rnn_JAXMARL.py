@@ -12,9 +12,13 @@ from gymnax_exchange.jaxrl.MARL.risk_neutral_export import (
     export_risk_neutral_train_summary,
 )
 from gymnax_exchange.jaxrl.MARL.train_control import (
+    check_checkpoint_dir,
+    make_should_keep_fn,
     resolve_final_update,
     resolve_keep_period,
     restore_for_training,
+    run_signature,
+    write_run_signature,
 )
 
 from gymnax_exchange.jaxob.config_io import load_config_from_file, save_config_to_file
@@ -571,7 +575,8 @@ def make_train(config):
 
         # Optional restore (see train_control.py). Without RESTORE_CHECKPOINT_DIR
         # this returns the fresh train states and start_update == 0.
-        train_states, start_update = restore_for_training(config, train_states)
+        signature = run_signature(config, agent_configs)
+        train_states, start_update = restore_for_training(config, train_states, signature)
         final_update = resolve_final_update(
             config["NUM_UPDATES"], config.get("STOP_AFTER_UPDATES")
         )
@@ -1161,16 +1166,28 @@ def make_train(config):
         )
         checkpoint_dir=f'{config["world_config"]["alphatradePath"]}/checkpoints/MARLCheckpoints/{config["PROJECT"]}/{checkpoint_run_name}'
         orbax_checkpointer = oxcp.PyTreeCheckpointer()
+        # Kept forever: multiples of the keep period (as before), the last
+        # update of this run, and the step a continued run started from.
         options = oxcp.CheckpointManagerOptions(
             max_to_keep=2,
             create=True,
-            keep_period=resolve_keep_period(
-                config["NUM_UPDATES"], config.get("CHECKPOINT_KEEP_PERIOD")
+            should_keep_fn=make_should_keep_fn(
+                resolve_keep_period(config["NUM_UPDATES"], config.get("CHECKPOINT_KEEP_PERIOD")),
+                always_keep=(final_update, start_update),
             ),
         )
         checkpoint_manager = oxcp.CheckpointManager(
              checkpoint_dir, orbax_checkpointer, options
                 )
+        # Orbax skips saves silently in a folder that already holds an equal
+        # or higher step, so refuse to train into one.
+        check_checkpoint_dir(
+            checkpoint_dir,
+            checkpoint_manager.all_steps(),
+            start_update,
+            config.get("RESTORE_CHECKPOINT_DIR"),
+        )
+        write_run_signature(checkpoint_dir, signature)
         print("Saving checkpoints to directory: \n \t",checkpoint_dir)
 
 
@@ -1215,7 +1232,12 @@ def make_train(config):
                 }
             print(f"Saving checkpoint {updates}")
             save_args = orbax_utils.save_args_from_target(ckpt)
-            checkpoint_manager.save(updates, ckpt, save_kwargs={"save_args": save_args})
+            saved = checkpoint_manager.save(updates, ckpt, save_kwargs={"save_args": save_args})
+            if not saved:
+                raise RuntimeError(
+                    f"Checkpoint {int(updates)} was not written to {checkpoint_dir}. "
+                    "Stopping, because a run without checkpoints cannot be evaluated."
+                )
 
             # ================= THESIS: risk-neutral training export =================
             if (
@@ -1360,9 +1382,16 @@ def main(config):
             elapsed = end_time - start_time
             # Count the steps that were run, which is less than TOTAL_TIMESTEPS
             # for a run that stopped early or continued from a checkpoint.
-            total_steps = (
-                out["updates_run"] * run_config["NUM_ENVS"] * run_config["NUM_STEPS"]
+            # A full, uninterrupted run reports TOTAL_TIMESTEPS as before.
+            num_updates_full = int(
+                run_config["TOTAL_TIMESTEPS"] // run_config["NUM_STEPS"] // run_config["NUM_ENVS"]
             )
+            if out["updates_run"] == num_updates_full:
+                total_steps = run_config["TOTAL_TIMESTEPS"]
+            else:
+                total_steps = (
+                    out["updates_run"] * run_config["NUM_ENVS"] * run_config["NUM_STEPS"]
+                )
             agents_per_type = run_config["NUM_AGENTS_PER_TYPE"]
             num_data_msgs = run_config.get("n_data_msg_per_step", None)
             num_envs = run_config["NUM_ENVS"]

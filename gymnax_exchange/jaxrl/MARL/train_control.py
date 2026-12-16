@@ -31,12 +31,30 @@ New config keys, all optional:
 
 ``CHECKPOINT_KEEP_PERIOD``
     Checkpoints at multiples of this number are never deleted. Defaults to
-    ``NUM_UPDATES // 2``, the behaviour before this change.
+    ``NUM_UPDATES // 2``, the behaviour before this change. The checkpoint
+    at the last update of a run and the checkpoint a run was continued from
+    are kept as well.
+
+``RESTORE_ALLOW_UNVERIFIED``
+    A ``full`` restore compares the settings of the earlier run, stored in
+    ``run_signature.json`` next to its checkpoints, with the current ones and
+    refuses to continue on a difference. Checkpoints written before this
+    change have no such file; set this key to true to continue from one.
+
+Two guards protect against runs that look fine and are not:
+
+* Orbax skips a save, without an error, when the folder already holds an
+  equal or higher step. ``check_checkpoint_dir`` refuses to train into such
+  a folder, and the training script checks that every save happened.
+* ``check_run_signature`` refuses a ``full`` restore into a run with another
+  seed, penalty, learning rate or schedule length.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+import json
+import os
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import jax
 import numpy as np
@@ -44,6 +62,7 @@ import orbax.checkpoint as oxcp
 from flax.training import orbax_utils
 
 RESTORE_MODES = ("full", "weights")
+SIGNATURE_FILE = "run_signature.json"
 
 
 def parse_optional_int(value: Any) -> Optional[int]:
@@ -77,6 +96,114 @@ def resolve_keep_period(num_updates: int, configured: Any) -> Optional[int]:
     if period <= 0:
         return None
     return period
+
+
+def make_should_keep_fn(
+    keep_period: Optional[int], always_keep: Iterable[int] = ()
+) -> Callable[[int], bool]:
+    """Steps that the checkpoint manager must never delete.
+
+    Multiples of the keep period, plus the listed steps: the last update of
+    this run and, for a continued run, the step it was continued from.
+    """
+    keep = {int(step) for step in always_keep if step is not None and int(step) > 0}
+
+    def should_keep(step: int) -> bool:
+        step = int(step)
+        if step in keep:
+            return True
+        return bool(keep_period) and step % int(keep_period) == 0
+
+    return should_keep
+
+
+def _is_blank(value: Any) -> bool:
+    return value is None or str(value).strip().lower() in {"", "none", "null"}
+
+
+def _same_dir(a: Any, b: Any) -> bool:
+    if _is_blank(a) or _is_blank(b):
+        return False
+    return os.path.realpath(str(a)) == os.path.realpath(str(b))
+
+
+def check_checkpoint_dir(
+    checkpoint_dir: str,
+    existing_steps: Iterable[int],
+    start_update: int,
+    restore_dir: Any = None,
+) -> None:
+    """Refuse to train into a folder whose checkpoints would block the saves.
+
+    Orbax returns False from ``save`` and writes nothing when the folder
+    already holds an equal or higher step. The only safe non-empty folder is
+    the one a run is continued in, from its newest checkpoint.
+    """
+    steps = sorted(int(step) for step in existing_steps)
+    if not steps:
+        return
+    latest = steps[-1]
+    if int(start_update) > 0 and _same_dir(checkpoint_dir, restore_dir) and latest == int(start_update):
+        return
+    raise RuntimeError(
+        f"Checkpoint folder {checkpoint_dir} already holds steps up to {latest}, and this "
+        f"run would start saving at step {int(start_update) + 1}. Orbax would skip those "
+        "saves silently. Use a new RUN_NAME, or continue the run in its own folder from "
+        "its latest checkpoint (RESTORE_MODE=full, RESTORE_STEP=latest)."
+    )
+
+
+def run_signature(config: Dict[str, Any], agent_configs: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The settings that must not change between a run and its continuation."""
+    signature: Dict[str, Any] = {
+        key: config.get(key)
+        for key in (
+            "SEED", "NUM_UPDATES", "NUM_ENVS", "NUM_STEPS", "NUM_MINIBATCHES",
+            "UPDATE_EPOCHS", "LR", "ANNEAL_LR", "NUM_AGENTS_PER_TYPE",
+        )
+    }
+    for name, agent_config in sorted((agent_configs or {}).items()):
+        for field in ("inv_penalty", "rho_mm", "rho_ex", "zeta_ex"):
+            if hasattr(agent_config, field):
+                signature[f"{name}.{field}"] = getattr(agent_config, field)
+    # Through JSON, so that a stored and a fresh signature compare equal.
+    return json.loads(json.dumps(signature, default=float))
+
+
+def write_run_signature(checkpoint_dir: str, signature: Dict[str, Any]) -> None:
+    os.makedirs(checkpoint_dir, exist_ok=True)
+    with open(os.path.join(checkpoint_dir, SIGNATURE_FILE), "w") as handle:
+        json.dump(signature, handle, indent=2, sort_keys=True)
+
+
+def check_run_signature(
+    restore_dir: str, signature: Dict[str, Any], allow_unverified: Any = False
+) -> None:
+    """Refuse a ``full`` restore whose source run had other settings."""
+    path = os.path.join(str(restore_dir), SIGNATURE_FILE)
+    allow = str(allow_unverified).strip().lower() in {"1", "true", "yes"}
+    if not os.path.exists(path):
+        if allow:
+            print(f"[restore] no {SIGNATURE_FILE} in {restore_dir}; continuing unverified as requested")
+            return
+        raise RuntimeError(
+            f"{restore_dir} has no {SIGNATURE_FILE}, so the settings of that run cannot be "
+            "compared with this one. Set RESTORE_ALLOW_UNVERIFIED=true to continue anyway, "
+            "or use RESTORE_MODE=weights for a warm start."
+        )
+    with open(path) as handle:
+        stored = json.load(handle)
+    differences = {
+        key: (stored.get(key), signature.get(key))
+        for key in sorted(set(stored) | set(signature))
+        if stored.get(key) != signature.get(key)
+    }
+    if differences:
+        lines = "\n".join(f"  {key}: checkpoint {a!r}, this run {b!r}" for key, (a, b) in differences.items())
+        raise RuntimeError(
+            "RESTORE_MODE=full continues a run, but the settings differ from the run that "
+            f"wrote {restore_dir}:\n{lines}\nUse RESTORE_MODE=weights for a warm start."
+        )
 
 
 def resolve_restore_mode(value: Any) -> str:
@@ -224,13 +351,23 @@ def apply_restore(
 
 
 def restore_for_training(
-    config: Dict[str, Any], fresh_train_states: Sequence[Any]
+    config: Dict[str, Any],
+    fresh_train_states: Sequence[Any],
+    signature: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[Any], int]:
-    """Entry point for the training script. No restore key set: nothing changes."""
+    """Entry point for the training script. No restore key set: nothing changes.
+
+    With ``signature`` given, a ``full`` restore is checked against the
+    settings stored by the run that wrote the checkpoint.
+    """
     checkpoint_dir = config.get("RESTORE_CHECKPOINT_DIR")
-    if checkpoint_dir is None or str(checkpoint_dir).strip().lower() in {"", "none", "null"}:
+    if _is_blank(checkpoint_dir):
         return list(fresh_train_states), 0
     mode = resolve_restore_mode(config.get("RESTORE_MODE"))
+    if mode == "full" and signature is not None:
+        check_run_signature(
+            str(checkpoint_dir), signature, config.get("RESTORE_ALLOW_UNVERIFIED", False)
+        )
     restored, step = restore_train_states(
         str(checkpoint_dir), config.get("RESTORE_STEP"), fresh_train_states
     )

@@ -84,6 +84,10 @@ three optional settings for this (see `gymnax_exchange/jaxrl/MARL/train_control.
   from the parameters only.
 - `CHECKPOINT_KEEP_PERIOD`: checkpoints at multiples of this are never deleted.
 
+A run refuses to start in a checkpoint folder that already holds an equal or
+higher step, because Orbax would skip its saves without an error. Use a new
+`RUN_NAME` for a new run.
+
 Check on the cluster first (two jobs of about ten minutes; no W&B):
 
 ```bash
@@ -103,15 +107,16 @@ RESTORE_CHECKPOINT_DIR=/home/adong/JaxMARL-HFT/checkpoints/MARLCheckpoints/StopQ
 Job 2 must print `[restore] mode=full, continuing after update 4` and
 `Training updates 5 to 6 of a 1907-update schedule`.
 
-One short run of the sweep (250 updates, about 1.8 hours on one H100):
+One run of the sweep (500 updates, about 3.4 hours on one H100):
 
 ```bash
 RHO_MULT_LABEL=1 RHO_MM=0.027763873217931306 SEED=42 \
   bash snellius_scripts/submit_train.sh snellius_scripts/experiments/stop_quoting_short.env
 ```
 
-Continue an undecided run from update 250 to 500 by adding `STOP_AFTER_UPDATES=500`
-and `RESTORE_CHECKPOINT_DIR=<its checkpoint folder>` to the same command. A warm
+Continue a run by adding a higher `STOP_AFTER_UPDATES` and
+`RESTORE_CHECKPOINT_DIR=<its checkpoint folder>` to the same command. The settings
+must match the run that wrote the checkpoint, or the job stops. A warm
 start uses a new `RUN_NAME`, `RESTORE_MODE=weights` and the checkpoint folder of
 the run it starts from.
 

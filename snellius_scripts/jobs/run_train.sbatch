@@ -165,6 +165,9 @@ if [[ -n "${RESTORE_CHECKPOINT_DIR:-}" ]]; then
     "++RESTORE_MODE=${RESTORE_MODE:-full}"
     "++RESTORE_STEP=${RESTORE_STEP:-latest}"
   )
+  if [[ -n "${RESTORE_ALLOW_UNVERIFIED:-}" ]]; then
+    HYDRA_OVERRIDES+=("++RESTORE_ALLOW_UNVERIFIED=${RESTORE_ALLOW_UNVERIFIED}")
+  fi
 fi
 
 printf 'Hydra overrides:\n'
