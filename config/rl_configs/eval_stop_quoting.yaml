@@ -1,0 +1,34 @@
+# Evaluation of the stop-quoting study runs (sq_rho<label>_seed<seed>) with
+# gymnax_exchange/jaxrl/MARL/eval_stop_quoting_runs.py.
+#
+# Everything about the environment, the agents and the networks comes from the
+# thesis evaluation config, so the study's checkpoints are evaluated in the
+# same way as the Thesis-mm-risk checkpoints. Only the keys below differ.
+
+defaults:
+  - eval_mm_risk_sweep_baseline
+  - _self_
+
+"ENV_CONFIG": "config/env_configs/2_player_mm_risk_sweep_test.json"
+
+"RESTORE_PROJECT": "StopQuoting-jaxmarl"
+"PROJECT": "StopQuoting-jaxmarl-eval"
+"OUTPUT_DIR": "results/stop_quoting_eval"
+
+# BB first, then LL: with the same SEED the LL episodes are then the episodes
+# of the thesis test tables (the evaluator draws its random keys in combo order).
+"EVAL_COMBOS": "BB,LL"
+
+# Checkpoint steps to evaluate for every run.
+"BATCH_STEPS": "250,500"
+# Optional filters: run names and training seeds, comma separated.
+"BATCH_RUNS": ""
+"BATCH_SEEDS": ""
+# Read the files of an earlier evaluation in the same OUTPUT_DIR instead of
+# evaluating a checkpoint again.
+"BATCH_SKIP_EXISTING": true
+# Added to the names of the three output files, for jobs that share OUTPUT_DIR.
+"BATCH_TAG": ""
+
+"AGGREGATE_EPISODE_CSV": "stop_quoting_episode_metrics.csv"
+"SUMMARY_CSV": "stop_quoting_eval_summary.csv"
