@@ -52,7 +52,7 @@ fi
 
 LOBSTER_DIR="${CONFIG_DATA_PATH}/rawLOBSTER/${STOCK}/${PERIOD}"
 CHECKPOINT_ROOT="${CHECKPOINT_ROOT:-${CONFIG_ALPHATRADE_PATH}/checkpoints/MARLCheckpoints}"
-if [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_mm_risk_sweep_all_checkpoints.py" || "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_ex_risk_sweep_all_checkpoints.py" || "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_combo_risk_sweep_all_checkpoints.py" ]]; then
+if [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_mm_risk_sweep_all_checkpoints.py" || "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_ex_risk_sweep_all_checkpoints.py" || "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_combo_risk_sweep_all_checkpoints.py" || "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_stop_quoting_runs.py" ]]; then
   CHECKPOINT_DIR="${CHECKPOINT_ROOT}/${RESTORE_PROJECT}"
 else
   CHECKPOINT_DIR="${CHECKPOINT_ROOT}/${RESTORE_PROJECT}/${RESTORE_RUN}"
@@ -162,6 +162,27 @@ elif [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_combo_risk_sweep_al
     EXPORT_EXEC_TRAJECTORY="${EXPORT_EXEC_TRAJECTORY:-False}"
     EXPORT_EXEC_TRAJECTORY_COMBO="'${EXPORT_EXEC_TRAJECTORY_COMBO:-LL}'"
   )
+elif [[ "${EVAL_SCRIPT}" == "gymnax_exchange/jaxrl/MARL/eval_stop_quoting_runs.py" ]]; then
+  # Stop-quoting study: every run sq_rho<label>_seed<seed> of the project at the
+  # steps in BATCH_STEPS. OUTPUT_DIR may be shared by several jobs: a checkpoint
+  # that already has its files there is not evaluated again.
+  STOP_QUOTING_OUTPUT_DIR="${OUTPUT_DIR:-${RUN_DIR}/results/stop_quoting_eval_${PERIOD}}"
+  mkdir -p "${STOP_QUOTING_OUTPUT_DIR}"
+
+  EVAL_EXTRA_OVERRIDES=(
+    TimePeriod="${PERIOD}"
+    CHECKPOINT_ROOT="${CHECKPOINT_ROOT}"
+    OUTPUT_DIR="${STOP_QUOTING_OUTPUT_DIR}"
+    NUM_STEPS_EVAL="${NUM_STEPS}"
+    EVAL_COMBOS="'${EVAL_COMBOS:-BB,LL}'"
+    DETERMINISTIC_EVAL="${DETERMINISTIC_EVAL:-False}"
+    BATCH_DRY_RUN="${BATCH_DRY_RUN:-False}"
+    BATCH_STEPS="'${BATCH_STEPS:-250,500}'"
+    BATCH_RUNS="'${BATCH_RUNS:-}'"
+    BATCH_SEEDS="'${BATCH_SEEDS:-}'"
+    BATCH_SKIP_EXISTING="${BATCH_SKIP_EXISTING:-True}"
+    BATCH_TAG="'${BATCH_TAG:-}'"
+  )
 fi
 
 # Reproducibility snapshot
@@ -206,7 +227,7 @@ if [[ ! -d "${CHECKPOINT_DIR}" ]]; then
   echo "ERROR: checkpoint directory does not exist: ${CHECKPOINT_DIR}" >&2
   exit 2
 fi
-if [[ "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_mm_risk_sweep_all_checkpoints.py" && "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_ex_risk_sweep_all_checkpoints.py" && "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_combo_risk_sweep_all_checkpoints.py" && -n "${RESTORE_STEP:-}" && "${RESTORE_STEP}" != "latest" && "${RESTORE_STEP}" != "none" ]]; then
+if [[ "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_mm_risk_sweep_all_checkpoints.py" && "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_ex_risk_sweep_all_checkpoints.py" && "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_combo_risk_sweep_all_checkpoints.py" && "${EVAL_SCRIPT}" != "gymnax_exchange/jaxrl/MARL/eval_stop_quoting_runs.py" && -n "${RESTORE_STEP:-}" && "${RESTORE_STEP}" != "latest" && "${RESTORE_STEP}" != "none" ]]; then
   if [[ ! -d "${CHECKPOINT_DIR}/${RESTORE_STEP}" ]]; then
     echo "ERROR: checkpoint step does not exist: ${CHECKPOINT_DIR}/${RESTORE_STEP}" >&2
     exit 2

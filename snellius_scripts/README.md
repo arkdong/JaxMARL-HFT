@@ -120,6 +120,44 @@ must match the run that wrote the checkpoint, or the job stops. A warm
 start uses a new `RUN_NAME`, `RESTORE_MODE=weights` and the checkpoint folder of
 the run it starts from.
 
+### Evaluating the study runs
+
+`eval/stop_quoting_test.env` evaluates the runs named `sq_rho<label>_seed<seed>`
+in `StopQuoting-jaxmarl` on the test days, at updates 250 and 500, with
+`gymnax_exchange/jaxrl/MARL/eval_stop_quoting_runs.py`. It calls the thesis
+evaluator `eval_checkpoint_mm_risk_baseline.py` once per checkpoint, with the
+penalty taken from the run's `run_signature.json`. One job per training seed
+(one H100 each), all writing into one folder:
+
+```bash
+export OUTPUT_DIR=/home/adong/JaxMARL-HFT/results/stop_quoting_eval_test
+for seed in 42 44 45 46 47 48; do
+  BATCH_SEEDS=${seed} bash snellius_scripts/submit_eval.sh snellius_scripts/eval/stop_quoting_test.env
+done
+```
+
+`BATCH_DRY_RUN=True` lists the checkpoints that would be evaluated and starts
+nothing. Each job writes, with `_seed<seed>` in the name:
+
+- `stop_quoting_eval_summary_seed<seed>.csv`: one line per run, step and combo
+  (episodes, mean traded volume, share of episodes without a trade, no-quote
+  rate, penalised and base reward, penalty, squared inventory).
+- `stop_quoting_episode_metrics_seed<seed>.csv`: the episode-level rows.
+- `stop_quoting_eval_manifest_seed<seed>.json`: what was evaluated, what was
+  read from an earlier job, and which requested checkpoints were not on disk.
+
+A checkpoint that already has its files in `OUTPUT_DIR`, made with the same
+settings, is read and not evaluated again, so a job that ran out of time can be
+submitted again. A run whose folder lacks a requested step is listed as missing
+and the job goes on.
+
+The evaluation seed is 42 for every run and `BB` is evaluated before `LL`, as
+in the thesis test evaluation, so the `LL` episodes are the same market windows
+as in the thesis test tables. The `BB` lines do not depend on the checkpoint;
+they must be identical for every run and serve as a check that all runs saw
+the same episodes. `mm_sum_reward` is in the reward units of training
+(`reward_scaling_quo` 10), the base reward and penalty columns are unscaled.
+
 ### Running from a second checkout
 
 The submit scripts and job bodies change into `REPO_ROOT` (default
