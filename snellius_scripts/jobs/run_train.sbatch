@@ -2,7 +2,7 @@
 # Generic JaxMARL-HFT training job. Submit through snellius_scripts/submit_train.sh.
 set -euo pipefail
 
-cd /home/adong/JaxMARL-HFT
+cd "${REPO_ROOT:-/home/adong/JaxMARL-HFT}"
 
 source snellius_scripts/00_cluster.sh
 if [[ -z "${EXP_FILE:-}" ]]; then
@@ -52,6 +52,11 @@ python -m pip freeze > "${RUN_DIR}/pip_freeze.txt" || true
   echo "RUN_NAME=${RUN_NAME:-not set}"
   echo "RHO_MM=${RHO_MM:-not set}"
   echo "RHO_EX=${RHO_EX:-not set}"
+  echo "SEED=${SEED:-not set}"
+  echo "STOP_AFTER_UPDATES=${STOP_AFTER_UPDATES:-not set}"
+  echo "RESTORE_CHECKPOINT_DIR=${RESTORE_CHECKPOINT_DIR:-not set}"
+  echo "RESTORE_MODE=${RESTORE_MODE:-not set}"
+  echo "RESTORE_STEP=${RESTORE_STEP:-not set}"
   echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-not set}"
   echo "SLURM_GPUS=${SLURM_GPUS:-not set}"
   echo "SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK:-not set}"
@@ -141,6 +146,28 @@ if [[ -n "${RHO_MM:-}" || -n "${RHO_EX:-}" ]]; then
     "++AGENT_CONFIGS.MarketMaking.rho_mm=${RHO_MM}"
     "++AGENT_CONFIGS.Execution.rho_ex=${RHO_EX}"
   )
+fi
+
+# Optional stop-early and restore settings (gymnax_exchange/jaxrl/MARL/train_control.py).
+if [[ -n "${STOP_AFTER_UPDATES:-}" ]]; then
+  HYDRA_OVERRIDES+=("++STOP_AFTER_UPDATES=${STOP_AFTER_UPDATES}")
+fi
+if [[ -n "${CHECKPOINT_KEEP_PERIOD:-}" ]]; then
+  HYDRA_OVERRIDES+=("++CHECKPOINT_KEEP_PERIOD=${CHECKPOINT_KEEP_PERIOD}")
+fi
+if [[ -n "${RESTORE_CHECKPOINT_DIR:-}" ]]; then
+  if [[ ! -d "${RESTORE_CHECKPOINT_DIR}" ]]; then
+    echo "ERROR: RESTORE_CHECKPOINT_DIR does not exist: ${RESTORE_CHECKPOINT_DIR}" >&2
+    exit 2
+  fi
+  HYDRA_OVERRIDES+=(
+    "++RESTORE_CHECKPOINT_DIR=${RESTORE_CHECKPOINT_DIR}"
+    "++RESTORE_MODE=${RESTORE_MODE:-full}"
+    "++RESTORE_STEP=${RESTORE_STEP:-latest}"
+  )
+  if [[ -n "${RESTORE_ALLOW_UNVERIFIED:-}" ]]; then
+    HYDRA_OVERRIDES+=("++RESTORE_ALLOW_UNVERIFIED=${RESTORE_ALLOW_UNVERIFIED}")
+  fi
 fi
 
 printf 'Hydra overrides:\n'
