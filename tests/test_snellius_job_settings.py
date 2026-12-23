@@ -1,4 +1,4 @@
-"""EXTRA_HYDRA_OVERRIDES in snellius_scripts/jobs/run_train.sbatch.
+"""Settings of the Snellius job scripts that the stop-quoting study's last runs use.
 
 The block between the two marker comments is cut out of the job script and run
 in bash, so the test exercises the text that runs on the cluster.
@@ -120,3 +120,36 @@ def test_hydra_reads_the_entropy_override_as_a_list_per_agent_type():
     # nothing else moves
     rest = lambda cfg: {k: v for k, v in cfg.items() if k != "ENT_COEF"}
     assert rest(plain) == rest(changed)
+
+
+EVAL_ENV_FILE = REPO / "snellius_scripts" / "eval" / "stop_quoting_test.env"
+
+
+def _eval_env_values(overrides):
+    names = ["EXP_NAME", "JOB_NAME", "PARTITION", "CPUS_PER_TASK", "MEM", "WALLTIME", "DETERMINISTIC_EVAL"]
+    script = f"source '{EVAL_ENV_FILE}'\n" + "\n".join(f'echo "{n}=${{{n}}}"' for n in names)
+    done = subprocess.run(
+        ["bash", "-c", script], env={"PATH": "/usr/bin:/bin", **overrides}, capture_output=True, text=True
+    )
+    assert done.returncode == 0, done.stderr
+    return dict(line.split("=", 1) for line in done.stdout.splitlines())
+
+
+def test_evaluation_file_defaults_are_unchanged():
+    values = _eval_env_values({"BATCH_SEEDS": "42"})
+    assert values == {
+        "EXP_NAME": "stop_quoting_test_seed42", "JOB_NAME": "sq-eval-test-s42", "PARTITION": "gpu_h100",
+        "CPUS_PER_TASK": "16", "MEM": "180G", "WALLTIME": "03:00:00", "DETERMINISTIC_EVAL": "False",
+    }
+    values = _eval_env_values({})
+    assert values["EXP_NAME"] == "stop_quoting_test" and values["JOB_NAME"] == "sq-eval-test"
+
+
+def test_evaluation_file_takes_names_and_resources_from_the_caller():
+    values = _eval_env_values({
+        "BATCH_SEEDS": "45", "JOB_NAME": "sq-eval-full-s45", "EXP_NAME": "stop_quoting_full_seed45",
+        "PARTITION": "gpu_a100", "CPUS_PER_TASK": "18", "MEM": "120G", "WALLTIME": "00:45:00",
+    })
+    assert values["JOB_NAME"] == "sq-eval-full-s45" and values["EXP_NAME"] == "stop_quoting_full_seed45"
+    assert values["PARTITION"] == "gpu_a100" and values["CPUS_PER_TASK"] == "18" and values["MEM"] == "120G"
+    assert values["WALLTIME"] == "00:45:00"
