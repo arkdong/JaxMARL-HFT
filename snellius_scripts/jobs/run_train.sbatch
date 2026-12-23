@@ -57,6 +57,7 @@ python -m pip freeze > "${RUN_DIR}/pip_freeze.txt" || true
   echo "RESTORE_CHECKPOINT_DIR=${RESTORE_CHECKPOINT_DIR:-not set}"
   echo "RESTORE_MODE=${RESTORE_MODE:-not set}"
   echo "RESTORE_STEP=${RESTORE_STEP:-not set}"
+  echo "EXTRA_HYDRA_OVERRIDES=${EXTRA_HYDRA_OVERRIDES:-not set}"
   echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-not set}"
   echo "SLURM_GPUS=${SLURM_GPUS:-not set}"
   echo "SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK:-not set}"
@@ -169,6 +170,29 @@ if [[ -n "${RESTORE_CHECKPOINT_DIR:-}" ]]; then
     HYDRA_OVERRIDES+=("++RESTORE_ALLOW_UNVERIFIED=${RESTORE_ALLOW_UNVERIFIED}")
   fi
 fi
+
+# >>> extra overrides
+# Optional further Hydra overrides, separated by spaces, for settings this script
+# has no variable for, for example EXTRA_HYDRA_OVERRIDES="++ENT_COEF=[0.05,0.01]".
+# Each entry must have the form ++KEY=value and must not name a key set above,
+# so that it cannot silently replace the seed, the penalty or the restore settings.
+if [[ -n "${EXTRA_HYDRA_OVERRIDES:-}" ]]; then
+  read -r -a EXTRA_OVERRIDE_LIST <<< "${EXTRA_HYDRA_OVERRIDES}"
+  for extra in "${EXTRA_OVERRIDE_LIST[@]}"; do
+    if [[ ! "${extra}" =~ ^\+\+[A-Za-z_][A-Za-z0-9_.]*=.+$ ]]; then
+      echo "ERROR: EXTRA_HYDRA_OVERRIDES entry is not of the form ++KEY=value: ${extra}" >&2
+      exit 2
+    fi
+    for existing in "${HYDRA_OVERRIDES[@]}"; do
+      if [[ "${existing%%=*}" == "${extra%%=*}" ]]; then
+        echo "ERROR: EXTRA_HYDRA_OVERRIDES sets ${extra%%=*}, which this script already sets (${existing})." >&2
+        exit 2
+      fi
+    done
+    HYDRA_OVERRIDES+=("${extra}")
+  done
+fi
+# <<< extra overrides
 
 printf 'Hydra overrides:\n'
 printf '  %q\n' "${HYDRA_OVERRIDES[@]}"
